@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/commitments/8453/0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+  "status": 200,
+  "body": {
+    "chainId": 8453,
+    "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+    "positions": []
+  },
+  "request": null
+}

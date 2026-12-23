@@ -1,0 +1,51 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/commitments/all/0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+  "status": 200,
+  "body": {
+    "chains": [
+      {
+        "chainId": 8453,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 42161,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 43114,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 42220,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 137,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 143,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 4663,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      },
+      {
+        "chainId": 5042,
+        "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+        "positions": []
+      }
+    ],
+    "failedChainIds": []
+  },
+  "request": null
+}

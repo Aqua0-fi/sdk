@@ -1,0 +1,1441 @@
+{
+  "method": "GET",
+  "path": "/api/solana/strategies",
+  "status": 200,
+  "body": {
+    "strategies": [
+      {
+        "strategy": "29x5iV2eptgPLWsTywi24KmAocVwDQR5iuvp3Jei2cHL",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "yKjK3GydaNfKoiJ5QiFDgF2smAse9EbE425wgUdvaxu",
+            "venue": "orca",
+            "tickSpacing": 128,
+            "feeTierIndex": 128,
+            "feeRate": 10000,
+            "mints": [
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "9111494713340118205",
+            "tickCurrent": -14108
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "2azNKUt7vLEryzoqgh3EEtQP83h9R6xv9qdrmud998tv",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "97409220"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "62280000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "FvLPJwGkSiiR6J5TSqFRZPjwtHQHtA6a4n1mwoh6ozC2",
+            "venue": "raydium",
+            "tickSpacing": 10,
+            "feeRate": 500,
+            "mints": [
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "9169872017913703518",
+            "tickCurrent": -13980
+          }
+        ],
+        "swaps": 22
+      },
+      {
+        "strategy": "2doUkP9hcAgiDJhpAXZrcWZQRhF1GS7rXXkFyjmUmFHH",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "81597886"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "47550000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "423Sv2EeBcS1pCtS12tePyrBYC9e8jzg6ipf7t18oJfC",
+            "venue": "orca",
+            "tickSpacing": 4,
+            "feeTierIndex": 4,
+            "feeRate": 400,
+            "mints": [
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "8997296105891333738",
+            "tickCurrent": -14360
+          }
+        ],
+        "swaps": 26
+      },
+      {
+        "strategy": "3HULB2qNtk2YtrKVNxogMWaY3eFiQj5KcXrEVajvdHta",
+        "paused": true,
+        "vaultPaused": true,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "5KrXk8iWnG9DBatd2cTc1qMYBbrjBfn5Q9BbHf7ivFGK",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+              "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB"
+            ],
+            "sqrtPrice": "35012524543542017234",
+            "tickCurrent": 12817
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "3HqLx6q1b8A2Et4MPBf9txu8q1VMC8AzXGCRwXTj7XE4",
+        "paused": true,
+        "vaultPaused": true,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "EbM5yKwreoL5o3NfjgjkeDFNa9jhB7g8naPjU3xaEj6o",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw"
+            ],
+            "sqrtPrice": "13736446425410195769",
+            "tickCurrent": -5897
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "492eZkR7VvRbq2CxyRLZR9iYvgD9QHK8rrBjSrVh37YE",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 1,
+            "backed": "200263803",
+            "volume24h": "0",
+            "volume": "713000000"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 1,
+            "backed": "12979455",
+            "volume24h": "0",
+            "volume": "53194660"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d",
+            "venue": "orca",
+            "tickSpacing": 1,
+            "feeTierIndex": 1,
+            "feeRate": 100,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4398065151571593086",
+            "tickCurrent": -28676
+          }
+        ],
+        "swaps": 7
+      },
+      {
+        "strategy": "5YXgVy89eYLtiYeMMrioHtRBXFVZhBNU7ny621DMexPB",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 1,
+            "backed": "9942513",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 1,
+            "backed": "3271224",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "GWfzga5qywZaomLrAQoTTdPiYF4kdFGSdYqbfUDjMajJ",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv"
+            ],
+            "sqrtPrice": "37565670523938188813",
+            "tickCurrent": 14224
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "5dPqZRZ6WaaogWKudo9XpRf1EJRhQcm7vQqKC7an6N4r",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "47MsbowAJnPPt6jgSGLK4hdCtKqRRcKT5pTFHPV7WBPt",
+            "venue": "raydium",
+            "tickSpacing": 60,
+            "feeRate": 2500,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "18501928200108285020",
+            "tickCurrent": 59
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "5epEpw7qrfPZo9ria8SpcbndgcYtQ4JkwxmYYPTfHjwD",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "DFVTutNYXD8z4T5cRdgpso1G3sZqQvMHWpW2N99E4DvE",
+            "venue": "orca",
+            "tickSpacing": 128,
+            "feeTierIndex": 128,
+            "feeRate": 10000,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4407807745875204732",
+            "tickCurrent": -28632
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "5sRQVi3BBbMYPQigtW4K5khv6pMXLSdrCmX3gQwDE16w",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "3AH3YJMRkVhFUCAjWSWQDbt1vEXS3yXmUhtSCZPFK1s2",
+            "asset": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "HrLmpzp8Nu5wkn9SGZYSS9Ms6deTvMgGc6BETp4161ZX",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "7941407488675543341",
+            "tickCurrent": -16857
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "6nJUG4KGSZ7nVwfjnwZ51gxWfD4fqVRcWJLSrSk1Rc5i",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "6ZorEZ2qvTV4GJKvfjibBwN6xs7TTgUgDCcnCSBFy3GG",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn"
+            ],
+            "sqrtPrice": "106579915327441935106",
+            "tickCurrent": 35081
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "6uiAU37EzW1yPQYEbZy1x4cfbiM6MgJGMiuhY4ks5EWM",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "Gwh4w8QQ8wFh43nM1ZkRA9EU4CgQrmiTsBdyiBAH4AZq",
+            "venue": "raydium",
+            "tickSpacing": 120,
+            "feeRate": 10000,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF"
+            ],
+            "sqrtPrice": "12040014752428782712",
+            "tickCurrent": -8534
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "7afUY7e2jG1AEHspWc7ravZzDXxUzXXNsGFVdbdeZxeK",
+        "paused": true,
+        "vaultPaused": true,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "CULFX1tWAG8kUJNBYyRi6NJCDPic1yF5yRYFJ9fWto9w",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "13744003171027748862",
+            "tickCurrent": -5886
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "7qcyHcq4TQwWggnfvwfNec66AU5QV3xFwTgiiwW7hNqA",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "H1AeKynWbs59TA8zsieHixLn2TfHVjKURe5cdp8ZWxeh",
+            "venue": "orca",
+            "tickSpacing": 4,
+            "feeTierIndex": 4,
+            "feeRate": 400,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv"
+            ],
+            "sqrtPrice": "9959903759492530909",
+            "tickCurrent": -12328
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "8QRZFycdreJxUqyhYCBTz9Vn7aGGEM8TkWYquxrwxS9z",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "2QdhepnKRTLjjSqPL1PtKNwqrUkoLee5Gqs8bvZhRdMv",
+            "venue": "raydium",
+            "tickSpacing": 10,
+            "feeRate": 500,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4397704915538959877",
+            "tickCurrent": -28678
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "8jCVDcKdwmbxUYmWB3UWUKet33xwkaxwcugPpwTDaeKx",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "8UjeYLtXxhERH2zxi9GSBHHfQemVPWR9nWPRh42wSSLf",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "9134633075165358072",
+            "tickCurrent": -14057
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "AEFrumJC9heBMrxjkhQneUpMpCWhmyqfBUczaYCSnaQa",
+        "paused": true,
+        "vaultPaused": true,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "backers": 1,
+            "backed": "93207955",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "2AW9cYg6sGwMqkHczyxWRZXYErM7UTMgVcZfDj8J2gLg",
+            "venue": "orca",
+            "tickSpacing": 1,
+            "feeTierIndex": 1,
+            "feeRate": 100,
+            "mints": [
+              "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+              "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB"
+            ],
+            "sqrtPrice": "36186812838381059365",
+            "tickCurrent": 13476
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "AGVprUZTjo48FFFPCcnHv2c7Xq3kobLsC2so3cPKgJQ",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "25000000"
+          },
+          {
+            "vault": "HTg7fgHti5hJcBy8kQsKLwj1XSdg3sGaCJsVWXqop7us",
+            "asset": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "6du413Lh6VvKHB2etev4no8LFm8CjXYPYkMwWJuXSvw1",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+            ],
+            "sqrtPrice": "16648321481367791394",
+            "tickCurrent": -2052
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "Ae5KxqbhLuCTbdTSWgdaZwU4VAWL2cPcQ5TcvLW6TG8U",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "51daPdwiuDBoU5vqkjbefN1UnurkatzZUQepUPPhN2uA",
+            "asset": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+            "backers": 1,
+            "backed": "65535085",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 1,
+            "backed": "12728900",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "Eo27UDjnGmWBEnD1do8VBySr7fapBfaqwmiXLGn6x81H",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "7387247011107065626",
+            "tickCurrent": -18304
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "BAECRU3jy3Kv3TQBa3z5XzejZyA3cBkgjRtSC1gUCgcY",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "DjJVnaiJYFjb76m4B4tdVJjxqyhRpb9yjjtCag5hbM2N",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "1333516227104464249",
+            "tickCurrent": -52544
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "BFSfauCb3VKq2zK9GT4qvFDzK7Q3RN3sjNB5brBjNREm",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "2cKvvab9txCTGVPax1KQyzyaSqoZtVc5Atqbdsq6KmSf",
+            "asset": "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "25100000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "2g4yMCR14ix8KhHYEwum4gt57rFr1VwsL323PgXn5uNy",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "377488180699147359",
+            "tickCurrent": -77786
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "BYDj3Ke76J42ys9hm6nLLMoJXuF1mBt6A1rrNdqXEmQn",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "CMwuYDFi5K4NEKUn5g3Z14MagHrCfXpQKq1jn6D8Lhhi",
+            "asset": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "25000000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "G3fkRAkqPcZvr4He7YdubyuLUxfS5397fYAykZu2sUVN",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "19159055596252839904",
+            "tickCurrent": 757
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "BefFudWnZLbHtaKHaQ4YRz7WT55K5CSKszLWDbmDkxy2",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "1979937"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "2000000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "FmexrAzcg4ELaC6XCtvYfs5zMML5wJtYSbWH42rZZAfh",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "27788868319075240173",
+            "tickCurrent": 8195
+          }
+        ],
+        "swaps": 2
+      },
+      {
+        "strategy": "CKWTE3vhLBjDzGUBiP3Z9ohpkb745zokGDCe4g77E2gK",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "7dN9tSDncajMFsVHjsEQ2EQiBWFcPz4qLC8uzYSFpfU7",
+            "venue": "orca",
+            "tickSpacing": 128,
+            "feeTierIndex": 128,
+            "feeRate": 10000,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF"
+            ],
+            "sqrtPrice": "12040014752428782712",
+            "tickCurrent": -8534
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "CMcrnJ4u2JkHZnmrHjYLtyq9JLamXNEtzxUCubeDhyto",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+            "venue": "raydium",
+            "tickSpacing": 1,
+            "feeRate": 100,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4397945445928729827",
+            "tickCurrent": -28677
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "DGAkBS9Wqhd8PWK1DFh4pJkZZZKf98nDV4dHfc2D5ptx",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "26000000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "Dwgaka8QiSkFQ3bGXhZpmncM63DwhjK5zzQRiqt9WA8K",
+            "venue": "raydium",
+            "tickSpacing": 60,
+            "feeRate": 2500,
+            "mints": [
+              "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "938839158298158733",
+            "tickCurrent": -59563
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "Da1mszaPpoALbGWCe4JqYuY2Xd9jEUByDeSo47feqKPw",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "E3HejWsppGCRK6xPAQoKudiNfHKehs613yYoipQwSMs",
+            "venue": "orca",
+            "tickSpacing": 16,
+            "feeTierIndex": 1030,
+            "feeRate": 1600,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "18362106206944163186",
+            "tickCurrent": -92
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "EU7DwUpbeRNa4bP4jqKpngTfTDRijy6BhJfrRz6r6LTK",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "GrwCpTQ7dzZHFkHQ8ArtQ1sWhu4BZu7EKojT9Yi85BSx",
+            "asset": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+            "backers": 1,
+            "backed": "329448",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 1,
+            "backed": "46892699",
+            "volume24h": "0",
+            "volume": "5000000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "H7S9NfAoufzn7FWqzxdP8YrdKC9pukx2zSJ5oHbYHoML",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "178333672301780673605",
+            "tickCurrent": 45377
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "EXkS3yHuay1huqs84g6a4sakrR7gqRQrrS2vbyRWbqmH",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "HJPjoWUrhoZzkNfRpHuieeFk9WcZWjwy6PBjZ81ngndJ",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4397112779128436429",
+            "tickCurrent": -28681
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "FbfSF1ZBFaX65Gap7UAhaBAyM5V3Az62ywum1Z2z6vui",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "GeiwwDPW3LAWndopxQkADyJ8vDeG9mjAMMVzVaZJyWjs",
+            "venue": "orca",
+            "tickSpacing": 16,
+            "feeTierIndex": 1030,
+            "feeRate": 1600,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB"
+            ],
+            "sqrtPrice": "43609608880212385125",
+            "tickCurrent": 17208
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "GeSeeFfQRazfFokRuYvKfzccTbnhRVUmNewPKFCgTej1",
+        "paused": true,
+        "vaultPaused": true,
+        "makers": 1,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "backers": 1,
+            "backed": "75838000",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "HHn7zrRBYSuK4uafr5QUkVojBA5YBV2BKDP6VskCVTBW",
+            "venue": "raydium",
+            "tickSpacing": 1,
+            "feeRate": 100,
+            "mints": [
+              "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+              "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB"
+            ],
+            "sqrtPrice": "36554262919275872404",
+            "tickCurrent": 13678
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "HQiSCLpYVhHwyuiRQYfgLYJcUNMTdKGhSHCF2TMCnb7y",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "5caFRPLyVVy14bhDkX1eM3QH6uh1oxV7eVJ3iwi1fVvn",
+            "venue": "orca",
+            "tickSpacing": 64,
+            "feeTierIndex": 64,
+            "feeRate": 3000,
+            "mints": [
+              "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "14464538623639846419",
+            "tickCurrent": -4864
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "Hi5eMffj9KaiMN97ZgczpgfpBUu2wGjcUSu6DDJZ17hY",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "FVEa96Qy1Yj154Z7YoXH2b8WV3q11iS16aHNNuLZuEwc",
+            "venue": "orca",
+            "tickSpacing": 128,
+            "feeTierIndex": 1032,
+            "feeRate": 10000,
+            "mints": [
+              "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "6758903710992223918",
+            "tickCurrent": -20082
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "J1WekQY7jFubu3U26mn1PgSYADt8ibBJu1mEBCgKnUxE",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+            "venue": "orca",
+            "tickSpacing": 4,
+            "feeTierIndex": 4,
+            "feeRate": 400,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4398151989641646095",
+            "tickCurrent": -28676
+          }
+        ],
+        "swaps": 0
+      },
+      {
+        "strategy": "WAx9EgPcuTYhkke46eszTMz1hnVo9AcDWbuTcfwpxvA",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "2000000"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "G3arcphP7ZXSM66Z4cojFnA8rg4a6bRxWZ2fXpYNZVnu",
+            "venue": "raydium",
+            "tickSpacing": 120,
+            "feeRate": 10000,
+            "mints": [
+              "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "28286722545599712523",
+            "tickCurrent": 8550
+          }
+        ],
+        "swaps": 1
+      },
+      {
+        "strategy": "Zm3ZkMbBvvWDa3D3qUicqcDCFoe4giTFsCvZ3YZzRra",
+        "paused": false,
+        "vaultPaused": false,
+        "makers": 0,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "backers": 0,
+            "backed": "0",
+            "volume24h": "0",
+            "volume": "0"
+          }
+        ],
+        "pools": [
+          {
+            "pool": "GqxUEcFw8GbfDPoWU6UG2ypvsM3aw3vZmiN4e1Nbv94G",
+            "venue": "raydium",
+            "tickSpacing": 120,
+            "feeRate": 10000,
+            "mints": [
+              "So11111111111111111111111111111111111111112",
+              "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+            ],
+            "sqrtPrice": "4409244191155235781",
+            "tickCurrent": -28626
+          }
+        ],
+        "swaps": 0
+      }
+    ]
+  },
+  "request": null
+}

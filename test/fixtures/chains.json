@@ -1,0 +1,46 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/chains",
+  "status": 200,
+  "body": {
+    "chains": [
+      {
+        "chainId": 8453,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 42161,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 43114,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 42220,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 137,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 143,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 4663,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 5042,
+        "vaultsLive": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vaultsLive": true
+      }
+    ]
+  },
+  "request": null
+}

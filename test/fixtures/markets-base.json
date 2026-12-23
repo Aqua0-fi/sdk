@@ -1,0 +1,977 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/markets?chainId=8453",
+  "status": 200,
+  "body": {
+    "chainId": 8453,
+    "markets": [
+      {
+        "venue": "v4",
+        "strategyId": "7851027818572978357995820302698177499932744383461863028783351837457544282432",
+        "token0": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x115b8636bd1abf9db05705156311514d8429a53025d4a03d9f2faa744ef68140",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "260160",
+        "amount1": "10411158",
+        "ranges": [
+          {
+            "tickLower": -6260,
+            "tickUpper": -5860,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "260160",
+            "amount1": "10411158"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "18983139247154487584194534251012960448819642009237087675164170546788192752405",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xf016413834e6d1a14f3d628b11d6ef725a6bdbdd",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x29f813788c8c0ecb9e01e1e40f38822a36222b07febb3406fd8fecdc72c01315",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "202526749",
+        "amount1": "17245792129559905825351",
+        "ranges": [
+          {
+            "tickLower": 333243,
+            "tickUpper": 333643,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "202526749",
+            "amount1": "17245792129559905825351"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "20201967057957762900449232451577042712601819432379812788116162807202665263006",
+        "token0": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 10000,
+        "tickSpacing": 200,
+        "poolId": "0x2ca9e87cac7219ef5d73f81d440d891fe4b24d25be785d162f95b7830b8cef9e",
+        "tickLower": -887200,
+        "tickUpper": 887200,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "20734797972877874107275903850302466862140812451153729867456736929032223362451",
+        "token0": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x2dd77ad1be1ad427a4540f618e3aaf39a9e05d287b0c21ea634d326ce9588d93",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "20968713872761111745735483391259480445209387927773960446368251418259389806406",
+        "token0": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x2e5bdf18b041a6a9a19a0e78f01d261578fdde98c945eb4782e1077dab79f746",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "28997253760646786934821497743802564841961907142243536673165472825482603037881",
+        "token0": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+        "token1": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x401bdd300535ac1c37f9bcd1a1e6b3b34ebb192bc55bb7a4c7038c85696284b9",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "31062631641835797804046129731343948780541331319726134034470211956298224390692",
+        "token0": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+        "token1": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x44acd3936ca23cf8553213461b9b3ae47da16819b556c7ae3d6407fe306a5224",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "35542200139344304798850450716157238567069046607678569331140711342516069223659",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x4e942c21a87f48d7cdcf86ae74763c7ba207bfd57f6766e4f51cefd94c804ceb",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "38468012748573081295511974948293451364845870885143360718243878570795624675601",
+        "token0": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x550c1fa6ead3c9808e14b1714616173ad49f5303b67dfcc51d169dc55fe9b911",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "79163215342056053243",
+        "amount1": "50056791",
+        "ranges": [
+          {
+            "tickLower": -293906,
+            "tickUpper": -293506,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "79163215342056053243",
+            "amount1": "50056791"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "40232933825438819777975109156935366421050549914946639930837024215107377673364",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x58f308980e2010670a82e49e72252cbff6426826f0731de0830c6458c3a5b494",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "202526749",
+        "amount1": "33735971",
+        "ranges": [
+          {
+            "tickLower": -17752,
+            "tickUpper": -17352,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "151494923",
+            "amount1": "17750091"
+          },
+          {
+            "tickLower": -17745,
+            "tickUpper": -17345,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "102158857",
+            "amount1": "17713000"
+          },
+          {
+            "tickLower": -17640,
+            "tickUpper": -17240,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "194984906",
+            "amount1": "10660122"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "53020694486542731102782197591672914056837032004980073330934280906617058747220",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x7538a64d083315cb02311b07696d0365bce138e725f52bf8c33204be2eefe354",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 2,
+        "funded": 0,
+        "amount0": "12838519",
+        "amount1": "1256979861690559982677",
+        "ranges": [
+          {
+            "tickLower": 304034,
+            "tickUpper": 306041,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "12066815",
+            "amount1": "71421070908074424828"
+          },
+          {
+            "tickLower": 304928,
+            "tickUpper": 305328,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "771704",
+            "amount1": "1185558790782485557849"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "60455725567333404753783860974068433042949797007426395577064738233881708668081",
+        "token0": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x85a8ba632fad55aa6ab6346b02465b602ee53cb5e56422751953968db30724b1",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "10411158",
+        "ranges": [
+          {
+            "tickLower": -2750,
+            "tickUpper": -2350,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "0",
+            "amount1": "10411158"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "61402314428848865088512843142451122398887187765361595479143072828187334160991",
+        "token0": "0x4200000000000000000000000000000000000006",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x87c07a7775942b157f99e407e6d615b298f3ff3a70bbf4a65ca5ab5f64ec325f",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "63808324491150863755136774868792237850703977141302032415869128605984539386007",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "fee": 3000,
+        "tickSpacing": 60,
+        "poolId": "0x8d123b58ad25ac981f4914c23bf40a30e4a9e63fdd174c798c7840be5449a097",
+        "tickLower": -887220,
+        "tickUpper": 887220,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "12075420",
+        "amount1": "8045245862238749702",
+        "ranges": [
+          {
+            "tickLower": 293520,
+            "tickUpper": 293940,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "12075420",
+            "amount1": "8045245862238749702"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "63817245019883221806832864109681558019411531405504121673128439706567833489244",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x8d1747d97a0da2f02af34eb2b4082e5362107cd3911e4046c194458c42bf0f5c",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "12345756",
+        "amount1": "83528",
+        "ranges": [
+          {
+            "tickLower": -65100,
+            "tickUpper": -63100,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "12345756",
+            "amount1": "83528"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+        "token0": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0x8e14c642cb4d5c102d90ca6107958361347e8cb05e0b6bf9462a2f55b22c44fd",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "20021682212611622786",
+        "amount1": "11864899",
+        "ranges": [
+          {
+            "tickLower": -290910,
+            "tickUpper": -290510,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "20021682212611622786",
+            "amount1": "11864899"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "67335989389139503683092534338839613543041497072159383922530518991894591438679",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0x94ded1c40c564dd0de0a856eb1728ba9a81b9e5c46498081e0fd1ba92eb5ff57",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "75364726246120548342770939214046956299101106198767452585862457850057577546503",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+        "fee": 3000,
+        "tickSpacing": 60,
+        "poolId": "0xa69eec655eade2557891b14485a3cb90677f7b990cfa192959199e77d4a54307",
+        "tickLower": -887220,
+        "tickUpper": 887220,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "80016979243782248153252441594294883769098474399100067395431196020618519289262",
+        "token0": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0xb0e8015bb463d79003e9350a9c0b0ce986d93a2550c4b151d03521b59cba9dae",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "33735971",
+        "ranges": [
+          {
+            "tickLower": 475,
+            "tickUpper": 875,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "0",
+            "amount1": "33735971"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "82476849097782650479425505103329116117837130656788617575489028862264567810104",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0xb6583e07a0cd978a021788bc940ce1691eeb4aa36cb85fae4d82e608935e4838",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 2,
+        "funded": 0,
+        "amount0": "202547160",
+        "amount1": "44760712",
+        "ranges": [
+          {
+            "tickLower": -17740,
+            "tickUpper": -17340,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "151494923",
+            "amount1": "383828"
+          },
+          {
+            "tickLower": -17710,
+            "tickUpper": -17310,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "20411",
+            "amount1": "44376884"
+          },
+          {
+            "tickLower": -17650,
+            "tickUpper": -17250,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "202526749",
+            "amount1": "383828"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "88939890250295427687168529063109134271318646647685009430300992182932661050666",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0x940181a94a35a4569e4529a3cdfb74e38fd98631",
+        "fee": 3000,
+        "tickSpacing": 60,
+        "poolId": "0xc4a231a7941f24eb1b3cd6e9dfad589db58eb8975beb997e19e2eafa20679d2a",
+        "tickLower": -887220,
+        "tickUpper": 887220,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "90200706027876130537507903905094733874836380699823641833324555979973110190547",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0xc76bca57f30fe1d13a97b753833e0c08bb3db699e8735e9137276292f9a6d1d3",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "151494923",
+        "amount1": "17750091",
+        "ranges": [
+          {
+            "tickLower": -17750,
+            "tickUpper": -17350,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "151494923",
+            "amount1": "17750091"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "91186255813287331960397487159687076520492500192690600739997241977379689570906",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0xc99997813540cd701be0347399cfb13d49d2ba01aad53183077580144867a25a",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "529999",
+        "amount1": "5800000000000000000",
+        "ranges": [
+          {
+            "tickLower": 0,
+            "tickUpper": 0,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "529999",
+            "amount1": "5800000000000000000"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "94761007170487955661147386896208480221696060471535954293307755956064711852417",
+        "token0": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+        "token1": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0xd180d4526bcc66b5ff88682f0ac24a7cc7cdc04cf5b046ec87750c193affc181",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "v4",
+        "strategyId": "97648499879242272045572910471675186166887718510954100970667785480764202372058",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+        "fee": 500,
+        "tickSpacing": 10,
+        "poolId": "0xd7e317a393299b00409ac94c5077c4a8da33cb8603c5829e40310a5d87fb4bda",
+        "tickLower": -887270,
+        "tickUpper": 887270,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "10102100",
+        "amount1": "31424443526894306664805",
+        "ranges": [
+          {
+            "tickLower": 357790,
+            "tickUpper": 358190,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "10102100",
+            "amount1": "31424443526894306664805"
+          }
+        ]
+      },
+      {
+        "venue": "v4",
+        "strategyId": "114785266197317465289707397424470448104379460933374652656907303354653425513817",
+        "token0": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "poolId": "0xfdc62889dfb3424cecfaad08b0f38eaab325b2c55b5660ea333ea893fbafb559",
+        "tickLower": -887272,
+        "tickUpper": 887272,
+        "backers": 0,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "0",
+        "ranges": []
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "14662690839638089259493604835680304759370256132299082929745322455311725607015",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": 304928,
+        "tickUpper": 305328,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "771704",
+        "amount1": "743384209452445500000",
+        "ranges": [
+          {
+            "tickLower": 304928,
+            "tickUpper": 305328,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "771704",
+            "amount1": "743384209452445500000"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "14737397407464057753648775443268203969040224694405344327055284195058540199539",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -17590,
+        "tickUpper": -17190,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "63974050",
+        "amount1": "10691685",
+        "ranges": [
+          {
+            "tickLower": -17590,
+            "tickUpper": -17190,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "63974050",
+            "amount1": "10691685"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "22687983121203385738748289370846114178533031934015732259983994654336080448341",
+        "token0": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": -293906,
+        "tickUpper": -293506,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "79163215342056053243",
+        "amount1": "29651857",
+        "ranges": [
+          {
+            "tickLower": -293906,
+            "tickUpper": -293506,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "79163215342056053243",
+            "amount1": "29651857"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "41235332116567630404752304960360148590081454303482648404020382742503686831349",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -17640,
+        "tickUpper": -17240,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "20411",
+        "amount1": "44376884",
+        "ranges": [
+          {
+            "tickLower": -17640,
+            "tickUpper": -17240,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "20411",
+            "amount1": "44376884"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "52569199169447634111636511872493475336773711298572069016496671243103003468874",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -63560,
+        "tickUpper": 28550,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "20411",
+        "amount1": "24678425",
+        "ranges": [
+          {
+            "tickLower": -63560,
+            "tickUpper": 28550,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "20411",
+            "amount1": "24678425"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "56798348831807784116298186850605479131558079139444423803426852562477522310803",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": -17745,
+        "tickUpper": -17345,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "92320870",
+        "amount1": "17713000",
+        "ranges": [
+          {
+            "tickLower": -17745,
+            "tickUpper": -17345,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "92320870",
+            "amount1": "17713000"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "70490182562793382117848249476285613698560684336600391847397056934563929066191",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": 357530,
+        "tickUpper": 358450,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "12075420",
+        "amount1": "31424443526894306664805",
+        "ranges": [
+          {
+            "tickLower": 357530,
+            "tickUpper": 358450,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "12075420",
+            "amount1": "31424443526894306664805"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "71600595809515516762427635355761745876085329479136858592564757205318118548095",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -17650,
+        "tickUpper": -17250,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "202526749",
+        "amount1": "383828",
+        "ranges": [
+          {
+            "tickLower": -17650,
+            "tickUpper": -17250,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "202526749",
+            "amount1": "383828"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "74734008796881271073228859223397809246372851214015489456970343283441515017423",
+        "token0": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": 475,
+        "tickUpper": 875,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "0",
+        "amount1": "21484168",
+        "ranges": [
+          {
+            "tickLower": 475,
+            "tickUpper": 875,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "0",
+            "amount1": "21484168"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "81148859461714733574691100290002325253219185307515837390595123010731764388341",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -17740,
+        "tickUpper": -17340,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "151494923",
+        "amount1": "383828",
+        "ranges": [
+          {
+            "tickLower": -17740,
+            "tickUpper": -17340,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "151494923",
+            "amount1": "383828"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "87978495911608074430032992698154696133533912954783448319842211638024572760934",
+        "token0": "0x1d2e8c1fe82ab2ad8dc43ed98a2f507dfb5b4995",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -301180,
+        "tickUpper": -300860,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "144432600000000000000",
+        "amount1": "11300000",
+        "ranges": [
+          {
+            "tickLower": -301180,
+            "tickUpper": -300860,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "144432600000000000000",
+            "amount1": "11300000"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "88543946885420616814515663787789860534492383474753290426566927192868734998310",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": -20,
+        "tickUpper": 20,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "12075420",
+        "amount1": "0",
+        "ranges": [
+          {
+            "tickLower": -20,
+            "tickUpper": 20,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "12075420",
+            "amount1": "0"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "93918136171182550122834628432888023978447126823892989800930685004039600016069",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 500,
+        "tickSpacing": 10,
+        "tickLower": -17750,
+        "tickUpper": -17350,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "151494923",
+        "amount1": "17750091",
+        "ranges": [
+          {
+            "tickLower": -17750,
+            "tickUpper": -17350,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "151494923",
+            "amount1": "17750091"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "93950713760409939268838555736086989389789336167282876973474622898114263478408",
+        "token0": "0x0000006238e3c7797ae71827da303560bae1b125",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": -17752,
+        "tickUpper": -17352,
+        "backers": 1,
+        "funded": 1,
+        "amount0": "151494923",
+        "amount1": "17750091",
+        "ranges": [
+          {
+            "tickLower": -17752,
+            "tickUpper": -17352,
+            "backers": 1,
+            "funded": 1,
+            "amount0": "151494923",
+            "amount1": "17750091"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "100697821742801757128884541049157042488641010435931463510781139331015954466691",
+        "token0": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "token1": "0x88fb150bdc53a65fe94dea0c9ba0a6daf8c6e196",
+        "fee": 100,
+        "tickSpacing": 1,
+        "tickLower": 252907,
+        "tickUpper": 254914,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "1276837",
+        "amount1": "11516659423264577719",
+        "ranges": [
+          {
+            "tickLower": 252907,
+            "tickUpper": 254914,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "1276837",
+            "amount1": "11516659423264577719"
+          }
+        ]
+      },
+      {
+        "venue": "aqua",
+        "strategyId": "111897095593875189902859758518426047523119592346288989878790608761848019078501",
+        "token0": "0x4200000000000000000000000000000000000006",
+        "token1": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "fee": 3000,
+        "tickSpacing": 60,
+        "tickLower": -200940,
+        "tickUpper": -196920,
+        "backers": 1,
+        "funded": 0,
+        "amount0": "82959423840914444",
+        "amount1": "50566",
+        "ranges": [
+          {
+            "tickLower": -200940,
+            "tickUpper": -196920,
+            "backers": 1,
+            "funded": 0,
+            "amount0": "82959423840914444",
+            "amount1": "50566"
+          }
+        ]
+      }
+    ]
+  },
+  "request": null
+}

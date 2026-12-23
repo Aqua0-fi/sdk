@@ -1,0 +1,241 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/positions/1151111081099710/11111111111111111111111111111111",
+  "status": 200,
+  "body": {
+    "positions": [
+      {
+        "chainId": 1151111081099710,
+        "vault": "2cKvvab9txCTGVPax1KQyzyaSqoZtVc5Atqbdsq6KmSf",
+        "lp": "11111111111111111111111111111111",
+        "asset": "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "3AH3YJMRkVhFUCAjWSWQDbt1vEXS3yXmUhtSCZPFK1s2",
+        "lp": "11111111111111111111111111111111",
+        "asset": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "4UwSShRF7ub3D9f4LfmE5XxQSSpFu4uBaA46yQjJ8yA4",
+        "lp": "11111111111111111111111111111111",
+        "asset": "5Kz7Xs8iWvEZFBsyAVDVKgEzNc8KTFxE7eX2Q9jondo",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "51daPdwiuDBoU5vqkjbefN1UnurkatzZUQepUPPhN2uA",
+        "lp": "11111111111111111111111111111111",
+        "asset": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "5iDsGhDsxyACPuxacyTgDZHrh8mBDYjA8oBiNZYxAsEP",
+        "lp": "11111111111111111111111111111111",
+        "asset": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+        "lp": "11111111111111111111111111111111",
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+        "lp": "11111111111111111111111111111111",
+        "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": true,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "73HAre5dMqS5EDSkho7gNqCYk7RhmQSqPbBdmbzyy9pq",
+        "lp": "11111111111111111111111111111111",
+        "asset": "dngKhBQM3BGvsDHKhrLnjvRKfY5Q7gEnYGToj9Lk8rk",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+        "lp": "11111111111111111111111111111111",
+        "asset": "So11111111111111111111111111111111111111112",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+        "lp": "11111111111111111111111111111111",
+        "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+        "lp": "11111111111111111111111111111111",
+        "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "BS6cTE2PdgTNaPjtPrKhhsmKR1LY6Cvgt3Z3KEJyCpCC",
+        "lp": "11111111111111111111111111111111",
+        "asset": "ErWZqXx8iRnUatXRRpFvLYKgf5NLxadvnYfrsMaz5iVY",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+        "lp": "11111111111111111111111111111111",
+        "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "CAMi4sWikYY1JubvGqZ1jcNxj8M7JH85EJ4iC9AeWuCx",
+        "lp": "11111111111111111111111111111111",
+        "asset": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "CMwuYDFi5K4NEKUn5g3Z14MagHrCfXpQKq1jn6D8Lhhi",
+        "lp": "11111111111111111111111111111111",
+        "asset": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "Czn81sh5f7keaeKceHV17nCLxbVaHofqBfGass5CDkui",
+        "lp": "11111111111111111111111111111111",
+        "asset": "PreC1KtJ1sBPPqaeeqL6Qb15GTLCYVvyYEwxhdfTwfx",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": true,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "GrwCpTQ7dzZHFkHQ8ArtQ1sWhu4BZu7EKojT9Yi85BSx",
+        "lp": "11111111111111111111111111111111",
+        "asset": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "Gx4hRcxttJhQ82akZXGJYak87FEkwvcjrJJ5yCaXK4GT",
+        "lp": "11111111111111111111111111111111",
+        "asset": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+        "lp": "11111111111111111111111111111111",
+        "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "HTg7fgHti5hJcBy8kQsKLwj1XSdg3sGaCJsVWXqop7us",
+        "lp": "11111111111111111111111111111111",
+        "asset": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      },
+      {
+        "chainId": 1151111081099710,
+        "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+        "lp": "11111111111111111111111111111111",
+        "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "principal": "0",
+        "frontHeld": "0",
+        "freePrincipal": "0",
+        "vaultPaused": false,
+        "offered": true
+      }
+    ]
+  },
+  "request": null
+}

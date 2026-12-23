@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/api/vaults/8453/prepare-set-commitments",
+  "status": 422,
+  "body": {
+    "error": "BACKING_BELOW_MINIMUM",
+    "code": "BACKING_BELOW_MINIMUM",
+    "message": "Strategy 7851027818572978357995820302698177499932744383461863028783351837457544282432 position 0: A backing needs at least 10 USD of each token it can draw, the smaller of the amount and the free principal",
+    "details": {
+      "strategyId": "7851027818572978357995820302698177499932744383461863028783351837457544282432",
+      "position": 0,
+      "minUsd": 10,
+      "sides": [
+        {
+          "asset": "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22",
+          "drawable": "1000000",
+          "usd": 0.5421957966008281
+        },
+        {
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "drawable": "1000000",
+          "usd": 0.9998239519
+        }
+      ]
+    },
+    "requestId": "b27c6655-c466-4b5b-a87b-255cab7e6e30"
+  },
+  "request": {
+    "lp": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730",
+    "groups": [
+      {
+        "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+        "expectedVault": "0xE0931b594498ea770Ba3649dD7c2C66Fb5CC06E1",
+        "locking": "1000000",
+        "updates": [
+          {
+            "strategyId": "7851027818572978357995820302698177499932744383461863028783351837457544282432",
+            "position": 0,
+            "amount": "1000000",
+            "tickLower": -6260,
+            "tickUpper": -5860
+          }
+        ]
+      },
+      {
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "expectedVault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+        "locking": "1000000",
+        "updates": [
+          {
+            "strategyId": "7851027818572978357995820302698177499932744383461863028783351837457544282432",
+            "position": 0,
+            "amount": "1000000",
+            "tickLower": -6260,
+            "tickUpper": -5860
+          }
+        ]
+      }
+    ]
+  }
+}

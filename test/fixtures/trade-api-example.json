@@ -1,0 +1,310 @@
+{
+  "prepared": {
+    "tradeId": "0x9b1f0c4d2e7a35b8c6d4e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1",
+    "quote": {
+      "srcChainId": 8453,
+      "dstChainId": 42161,
+      "tokenIn": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "tokenOut": "0x3eD03E95DD894235090B3d4A49E0C3239EDcE59e",
+      "tradeType": "exactIn",
+      "amountIn": "10000000",
+      "amountOut": "41034120335871264095",
+      "minAmountOut": "41034120335871264095",
+      "maxAmountIn": "10000000",
+      "venue": "aqua",
+      "waits": true,
+      "etaSeconds": 420,
+      "refundAfterSeconds": 4920,
+      "funding": [
+        {
+          "chainId": 42161,
+          "amount": "25000000000000000000",
+          "bridge": null
+        },
+        {
+          "chainId": 8453,
+          "amount": "16151120335871264095",
+          "bridge": {
+            "kind": "DLN",
+            "name": "deBridge"
+          }
+        }
+      ],
+      "priceImpactBps": 31,
+      "priceImpactWarnBps": 500,
+      "bridgeFee": "117000000000000000"
+    },
+    "permitTypedData": {
+      "domain": {
+        "name": "Permit2",
+        "chainId": 8453,
+        "verifyingContract": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+      },
+      "types": {
+        "PermitWitnessTransferFrom": [
+          {
+            "name": "permitted",
+            "type": "TokenPermissions"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "witness",
+            "type": "LockOrder"
+          }
+        ],
+        "TokenPermissions": [
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "LockOrder": [
+          {
+            "name": "side",
+            "type": "uint8"
+          },
+          {
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "name": "strategyId",
+            "type": "uint256"
+          },
+          {
+            "name": "trader",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256"
+          },
+          {
+            "name": "hashlock",
+            "type": "bytes32"
+          },
+          {
+            "name": "claimBy",
+            "type": "uint64"
+          },
+          {
+            "name": "refundAfter",
+            "type": "uint64"
+          },
+          {
+            "name": "srcChain",
+            "type": "uint256"
+          },
+          {
+            "name": "dstChain",
+            "type": "uint256"
+          },
+          {
+            "name": "legs",
+            "type": "bytes32"
+          },
+          {
+            "name": "payout",
+            "type": "Payout"
+          }
+        ],
+        "Payout": [
+          {
+            "name": "recipient",
+            "type": "address"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "minAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "claimBy",
+            "type": "uint64"
+          },
+          {
+            "name": "refundAfter",
+            "type": "uint64"
+          }
+        ]
+      },
+      "primaryType": "PermitWitnessTransferFrom",
+      "message": {
+        "permitted": {
+          "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "amount": "10000000"
+        },
+        "spender": "0x3c6CDc78aB654CaD25873C9eFe9dEDa934Bf9769",
+        "nonce": "1791928849001",
+        "deadline": "1791928969",
+        "witness": {
+          "side": 1,
+          "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+          "strategyId": "92726198157957754193669371637803827482136777413772685447996610639426731093966",
+          "trader": "0x4444444444444444444444444444444444444444",
+          "amount": "10000000",
+          "hashlock": "0x3d8f6a1c9e2b4d7f0a5c8e1b3d6f9a2c4e7b0d3f6a9c2e5b8d1f4a7c0e3b6d9f",
+          "claimBy": "1791933469",
+          "refundAfter": "1791933769",
+          "srcChain": "8453",
+          "dstChain": "42161",
+          "legs": "0x8a2c4e6f1b3d5a7c9e0f2b4d6a8c1e3f5b7d9a0c2e4f6b8d1a3c5e7f9b0d2a4c",
+          "payout": {
+            "recipient": "0x4444444444444444444444444444444444444444",
+            "token": "0x3eD03E95DD894235090B3d4A49E0C3239EDcE59e",
+            "minAmount": "41034120335871264095",
+            "claimBy": "1791931669",
+            "refundAfter": "1791931670"
+          }
+        }
+      }
+    },
+    "orderTypedData": {
+      "domain": {
+        "name": "Aqua0",
+        "version": "1"
+      },
+      "types": {
+        "LockOrder": [
+          {
+            "name": "side",
+            "type": "uint8"
+          },
+          {
+            "name": "vault",
+            "type": "address"
+          },
+          {
+            "name": "strategyId",
+            "type": "uint256"
+          },
+          {
+            "name": "trader",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256"
+          },
+          {
+            "name": "hashlock",
+            "type": "bytes32"
+          },
+          {
+            "name": "claimBy",
+            "type": "uint64"
+          },
+          {
+            "name": "refundAfter",
+            "type": "uint64"
+          },
+          {
+            "name": "srcChain",
+            "type": "uint256"
+          },
+          {
+            "name": "dstChain",
+            "type": "uint256"
+          },
+          {
+            "name": "legs",
+            "type": "bytes32"
+          },
+          {
+            "name": "payout",
+            "type": "Payout"
+          }
+        ],
+        "Payout": [
+          {
+            "name": "recipient",
+            "type": "address"
+          },
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "minAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "claimBy",
+            "type": "uint64"
+          },
+          {
+            "name": "refundAfter",
+            "type": "uint64"
+          }
+        ]
+      },
+      "primaryType": "LockOrder",
+      "message": {
+        "side": 1,
+        "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+        "strategyId": "92726198157957754193669371637803827482136777413772685447996610639426731093966",
+        "trader": "0x4444444444444444444444444444444444444444",
+        "amount": "10000000",
+        "hashlock": "0x3d8f6a1c9e2b4d7f0a5c8e1b3d6f9a2c4e7b0d3f6a9c2e5b8d1f4a7c0e3b6d9f",
+        "claimBy": "1791933469",
+        "refundAfter": "1791933769",
+        "srcChain": "8453",
+        "dstChain": "42161",
+        "legs": "0x8a2c4e6f1b3d5a7c9e0f2b4d6a8c1e3f5b7d9a0c2e4f6b8d1a3c5e7f9b0d2a4c",
+        "payout": {
+          "recipient": "0x4444444444444444444444444444444444444444",
+          "token": "0x3eD03E95DD894235090B3d4A49E0C3239EDcE59e",
+          "minAmount": "41034120335871264095",
+          "claimBy": "1791931669",
+          "refundAfter": "1791931670"
+        }
+      }
+    },
+    "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+    "needsPermit2Approval": true,
+    "orderSignatureRequired": false,
+    "expiresAt": "1791928969",
+    "accountDeployed": {
+      "source": false,
+      "payout": false
+    }
+  },
+  "inputOrder": {
+    "side": 1,
+    "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+    "strategyId": "92726198157957754193669371637803827482136777413772685447996610639426731093966",
+    "trader": "0x4444444444444444444444444444444444444444",
+    "amount": "10000000",
+    "hashlock": "0x3d8f6a1c9e2b4d7f0a5c8e1b3d6f9a2c4e7b0d3f6a9c2e5b8d1f4a7c0e3b6d9f",
+    "claimBy": "1791933469",
+    "refundAfter": "1791933769",
+    "srcChain": 8453,
+    "dstChain": 42161,
+    "legs": "0x8a2c4e6f1b3d5a7c9e0f2b4d6a8c1e3f5b7d9a0c2e4f6b8d1a3c5e7f9b0d2a4c",
+    "payout": {
+      "recipient": "0x4444444444444444444444444444444444444444",
+      "token": "0x3eD03E95DD894235090B3d4A49E0C3239EDcE59e",
+      "minAmount": "41034120335871264095",
+      "claimBy": "1791931669",
+      "refundAfter": "1791931670"
+    }
+  }
+}

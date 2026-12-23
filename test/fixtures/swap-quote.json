@@ -1,0 +1,94 @@
+{
+  "method": "POST",
+  "path": "/api/swap/quote",
+  "status": 200,
+  "body": {
+    "chainId": 8453,
+    "tokenIn": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "tokenOut": "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22",
+    "tradeType": "exactIn",
+    "slippageBps": 50,
+    "maxPriceImpactBps": 500,
+    "best": null,
+    "routes": [
+      {
+        "status": "refused",
+        "route": {
+          "venue": "aqua",
+          "strategyId": "0xb6f8291cdf4404310676fd2be73b66835f64fe2f479df88bdada9d920c1287b3"
+        },
+        "venueInfo": {
+          "name": "1inch Aqua",
+          "logo": "/venue/1inch.svg",
+          "kind": "strategy"
+        },
+        "feeBps": 1,
+        "error": {
+          "code": "NOT_ENOUGH_BACKING",
+          "message": "This range doesn't have enough liquidity yet."
+        }
+      },
+      {
+        "status": "refused",
+        "route": {
+          "venue": "aqua",
+          "strategyId": "0xda4b85974a53983bf6c43075ba3c707dd5ef2c3ea7ca23a69f0918646f12bc10"
+        },
+        "venueInfo": {
+          "name": "1inch Aqua",
+          "logo": "/venue/1inch.svg",
+          "kind": "strategy"
+        },
+        "feeBps": 1,
+        "error": {
+          "code": "NOT_ENOUGH_BACKING",
+          "message": "This range doesn't have enough liquidity yet."
+        }
+      },
+      {
+        "status": "refused",
+        "route": {
+          "venue": "aqua",
+          "strategyId": "0xec60693fc48c29a8b1ef878ec4653443480fefac92975f1d9ed42cdd096eec91"
+        },
+        "venueInfo": {
+          "name": "1inch Aqua",
+          "logo": "/venue/1inch.svg",
+          "kind": "strategy"
+        },
+        "feeBps": 1,
+        "error": {
+          "code": "NOT_ENOUGH_BACKING",
+          "message": "This range doesn't have enough liquidity yet."
+        }
+      },
+      {
+        "status": "refused",
+        "route": {
+          "venue": "v4",
+          "poolId": "0x115b8636bd1abf9db05705156311514d8429a53025d4a03d9f2faa744ef68140"
+        },
+        "venueInfo": {
+          "name": "Uniswap V4",
+          "logo": "/venue/uniswap.svg",
+          "kind": "pool"
+        },
+        "feeBps": 5,
+        "error": {
+          "code": "MIN_TRADE_SIZE",
+          "message": "This amount is below the $1.00 minimum trade size.",
+          "details": {
+            "minTradeUsd": 1,
+            "quotedUsd": 0.99
+          }
+        }
+      }
+    ]
+  },
+  "request": {
+    "chainId": 8453,
+    "tokenIn": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "tokenOut": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+    "amountIn": "1000000"
+  }
+}

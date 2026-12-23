@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/positions/8453/not-an-address",
+  "status": 400,
+  "body": {
+    "error": "VALIDATION_ERROR",
+    "code": "VALIDATION_ERROR",
+    "message": "invalid lp address: not-an-address",
+    "requestId": "f98dd741-c73c-49b6-bfa4-f3e0460346dd"
+  },
+  "request": null
+}

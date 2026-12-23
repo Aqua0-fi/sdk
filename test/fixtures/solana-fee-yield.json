@@ -1,0 +1,660 @@
+{
+  "method": "GET",
+  "path": "/api/solana/strategies/fee-yield",
+  "status": 200,
+  "body": {
+    "windowSeconds": 604800,
+    "asOf": 1797921016,
+    "strategies": [
+      {
+        "strategy": "29x5iV2eptgPLWsTywi24KmAocVwDQR5iuvp3Jei2cHL",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "2azNKUt7vLEryzoqgh3EEtQP83h9R6xv9qdrmud998tv",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "2doUkP9hcAgiDJhpAXZrcWZQRhF1GS7rXXkFyjmUmFHH",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "211609674"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "82355856"
+          }
+        ]
+      },
+      {
+        "strategy": "3HULB2qNtk2YtrKVNxogMWaY3eFiQj5KcXrEVajvdHta",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "3HqLx6q1b8A2Et4MPBf9txu8q1VMC8AzXGCRwXTj7XE4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "492eZkR7VvRbq2CxyRLZR9iYvgD9QHK8rrBjSrVh37YE",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "1851843854"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "104038308"
+          }
+        ]
+      },
+      {
+        "strategy": "5YXgVy89eYLtiYeMMrioHtRBXFVZhBNU7ny621DMexPB",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "9942513"
+          },
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "52005800"
+          }
+        ]
+      },
+      {
+        "strategy": "5dPqZRZ6WaaogWKudo9XpRf1EJRhQcm7vQqKC7an6N4r",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "5epEpw7qrfPZo9ria8SpcbndgcYtQ4JkwxmYYPTfHjwD",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "5sRQVi3BBbMYPQigtW4K5khv6pMXLSdrCmX3gQwDE16w",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "3AH3YJMRkVhFUCAjWSWQDbt1vEXS3yXmUhtSCZPFK1s2",
+            "asset": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "fees": "0",
+            "backing": "43223185"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "12075800"
+          }
+        ]
+      },
+      {
+        "strategy": "6nJUG4KGSZ7nVwfjnwZ51gxWfD4fqVRcWJLSrSk1Rc5i",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "256315000"
+          },
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "fees": "0",
+            "backing": "9274352565"
+          }
+        ]
+      },
+      {
+        "strategy": "6uiAU37EzW1yPQYEbZy1x4cfbiM6MgJGMiuhY4ks5EWM",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "7afUY7e2jG1AEHspWc7ravZzDXxUzXXNsGFVdbdeZxeK",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "7qcyHcq4TQwWggnfvwfNec66AU5QV3xFwTgiiwW7hNqA",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "8QRZFycdreJxUqyhYCBTz9Vn7aGGEM8TkWYquxrwxS9z",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "8jCVDcKdwmbxUYmWB3UWUKet33xwkaxwcugPpwTDaeKx",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "BxA3h39KwbzQJkGPKDRJZ2JHC9zU2xPrTJAr3kr18nWX",
+            "asset": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "AEFrumJC9heBMrxjkhQneUpMpCWhmyqfBUczaYCSnaQa",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "AGVprUZTjo48FFFPCcnHv2c7Xq3kobLsC2so3cPKgJQ",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "55358299"
+          },
+          {
+            "vault": "HTg7fgHti5hJcBy8kQsKLwj1XSdg3sGaCJsVWXqop7us",
+            "asset": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+            "fees": "0",
+            "backing": "7540243"
+          }
+        ]
+      },
+      {
+        "strategy": "Ae5KxqbhLuCTbdTSWgdaZwU4VAWL2cPcQ5TcvLW6TG8U",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "51daPdwiuDBoU5vqkjbefN1UnurkatzZUQepUPPhN2uA",
+            "asset": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+            "fees": "0",
+            "backing": "65535085"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "12728900"
+          }
+        ]
+      },
+      {
+        "strategy": "BAECRU3jy3Kv3TQBa3z5XzejZyA3cBkgjRtSC1gUCgcY",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "fees": "0",
+            "backing": "9274350000"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "35768600"
+          }
+        ]
+      },
+      {
+        "strategy": "BFSfauCb3VKq2zK9GT4qvFDzK7Q3RN3sjNB5brBjNREm",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "2cKvvab9txCTGVPax1KQyzyaSqoZtVc5Atqbdsq6KmSf",
+            "asset": "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+            "fees": "0",
+            "backing": "21282856185"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "60457499"
+          }
+        ]
+      },
+      {
+        "strategy": "BYDj3Ke76J42ys9hm6nLLMoJXuF1mBt6A1rrNdqXEmQn",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "CMwuYDFi5K4NEKUn5g3Z14MagHrCfXpQKq1jn6D8Lhhi",
+            "asset": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+            "fees": "0",
+            "backing": "97131852"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "132679499"
+          }
+        ]
+      },
+      {
+        "strategy": "BefFudWnZLbHtaKHaQ4YRz7WT55K5CSKszLWDbmDkxy2",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "CKWTE3vhLBjDzGUBiP3Z9ohpkb745zokGDCe4g77E2gK",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "CMcrnJ4u2JkHZnmrHjYLtyq9JLamXNEtzxUCubeDhyto",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "1367831000"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "106732900"
+          }
+        ]
+      },
+      {
+        "strategy": "DGAkBS9Wqhd8PWK1DFh4pJkZZZKf98nDV4dHfc2D5ptx",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "7Ur2c61TrgcbxLUEZUmKm9G2oFTRdHBzWsvQdE6TC2H7",
+            "asset": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+            "fees": "0",
+            "backing": "12365972717"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "39435057"
+          }
+        ]
+      },
+      {
+        "strategy": "Da1mszaPpoALbGWCe4JqYuY2Xd9jEUByDeSo47feqKPw",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "EU7DwUpbeRNa4bP4jqKpngTfTDRijy6BhJfrRz6r6LTK",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "vault": "GrwCpTQ7dzZHFkHQ8ArtQ1sWhu4BZu7EKojT9Yi85BSx",
+            "asset": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+            "fees": "0",
+            "backing": "329448"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "46892699"
+          }
+        ]
+      },
+      {
+        "strategy": "EXkS3yHuay1huqs84g6a4sakrR7gqRQrrS2vbyRWbqmH",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "FbfSF1ZBFaX65Gap7UAhaBAyM5V3Az62ywum1Z2z6vui",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "GeSeeFfQRazfFokRuYvKfzccTbnhRVUmNewPKFCgTej1",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "6xiXs73YYZmicZmkeY13FUHs1cuEQZqYZWnzaMEYgRc6",
+            "asset": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "HQiSCLpYVhHwyuiRQYfgLYJcUNMTdKGhSHCF2TMCnb7y",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "AWG8dhZFLmMPrEq2e4LgEsH2zfrABfKcfvFjNagUkUZj",
+            "asset": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "Hi5eMffj9KaiMN97ZgczpgfpBUu2wGjcUSu6DDJZ17hY",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "HQG9RqFYqUfXWQwv841CVu7pSQorLcLReiX8wYGeRL3D",
+            "asset": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "J1WekQY7jFubu3U26mn1PgSYADt8ibBJu1mEBCgKnUxE",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "WAx9EgPcuTYhkke46eszTMz1hnVo9AcDWbuTcfwpxvA",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "HWLebZgmNyCpg8iNVCJYsnv5QeCycXAcYh4ZWKQBgAAH",
+            "asset": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategy": "Zm3ZkMbBvvWDa3D3qUicqcDCFoe4giTFsCvZ3YZzRra",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "vault": "7JsNB5p8znM9qNDig4ynxuBMCY4syAbLAnhdJhVDS6G2",
+            "asset": "So11111111111111111111111111111111111111112",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "vault": "6wj2cHo2ZxvDj1pu6B5ymgd1Eh5oCv3zvsdpkptC3ZxU",
+            "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      }
+    ]
+  },
+  "request": null
+}

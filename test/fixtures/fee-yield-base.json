@@ -1,0 +1,1798 @@
+{
+  "method": "GET",
+  "path": "/api/vaults/fee-yield?chainId=8453",
+  "status": 200,
+  "body": {
+    "chainId": 8453,
+    "windowSeconds": 604800,
+    "asOf": 1797921001,
+    "markets": [
+      {
+        "strategyId": "100693930670732629931781859289878543621564282528538840213225827374912120607013",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "100697821742801757128884541049157042488641010435931463510781139331015954466691",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "1276837"
+          },
+          {
+            "asset": "0x88fb150bdc53a65fe94dea0c9ba0a6daf8c6e196",
+            "fees": "0",
+            "backing": "11516659423264577719"
+          }
+        ]
+      },
+      {
+        "strategyId": "101490624209498497802525150430421743502637390470193435319792636365173708844083",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "45386200000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "8621200"
+          }
+        ]
+      },
+      {
+        "strategyId": "103111467807376959283219739773359748518960822565223042955562976895724066808176",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x1d2e8c1fe82ab2ad8dc43ed98a2f507dfb5b4995",
+            "fees": "0",
+            "backing": "132521686710317460317"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10368123"
+          }
+        ]
+      },
+      {
+        "strategyId": "105132813601343939537886039750774077563361589943605204705409652679698162315782",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "105496233400210091314922563241330787176824581800897693021814680992930369631066",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "21503250"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "19912187"
+          }
+        ]
+      },
+      {
+        "strategyId": "105963466744626606217447567386346327759364817967921331258176678303808769188375",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10200200"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "68900000000000000000"
+          }
+        ]
+      },
+      {
+        "strategyId": "106916175986411514361351812788198916929674998892171517928667084320553638489233",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "107147009814574150972196900540746107370078118815467849520563182044873614312316",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "82474022569692354543"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "17664500"
+          }
+        ]
+      },
+      {
+        "strategyId": "10833607693703306672802251044556462003580842804047367123471827819705104685721",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "19009230"
+          },
+          {
+            "asset": "0xd09aba2969b822d66dc4bc3bb58ee520bcf9f0c3",
+            "fees": "0",
+            "backing": "14537037688105300663"
+          }
+        ]
+      },
+      {
+        "strategyId": "109360969581478171500292878688841728230969493276646013838963618173137214934115",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "1680",
+            "backing": "9208486"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "5196080"
+          }
+        ]
+      },
+      {
+        "strategyId": "110326355564153142051169966430583927974508185745746323708165598983978596066136",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "111400423760606634387146909703133921137673016975402521044804828842705444833153",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "111897095593875189902859758518426047523119592346288989878790608761848019078501",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x4200000000000000000000000000000000000006",
+            "fees": "2670720000000",
+            "backing": "82271508951402803"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "1342594"
+          }
+        ]
+      },
+      {
+        "strategyId": "114785266197317465289707397424470448104379460933374652656907303354653425513817",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "11487197013337649852375900930942703323860758629782373939762994252644675785912",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "25981301"
+          },
+          {
+            "asset": "0xfee29845569570f8e0119291dff77b7b93283aab",
+            "fees": "0",
+            "backing": "97919013920207418938"
+          }
+        ]
+      },
+      {
+        "strategyId": "115309338655036771606487164279805610144066981711607113613766842693576937299986",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "11557295577734110963056593489265544235307455330352794621109090611335139468605",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+            "fees": "0",
+            "backing": "15707600"
+          },
+          {
+            "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+            "fees": "0",
+            "backing": "23416986"
+          }
+        ]
+      },
+      {
+        "strategyId": "14553704867427316379803512906879708485096328809537373196551023663388725325434",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "33611649554057195457"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10800000"
+          }
+        ]
+      },
+      {
+        "strategyId": "14662690839638089259493604835680304759370256132299082929745322455311725607015",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "3094814"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "90996962927236934030"
+          }
+        ]
+      },
+      {
+        "strategyId": "14737397407464057753648775443268203969040224694405344327055284195058540199539",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "63974050"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10691685"
+          }
+        ]
+      },
+      {
+        "strategyId": "15562385235335600131176811230813818392076741125503086256583222187899667624620",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "43526846335648148148"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "24380259"
+          }
+        ]
+      },
+      {
+        "strategyId": "17062808960622476202726592731780862619791209359474002689183677350163187742859",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "72482737"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "72166692"
+          }
+        ]
+      },
+      {
+        "strategyId": "17196979345100656590668474994954726448077987314594545777869383193696075418563",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "18169185133793844550017005239491466546961753081556555034607215634919752394522",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "59776279"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "21363735"
+          }
+        ]
+      },
+      {
+        "strategyId": "18983139247154487584194534251012960448819642009237087675164170546788192752405",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "56558879"
+          },
+          {
+            "asset": "0xf016413834e6d1a14f3d628b11d6ef725a6bdbdd",
+            "fees": "0",
+            "backing": "8207748642423719145006"
+          }
+        ]
+      },
+      {
+        "strategyId": "1967724124081791123784418642046233568437730260783520638218985335603562656421",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "46900000000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11277600"
+          }
+        ]
+      },
+      {
+        "strategyId": "20201967057957762900449232451577042712601819432379812788116162807202665263006",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "20734797972877874107275903850302466862140812451153729867456736929032223362451",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "20968713872761111745735483391259480445209387927773960446368251418259389806406",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "21518582333723484096423615213664861396304910955718664079916612385706393855679",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "15051900"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "238572938980412315908"
+          }
+        ]
+      },
+      {
+        "strategyId": "21866448661163119097356316937225908700487900347092661894451248659917482323641",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x59863989d080b22476db95656d0c3cc18be92214",
+            "fees": "0",
+            "backing": "206086483066150866276"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "16800352"
+          }
+        ]
+      },
+      {
+        "strategyId": "22687983121203385738748289370846114178533031934015732259983994654336080448341",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "22094158937997123422"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "3368192"
+          }
+        ]
+      },
+      {
+        "strategyId": "23571514034479764673718061433117101455136150996684020811810443813376476783467",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "22396500"
+          },
+          {
+            "asset": "0x95ef2370166b250e7ce3b8f236c7e7e9fed12c2e",
+            "fees": "0",
+            "backing": "15077153765328736446485"
+          }
+        ]
+      },
+      {
+        "strategyId": "25138423989078943272126415923403385673360577039213711639850906889357033856315",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "27094818616667437681922395035790936316379745395424417191442965605482800450493",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+            "fees": "0",
+            "backing": "13172500"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10411158"
+          }
+        ]
+      },
+      {
+        "strategyId": "2895805592227606783752571017446334562917993825414692088396187832893248037318",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "46700000000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "12062200"
+          }
+        ]
+      },
+      {
+        "strategyId": "28997253760646786934821497743802564841961907142243536673165472825482603037881",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "29952338953196612450240545850575029231126795625552899908488262673017210578859",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x4200000000000000000000000000000000000006",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "30339284081534745893566686891043375038705813990874630490574788986722087408223",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "31062631641835797804046129731343948780541331319726134034470211956298224390692",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "33039146345683617419460450845905299659562482143280819132642354811556256011033",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "85000000000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "17088604"
+          }
+        ]
+      },
+      {
+        "strategyId": "34373016756461972245621875852698921005518738065053656689633082891750679511248",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10102100"
+          },
+          {
+            "asset": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+            "fees": "0",
+            "backing": "35556520000000000000000"
+          }
+        ]
+      },
+      {
+        "strategyId": "35542200139344304798850450716157238567069046607678569331140711342516069223659",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "36205283963481527397148245015672175982146896405529977157129707107712827757581",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "36503945116352384028333681839578163134932985822033391319057459234507520735074",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x4200000000000000000000000000000000000006",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "36538415567400444009970419119400596896299993638844202528651828815205677491594",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "37195311611953896662066989298427476416965718913481621368391059110276199400804",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "9272882"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "58000000000000000000"
+          }
+        ]
+      },
+      {
+        "strategyId": "38468012748573081295511974948293451364845870885143360718243878570795624675601",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "22094158937997123422"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "1632",
+            "backing": "5599239"
+          }
+        ]
+      },
+      {
+        "strategyId": "40232933825438819777975109156935366421050549914946639930837024215107377673364",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "400505482"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "40483626"
+          }
+        ]
+      },
+      {
+        "strategyId": "41235332116567630404752304960360148590081454303482648404020382742503686831349",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "163688819"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "8356",
+            "backing": "26322361"
+          }
+        ]
+      },
+      {
+        "strategyId": "4242441840033057605831789219950476877132670507752899871832271653683020441464",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "100000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "5995199"
+          }
+        ]
+      },
+      {
+        "strategyId": "48313554550861119396105959572804819156930603527068088796493492324331272860596",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "42757500000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11110000"
+          }
+        ]
+      },
+      {
+        "strategyId": "52569199169447634111636511872493475336773711298572069016496671243103003468874",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "172853573"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "24678425"
+          }
+        ]
+      },
+      {
+        "strategyId": "53020694486542731102782197591672914056837032004980073330934280906617058747220",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "13497640"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "36042056480000000",
+            "backing": "416666293584534723071"
+          }
+        ]
+      },
+      {
+        "strategyId": "55227094907521097479452901819404123302615316352226506426580693522452500273630",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x59863989d080b22476db95656d0c3cc18be92214",
+            "fees": "0",
+            "backing": "335000000000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "32093300"
+          }
+        ]
+      },
+      {
+        "strategyId": "56798348831807784116298186850605479131558079139444423803426852562477522310803",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "92320870"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "17713000"
+          }
+        ]
+      },
+      {
+        "strategyId": "60455725567333404753783860974068433042949797007426395577064738233881708668081",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+            "fees": "0",
+            "backing": "13172500"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10411158"
+          }
+        ]
+      },
+      {
+        "strategyId": "61402314428848865088512843142451122398887187765361595479143072828187334160991",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x4200000000000000000000000000000000000006",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "63808324491150863755136774868792237850703977141302032415869128605984539386007",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "16770073"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "61590534165180894249"
+          }
+        ]
+      },
+      {
+        "strategyId": "63817245019883221806832864109681558019411531405504121673128439706567833489244",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "17772623"
+          },
+          {
+            "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "fees": "0",
+            "backing": "83528"
+          }
+        ]
+      },
+      {
+        "strategyId": "64053547571802105447805457996770371879501444835981824911465771505101748574529",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "47071589132389149827"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11864899"
+          }
+        ]
+      },
+      {
+        "strategyId": "64951107951348119586733233489947038578598905504773375919190555110921705659873",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "46910000000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11201100"
+          }
+        ]
+      },
+      {
+        "strategyId": "67335989389139503683092534338839613543041497072159383922530518991894591438679",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "68538025360000949209052795556809175060183572481806950389868267244120764981963",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "69347662569998190016779057326380772710376369267468437999381600249328261399303",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x59863989d080b22476db95656d0c3cc18be92214",
+            "fees": "0",
+            "backing": "182519053720532036861"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10748793"
+          }
+        ]
+      },
+      {
+        "strategyId": "70490182562793382117848249476285613698560684336600391847397056934563929066191",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "14814490"
+          },
+          {
+            "asset": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+            "fees": "0",
+            "backing": "38950068201838390134974"
+          }
+        ]
+      },
+      {
+        "strategyId": "71600595809515516762427635355761745876085329479136858592564757205318118548095",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "56298154"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "2363852"
+          }
+        ]
+      },
+      {
+        "strategyId": "71666046328039902326948603894967116763989373324331330752914451994458809491470",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x4200000000000000000000000000000000000006",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "72799044958986143918896884675335696851927282542376171616544414294058884718753",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "13566000"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "242991622280696340615"
+          }
+        ]
+      },
+      {
+        "strategyId": "73045181211484457293858305071549297463391250965501003277889834801596458772718",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "74734008796881271073228859223397809246372851214015489456970343283441515017423",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+            "fees": "0",
+            "backing": "678773"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "1203369"
+          }
+        ]
+      },
+      {
+        "strategyId": "74763776208084719264238816410913917281014912302617411558978832329455734680436",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "75364726246120548342770939214046956299101106198767452585862457850057577546503",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "75824420559707439318185811282529108911462967687268738490456337470445241156637",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "17443371"
+          },
+          {
+            "asset": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+            "fees": "0",
+            "backing": "57574375325055916529831"
+          }
+        ]
+      },
+      {
+        "strategyId": "7851027818572978357995820302698177499932744383461863028783351837457544282432",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+            "fees": "0",
+            "backing": "18699883"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10411158"
+          }
+        ]
+      },
+      {
+        "strategyId": "79930463934888405515647858130824782829794453147148248770135135186305125234805",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "80016979243782248153252441594294883769098474399100067395431196020618519289262",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+            "fees": "0",
+            "backing": "678773"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "1016",
+            "backing": "1889463"
+          }
+        ]
+      },
+      {
+        "strategyId": "80791447226790805460082728925353590093046279648057410578837468501201794937011",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0a4c9cb2778ab3302996a34befcf9a8bc288c33b",
+            "fees": "0",
+            "backing": "13317800"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11850000"
+          }
+        ]
+      },
+      {
+        "strategyId": "81148859461714733574691100290002325253219185307515837390595123010731764388341",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "103345688"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "7203544"
+          }
+        ]
+      },
+      {
+        "strategyId": "81543797441669263596752672831381348973627723670960557560457348826184408173416",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x1d2e8c1fe82ab2ad8dc43ed98a2f507dfb5b4995",
+            "fees": "0",
+            "backing": "64490249453681180537"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "30480408"
+          }
+        ]
+      },
+      {
+        "strategyId": "82067205504947153884732643895565668253134176952120656706180495787229305048184",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "119093700000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "25000000"
+          }
+        ]
+      },
+      {
+        "strategyId": "82476849097782650479425505103329116117837130656788617575489028862264567810104",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "198409465"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "57726524"
+          }
+        ]
+      },
+      {
+        "strategyId": "82759400264210868446066245665965623177382389765250279843792233383608596989875",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+            "fees": "0",
+            "backing": "15052031"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "12411118"
+          }
+        ]
+      },
+      {
+        "strategyId": "82794699943434360077323890793341005701434608253177554405542484089324731235975",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xb755506531786c8ac63b756bab1ac387bacb0c04",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "84217303094270307873094053556724039975242029168134874026077237347082001151438",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "87978495911608074430032992698154696133533912954783448319842211638024572760934",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x1d2e8c1fe82ab2ad8dc43ed98a2f507dfb5b4995",
+            "fees": "0",
+            "backing": "11910913289682539682"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "931876"
+          }
+        ]
+      },
+      {
+        "strategyId": "88543946885420616814515663787789860534492383474753290426566927192868734998310",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "14737900"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "11845000"
+          }
+        ]
+      },
+      {
+        "strategyId": "88939890250295427687168529063109134271318646647685009430300992182932661050666",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x940181a94a35a4569e4529a3cdfb74e38fd98631",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "90200706027876130537507903905094733874836380699823641833324555979973110190547",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "106342522"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "12459753"
+          }
+        ]
+      },
+      {
+        "strategyId": "90325919829721761096593826760856410865899938151296470540587150507128608420653",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "70449851"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "9941560"
+          }
+        ]
+      },
+      {
+        "strategyId": "91186255813287331960397487159687076520492500192690600739997241977379689570906",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "4478762"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "21127659880413542013"
+          }
+        ]
+      },
+      {
+        "strategyId": "92726198157957754193669371637803827482136777413772685447996610639426731093966",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "72130733606369974667"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "24005496"
+          }
+        ]
+      },
+      {
+        "strategyId": "93713349633998284335204759101288088667020496779160643244519164395336776366485",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0xe9185ee218cae427af7b9764a011bb89fea761b4",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "93918136171182550122834628432888023978447126823892989800930685004039600016069",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "106342522"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "12459753"
+          }
+        ]
+      },
+      {
+        "strategyId": "93950713760409939268838555736086989389789336167282876973474622898114263478408",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x0000006238e3c7797ae71827da303560bae1b125",
+            "fees": "0",
+            "backing": "103361719"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "12110504"
+          }
+        ]
+      },
+      {
+        "strategyId": "94761007170487955661147386896208480221696060471535954293307755956064711852417",
+        "venue": "v4",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+            "fees": "0",
+            "backing": "0"
+          },
+          {
+            "asset": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
+            "fees": "0",
+            "backing": "0"
+          }
+        ]
+      },
+      {
+        "strategyId": "949980823725764424769631395075759236609847658704848227949099543195970356511",
+        "venue": "aqua",
+        "backedFullWindow": false,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "3052453664351851851"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "1709740"
+          }
+        ]
+      },
+      {
+        "strategyId": "95335058330378502426980362192398790315430000847488373920954327121135958509436",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10386200"
+          },
+          {
+            "asset": "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2",
+            "fees": "0",
+            "backing": "11710000"
+          }
+        ]
+      },
+      {
+        "strategyId": "96546087650043664487768614819690963932712572306656399230756245557996199209177",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "21986268"
+          },
+          {
+            "asset": "0xf016413834e6d1a14f3d628b11d6ef725a6bdbdd",
+            "fees": "0",
+            "backing": "30380273639204549421684"
+          }
+        ]
+      },
+      {
+        "strategyId": "97648499879242272045572910471675186166887718510954100970667785480764202372058",
+        "venue": "v4",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10102100"
+          },
+          {
+            "asset": "0xd70ad085684b2a9f4b5d54d7bdb2eca37a273216",
+            "fees": "0",
+            "backing": "35556520000000000000000"
+          }
+        ]
+      },
+      {
+        "strategyId": "97979055661771056958019422405919546699113124212513843314951102618101082139390",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x3ed03e95dd894235090b3d4a49e0c3239edce59e",
+            "fees": "0",
+            "backing": "42515600000000000000"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11110000"
+          }
+        ]
+      },
+      {
+        "strategyId": "98737636532054019808853822296836950410360856763605672703675247091599128312848",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x18bc5bcc660cf2b9ce3cd51a404afe1a0cbd3c22",
+            "fees": "0",
+            "backing": "18699883"
+          },
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "10411158"
+          }
+        ]
+      },
+      {
+        "strategyId": "99148413612472950835755749971796687529820941045821355004726083743340316936720",
+        "venue": "aqua",
+        "backedFullWindow": true,
+        "sides": [
+          {
+            "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "fees": "0",
+            "backing": "11381200"
+          },
+          {
+            "asset": "0xf016413834e6d1a14f3d628b11d6ef725a6bdbdd",
+            "fees": "0",
+            "backing": "16600400745559905825351"
+          }
+        ]
+      }
+    ]
+  },
+  "request": null
+}

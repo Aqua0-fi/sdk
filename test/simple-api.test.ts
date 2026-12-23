@@ -1,0 +1,297 @@
+// What a developer meets first: a plain wallet, one prepareSwap for every swap, and execute that waits for the result.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generateKeyPairSigner } from "@solana/kit";
+import { createWalletClient, custom, encodeFunctionResult, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import {
+  createAqua0Client, InvalidInputError, MissingEvmReaderError, MissingSignerError, NoSwapRouteError, SafeTradeNotAllowedError, SOLANA_CHAIN_ID, TradeOutcomeUnknownError, WrongChainError,
+  type EvmSigner, type PreparedTrade, type SwapInput, type Trade,
+} from "../src/index.js";
+import { getEvmChainAddresses } from "../src/addresses/index.js";
+import { ERC20_ALLOWANCE_ABI } from "../src/verify/evm-swap.js";
+import { tradeRefundOpen } from "../src/verify/trade.js";
+import { toEvmSigner } from "../src/evm/wallet.js";
+import { fakeFetch, fixture, recordedReader, type FakeRoute, type Recorded } from "./helpers.js";
+
+const f = fixture<{ now: number; trader: Hex; recipient: Hex; tokens: Record<"usdcBase" | "usdcArbitrum" | "usdcSolana" | "myrcSolana", string>; cases: { evmToEvm: { response: { tradeId: Hex; orderTypedData: { message: { refundAfter: string } } } } } }>("trades-built");
+/** Anvil's well-known default dev account 1. It holds value only on local dev chains. */
+const trader = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
+const ok = (body: unknown, status = 200): FakeRoute => ({ status, body });
+const id = f.cases.evmToEvm.response.tradeId;
+const QUOTE = "POST /api/swap/quote";
+const PREPARE = "POST /api/swap/prepare";
+const READ = `GET /api/swap/trades/${id}`;
+
+/** A viem wallet over a fake chain: a full allowance, no contract code, and the recorded vault registry. */
+function chainWallet(chainId: number, account: Hex | typeof trader = trader) {
+  const registry = recordedReader();
+  const calls: { method: string; params?: unknown }[] = [];
+  const transport = custom({
+    request: async ({ method, params }: { method: string; params?: unknown[] }) => {
+      calls.push({ method, params });
+      if (method === "eth_chainId") return `0x${chainId.toString(16)}`;
+      if (method === "eth_accounts") return [account];
+      if (method === "eth_sendTransaction") return `0x${"ab".repeat(32)}`;
+      if (method === "eth_blockNumber") return "0x1";
+      if (method === "eth_getTransactionReceipt") return { status: "0x1", transactionHash: `0x${"ab".repeat(32)}`, blockNumber: "0x1", logs: [] };
+      if (method !== "eth_call") throw new Error(`unexpected ${method}`);
+      const { to, data } = params![0] as { to: Hex; data: Hex };
+      if (to.toLowerCase() === f.tokens.usdcBase.toLowerCase()) return encodeFunctionResult({ abi: ERC20_ALLOWANCE_ABI, functionName: "allowance", result: 2n ** 200n });
+      if (to.toLowerCase() === getEvmChainAddresses(chainId).permit2.toLowerCase()) return `0x${"0".repeat(192)}`;
+      if (to.toLowerCase() === trader.address.toLowerCase()) return "0x";
+      return registry(chainId, { to, data });
+    },
+  });
+  return { wallet: createWalletClient({ account, transport }), calls };
+}
+
+const deposit = fixture<Recorded>("evm-prepare-deposit");
+const meta = fixture<{ owner: Hex }>("meta");
+const depositRoute = { [`POST ${deposit.path}`]: ok(deposit.body) };
+const USDC = f.tokens.usdcBase;
+
+describe("a plain viem wallet", () => {
+  it("is the owner, the signer and the reader", async () => {
+    const { wallet, calls } = chainWallet(8453, meta.owner);
+    const { fetch, requests } = fakeFetch(depositRoute);
+    const aqua0 = createAqua0Client({ wallet, fetch });
+    const prepared = await aqua0.prepareDeposit({ chainId: 8453, asset: USDC, amount: 1_000_000n });
+    expect(requests[0]!.body).toEqual({ amount: "1000000", owner: meta.owner });
+    const result = await aqua0.execute(prepared);
+    expect(result).toMatchObject({ kind: "evm", status: "completed" });
+    expect(calls.filter((c) => c.method === "eth_sendTransaction")).toHaveLength(2);
+  });
+  it("asks a browser wallet for its account when the client was made without one", async () => {
+    const { calls, wallet } = chainWallet(8453, meta.owner);
+    const { fetch, requests } = fakeFetch(depositRoute);
+    const bare = createWalletClient({ transport: custom({ request: (args) => wallet.request(args as never) }) });
+    await createAqua0Client({ wallet: bare, fetch }).prepareDeposit({ chainId: 8453, asset: USDC, amount: 1_000_000n });
+    expect(requests[0]!.body).toMatchObject({ owner: meta.owner });
+    expect(calls.some((c) => c.method === "eth_accounts")).toBe(true);
+  });
+  it("is never read on the wrong chain, and is asked again each time it may have switched", async () => {
+    const { fetch } = fakeFetch(depositRoute);
+    const input = { chainId: 8453, asset: USDC, amount: 1_000_000n };
+    const wrong = chainWallet(42161, meta.owner);
+    await expect(createAqua0Client({ wallet: wrong.wallet, fetch }).prepareDeposit(input)).rejects.toBeInstanceOf(WrongChainError);
+    expect(wrong.calls.some((c) => c.method === "eth_call")).toBe(false);
+    const { wallet, calls } = chainWallet(8453, meta.owner);
+    await createAqua0Client({ wallet, fetch }).prepareDeposit(input);
+    expect(calls.filter((c) => c.method === "eth_chainId").length).toBeGreaterThanOrEqual(calls.filter((c) => c.method === "eth_call").length);
+  });
+  it("can be one per chain, for the same account only", async () => {
+    const { fetch, requests } = fakeFetch(depositRoute);
+    const base = chainWallet(8453, meta.owner).wallet;
+    const input = { chainId: 8453, asset: USDC, amount: 1_000_000n };
+    await expect(createAqua0Client({ wallet: { 8453: base }, fetch }).prepareDeposit(input)).resolves.toMatchObject({ sender: meta.owner });
+    await expect(createAqua0Client({ wallet: { 42161: chainWallet(42161, meta.owner).wallet }, fetch }).prepareDeposit(input)).rejects.toThrow("no viem WalletClient for chain 8453");
+    const before = requests.length;
+    await expect(createAqua0Client({ wallet: { 8453: base, 42161: chainWallet(42161, f.recipient).wallet }, fetch }).prepareDeposit(input)).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(createAqua0Client({ wallet: {}, fetch }).prepareDeposit(input)).rejects.toBeInstanceOf(MissingSignerError);
+    await expect(createAqua0Client({ wallet: { 8453: {} } as never, fetch }).prepareDeposit(input)).rejects.toBeInstanceOf(InvalidInputError);
+    expect(requests).toHaveLength(before);
+  });
+  it("leaves reading to evmReader when both are given", async () => {
+    const { wallet, calls } = chainWallet(8453, meta.owner);
+    await createAqua0Client({ wallet, evmReader: recordedReader(), fetch: fakeFetch(depositRoute).fetch }).prepareDeposit({ chainId: 8453, asset: USDC, amount: 1_000_000n });
+    expect(calls.some((c) => c.method === "eth_call")).toBe(false);
+  });
+  it("is asked for by name when it is missing", async () => {
+    const { fetch, requests } = fakeFetch(depositRoute);
+    const input = { asset: USDC, amount: 1_000_000n };
+    await expect(createAqua0Client({ fetch }).prepareDeposit({ ...input, chainId: 8453 })).rejects.toThrow("has no wallet");
+    await expect(createAqua0Client({ fetch }).prepareDeposit({ ...input, asset: f.tokens.usdcSolana, chainId: SOLANA_CHAIN_ID })).rejects.toThrow("has no solanaWallet");
+    expect(requests).toHaveLength(0);
+    const custody: EvmSigner = { kind: "evm", getAddress: async () => meta.owner, getChainId: async (c) => c, sendTransaction: async () => "0x", waitForReceipt: async () => "success" };
+    await expect(createAqua0Client({ fetch, wallet: custody }).prepareDeposit({ ...input, chainId: 8453 })).rejects.toBeInstanceOf(MissingEvmReaderError);
+  });
+});
+
+const cross = { srcChainId: 8453, dstChainId: 42161, tokenIn: USDC, tokenOut: f.tokens.usdcArbitrum, recipient: f.recipient, amountIn: 1_000_000n, minAmountOut: 4_000_000n } satisfies SwapInput;
+const same = { ...cross, dstChainId: 8453, tokenOut: "0x1111111111111111111111111111111111111111" } satisfies SwapInput;
+const SHORT = ok({ best: null, routes: [{ error: { code: "NOT_ENOUGH_BACKING", message: "Not enough liquidity." } }] });
+
+describe("one prepareSwap", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: f.now * 1000 }));
+  afterEach(() => void vi.useRealTimers());
+  const clientWith = (routes: Parameters<typeof fakeFetch>[0]) => {
+    const made = fakeFetch(routes);
+    return { aqua0: createAqua0Client({ wallet: chainWallet(8453).wallet, fetch: made.fetch }), requests: made.requests };
+  };
+  it("prepares a cross-chain swap for your wallet", async () => {
+    const { aqua0, requests } = clientWith({ [PREPARE]: ok(f.cases.evmToEvm.response) });
+    expect((await aqua0.prepareSwap(cross)).kind).toBe("trade");
+    expect(requests[0]!.body).toMatchObject({ srcChainId: 8453, dstChainId: 42161, trader: trader.address, recipient: f.recipient });
+  });
+  it("says that waiting is an option when liquidity is short, and never waits on its own", async () => {
+    const { aqua0, requests } = clientWith({ [QUOTE]: SHORT });
+    const error = await aqua0.prepareSwap(same).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(NoSwapRouteError);
+    expect((error as Error).message).toContain("allowWaiting: true");
+    expect(requests.map((r) => r.path)).toEqual(["/api/swap/quote"]);
+    const other = clientWith({ [QUOTE]: ok({ best: null, routes: [{ error: { code: "RANGE_REFILLING", message: "Refilling." } }] }) });
+    await expect(other.aqua0.prepareSwap(same)).rejects.not.toThrow("allowWaiting");
+  });
+  it("waits only when no market can fill now, and only when you allow it", async () => {
+    const waiting = { ...same, allowWaiting: true };
+    // The recorded trade is for another chain, so reaching its checks shows the waiting path was taken.
+    const { aqua0, requests } = clientWith({ [QUOTE]: SHORT, [PREPARE]: ok(f.cases.evmToEvm.response) });
+    await expect(aqua0.prepareSwap(waiting)).rejects.toBeTruthy();
+    expect(requests[1]!.body).toMatchObject({ srcChainId: 8453, dstChainId: 8453, trader: trader.address });
+    const moved = clientWith({ [QUOTE]: ok({ best: { venue: "v4", poolId: `0x${"11".repeat(32)}` } }), [PREPARE]: ok({ code: "PRICE_MOVED", message: "moved" }, 409) });
+    await expect(moved.aqua0.prepareSwap(waiting)).rejects.toMatchObject({ code: "PRICE_MOVED" });
+    expect(moved.requests).toHaveLength(2);
+    expect(moved.requests[1]!.body).toMatchObject({ chainId: 8453 });
+  });
+  it("never waits on a refusal that more liquidity would not lift", async () => {
+    const refusal = (code?: string) => ok({ best: null, routes: code ? [{ error: { code, message: "No." } }] : [] });
+    const pair = { srcChainId: 8453, dstChainId: 8453, tokenIn: USDC, tokenOut: same.tokenOut, amountIn: 1n, allowWaiting: true };
+    for (const code of ["PRICE_IMPACT_ABOVE_MAX", "MIN_TRADE_SIZE", "STRATEGY_PAUSED", undefined]) {
+      const { aqua0, requests } = clientWith({ [QUOTE]: refusal(code) });
+      await expect(aqua0.prepareSwap({ ...same, allowWaiting: true }), code).rejects.toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: false });
+      await expect(aqua0.swapQuote(pair), code).resolves.toMatchObject({ kind: "instant" });
+      expect(requests.map((r) => r.path)).toEqual(["/api/swap/quote", "/api/swap/quote"]);
+    }
+    for (const code of ["NOT_ENOUGH_BACKING", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]) {
+      const { aqua0, requests } = clientWith({ [QUOTE]: refusal(code), [PREPARE]: ok(f.cases.evmToEvm.response) });
+      await expect(aqua0.prepareSwap({ ...same, allowWaiting: true }), code).rejects.toBeTruthy();
+      expect(requests[1]!.body, code).toMatchObject({ srcChainId: 8453, dstChainId: 8453 });
+    }
+  });
+  it("waits on Solana too, where a quote with no route is an API error", async () => {
+    const refusal = (details: object) => ok({ code: "SWAP_TOO_LARGE", message: "Too large.", details }, 409);
+    const solanaWallet = await generateKeyPairSigner();
+    const pair = { srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.myrcSolana!, tokenOut: f.tokens.usdcSolana!, amountIn: 200_000_000n };
+    const swap = { ...pair, minAmountOut: 46_000_000n };
+    const client = (routes: Parameters<typeof fakeFetch>[0]) => {
+      const made = fakeFetch(routes);
+      return { aqua0: createAqua0Client({ wallet: chainWallet(8453).wallet, solanaWallet, fetch: made.fetch }), requests: made.requests };
+    };
+    const short = client({ [QUOTE]: [refusal({ backingShort: true }), ok({ waits: true }), refusal({ backingShort: true }), refusal({ backingShort: true }), refusal({ backingShort: true })], [PREPARE]: ok({}) });
+    await expect(short.aqua0.swapQuote({ ...pair, allowWaiting: true })).resolves.toMatchObject({ kind: "trade", data: { waits: true } });
+    expect(short.requests[1]!.body).toMatchObject({ srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID });
+    await expect(short.aqua0.swapQuote(pair)).rejects.toMatchObject({ code: "SWAP_TOO_LARGE" });
+    await expect(short.aqua0.prepareSwap(swap)).rejects.toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: true, cause: { code: "SWAP_TOO_LARGE" } });
+    await expect(short.aqua0.prepareSwap({ ...swap, allowWaiting: true })).rejects.toBeTruthy();
+    expect(short.requests.at(-1)!.body).toMatchObject({ srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, trader: trader.address, solanaOwner: solanaWallet.address });
+    const other = client({ [QUOTE]: [refusal({}), refusal({})] });
+    await expect(other.aqua0.swapQuote({ ...pair, allowWaiting: true })).rejects.toMatchObject({ code: "SWAP_TOO_LARGE" });
+    await expect(other.aqua0.prepareSwap({ ...swap, allowWaiting: true })).rejects.toMatchObject({ name: "Aqua0ApiError", code: "SWAP_TOO_LARGE" });
+    expect(other.requests.map((r) => r.path)).toEqual(["/api/swap/quote", "/api/swap/quote"]);
+  });
+  it("refuses an option that would do nothing, before any request", async () => {
+    const { aqua0, requests } = clientWith({});
+    const refused: [object, string][] = [
+      [{ ...cross, slippageBps: 50 }, "slippageBps"], [{ ...cross, maxPriceImpactBps: 50 }, "maxPriceImpactBps"], [{ ...cross, route: { venue: "v4", poolId: "0x" } }, "route"], [{ ...cross, trader: f.recipient }, "trader"],
+      [{ ...same, venue: "v4" }, "venue"], [{ ...same, fee: 100 }, "fee"], [{ ...same, maxRefundSeconds: 600 }, "maxRefundSeconds"], [{ ...same, trader: f.recipient }, "trader"],
+      [{ ...same, allowWaiting: true, route: { venue: "v4", poolId: "0x" } }, "route"], [{ ...same, allowWaiting: true, trader: f.recipient }, "trader"],
+      [{ ...cross, dstChainId: undefined }, "dstChainId"], [{ ...cross, srcChainId: undefined }, "srcChainId"],
+    ];
+    for (const [input, field] of refused) await expect(aqua0.prepareSwap(input as SwapInput), field).rejects.toMatchObject({ name: "InvalidInputError", field });
+    expect(requests).toHaveLength(0);
+  });
+  it("asks for the wallet a swap to or from Solana is missing", async () => {
+    const { aqua0, requests } = clientWith({ [PREPARE]: ok({}) });
+    const toSolana = { ...cross, dstChainId: SOLANA_CHAIN_ID, tokenOut: f.tokens.myrcSolana, recipient: undefined };
+    await expect(aqua0.prepareSwap(toSolana)).rejects.toMatchObject({ field: "recipient" });
+    await expect(aqua0.prepareSwap({ ...cross, srcChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.usdcSolana })).rejects.toMatchObject({ field: "owner" });
+    expect(requests).toHaveLength(0);
+    const solanaWallet = await generateKeyPairSigner();
+    const made = fakeFetch({ [PREPARE]: ok({}) });
+    const both = createAqua0Client({ wallet: chainWallet(8453).wallet, solanaWallet, fetch: made.fetch });
+    await expect(both.prepareSwap(toSolana)).rejects.toBeTruthy();
+    expect(made.requests[0]!.body).toMatchObject({ trader: trader.address, recipient: solanaWallet.address });
+    await expect(both.prepareSwap({ ...cross, srcChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.usdcSolana, recipient: undefined })).rejects.toBeTruthy();
+    expect(made.requests[1]!.body).toMatchObject({ trader: trader.address, recipient: trader.address, solanaOwner: solanaWallet.address });
+  });
+  it("quotes both kinds the same way", async () => {
+    const pair = { tokenIn: USDC, tokenOut: same.tokenOut, srcChainId: 8453, dstChainId: 8453, amountIn: 1n };
+    const { aqua0, requests } = clientWith({ [QUOTE]: [SHORT, SHORT, ok({ srcChainId: 8453, waits: true }), ok({ srcChainId: 8453 })] });
+    await expect(aqua0.swapQuote(pair)).resolves.toMatchObject({ kind: "instant", data: { best: null } });
+    await expect(aqua0.swapQuote({ ...pair, allowWaiting: true })).resolves.toMatchObject({ kind: "trade", data: { waits: true } });
+    await expect(aqua0.swapQuote({ ...pair, dstChainId: 42161, venue: "v4" })).resolves.toMatchObject({ kind: "trade" });
+    expect(requests.map((r) => r.body)).toEqual([
+      { tokenIn: USDC, tokenOut: same.tokenOut, tradeType: "exactIn", amountIn: "1", chainId: 8453 },
+      { tokenIn: USDC, tokenOut: same.tokenOut, tradeType: "exactIn", amountIn: "1", chainId: 8453 },
+      { tokenIn: USDC, tokenOut: same.tokenOut, tradeType: "exactIn", amountIn: "1", srcChainId: 8453, dstChainId: 8453 },
+      { tokenIn: USDC, tokenOut: same.tokenOut, tradeType: "exactIn", amountIn: "1", srcChainId: 8453, dstChainId: 42161, venue: "v4" },
+    ]);
+  });
+});
+
+describe("execute waits for a cross-chain swap to end", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: f.now * 1000 }));
+  afterEach(() => void vi.useRealTimers());
+  const status = (value: string) => ok({ tradeId: id, status: value });
+  const DOWN = ok({ code: "TIMEOUT", message: "down" }, 504);
+  const start = async (reads: FakeRoute | FakeRoute[]) => {
+    const { fetch, requests } = fakeFetch({ [PREPARE]: ok(f.cases.evmToEvm.response), [`POST /api/swap/trades/${id}/sign`]: status("signing"), [READ]: reads });
+    const aqua0 = createAqua0Client({ wallet: chainWallet(8453).wallet, fetch, retry: { maxAttempts: 1 } });
+    return { aqua0, requests, prepared: (await aqua0.prepareSwap(cross)) as PreparedTrade };
+  };
+  it("returns completed once it is paid, and reports each status", async () => {
+    const { aqua0, prepared } = await start([status("moving"), DOWN, status("paid")]);
+    const seen: string[] = [];
+    const result = await aqua0.execute(prepared, { pollIntervalMs: 1, onStatus: (t: Trade) => void seen.push(t.status) });
+    expect(result).toMatchObject({ kind: "trade", status: "completed", trade: { status: "paid" } });
+    expect(seen).toEqual(["signing", "moving", "paid"]);
+  });
+  it("never reports a refunded or expired swap as completed", async () => {
+    for (const end of ["refunded", "expired"]) {
+      const { aqua0, prepared } = await start([status("moving"), status(end)]);
+      await expect(aqua0.execute(prepared, { pollIntervalMs: 1 })).resolves.toMatchObject({ status: end });
+    }
+  });
+  it("returns at once when you do not wait", async () => {
+    const { aqua0, prepared, requests } = await start(status("paid"));
+    await expect(aqua0.execute(prepared, { waitForPayout: false })).resolves.toMatchObject({ status: "started" });
+    expect(requests.some((r) => r.method === "GET")).toBe(false);
+  });
+  it("stops with started when the automatic refund is late, so you can claim it", async () => {
+    const { aqua0, prepared } = await start(status("moving"));
+    const onStatus = () => void vi.setSystemTime((Number(prepared.order.refundAfter) + 15 * 60 + 1) * 1000);
+    await expect(aqua0.execute(prepared, { pollIntervalMs: 1, onStatus })).resolves.toMatchObject({ status: "started" });
+  });
+  it("says the outcome is unknown, with the id, when the status stays unreadable", async () => {
+    const { aqua0, prepared, requests } = await start(DOWN);
+    const error = await aqua0.execute(prepared, { pollIntervalMs: 1 }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(TradeOutcomeUnknownError);
+    expect((error as TradeOutcomeUnknownError).tradeId).toBe(id);
+    expect(requests.filter((r) => r.path.endsWith("/sign"))).toHaveLength(1);
+  });
+  it("refuses a Safe, which cannot start one", async () => {
+    const { prepared } = await start(status("paid"));
+    const safe: EvmSigner = { kind: "evm", isSafe: true, getAddress: async () => trader.address, getChainId: async (c) => c, sendTransaction: async () => "0x", waitForReceipt: async () => "success" };
+    const mine = createAqua0Client({ wallet: safe, evmReader: async (chainId, call) => (await chainWallet(chainId).wallet.request({ method: "eth_call", params: [call, "latest"] } as never)) as Hex, fetch: fakeFetch({}).fetch });
+    await expect(mine.execute(prepared)).rejects.toBeInstanceOf(SafeTradeNotAllowedError);
+  });
+});
+
+describe("a refund check through your wallet", () => {
+  it("tells a settled swap, which reverts, from an RPC that is down", async () => {
+    const order = { ...f.cases.evmToEvm.response.orderTypedData.message } as never;
+    const failing = (error: object) => toEvmSigner(createWalletClient({ account: trader, transport: custom({ request: async ({ method }: { method: string }) => (method === "eth_chainId" ? "0x2105" : Promise.reject(Object.assign(new Error("failed"), error))) }, { retryCount: 0 }) })).read!;
+    await expect(tradeRefundOpen(8453, order, failing({ code: 3, message: "execution reverted", data: "0x" }))).resolves.toBe(false);
+    await expect(tradeRefundOpen(8453, order, failing({ code: -32005, message: "rate limited" }))).rejects.toBeTruthy();
+  });
+});
+
+describe("reads", () => {
+  it("cover every chain when you name none", async () => {
+    const { fetch, requests } = fakeFetch({ "GET /api/vaults/markets/all": ok({ markets: [] }), "GET /api/solana/strategies": ok({ strategies: [] }), "GET /api/vaults/fee-yield/all": ok({}), "GET /api/solana/strategies/fee-yield": ok({}) });
+    const aqua0 = createAqua0Client({ fetch });
+    await expect(aqua0.markets()).resolves.toEqual({ evm: { markets: [] }, solana: { strategies: [] } });
+    await aqua0.feeYield();
+    expect(requests).toHaveLength(4);
+    expect(() => aqua0.positions("11111111111111111111111111111111")).toThrow("SOLANA_CHAIN_ID");
+  });
+  it("look up one swap by transaction or trade id, and a wallet's history", async () => {
+    const { fetch, requests } = fakeFetch({ [READ]: ok({ status: "paid" }), "GET /api/swap/status/8453/0xab": ok({ status: "SETTLED" }), [`GET /api/swap/history/${f.trader}`]: ok({ swaps: [], nextCursor: null }) });
+    const aqua0 = createAqua0Client({ fetch });
+    await expect(aqua0.swapStatus({ tradeId: id })).resolves.toMatchObject({ status: "paid" });
+    await expect(aqua0.swapStatus({ chainId: 8453, transaction: "0xab" })).resolves.toMatchObject({ status: "SETTLED" });
+    await aqua0.swapHistory(f.trader, { chainId: 8453 });
+    expect(requests[2]!.path).toBe(`/api/swap/history/${f.trader}?chainId=8453`);
+  });
+});
+

@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "path": "/api/vaults/8453/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913/prepare-withdraw",
+  "status": 200,
+  "body": {
+    "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+    "calls": [
+      {
+        "to": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+        "data": "0xb460af9400000000000000000000000000000000000000000000000000000000000f42400000000000000000000000007e2da3e082eab6a33e0bfd97b5e0a86817aec7300000000000000000000000007e2da3e082eab6a33e0bfd97b5e0a86817aec730",
+        "value": "0",
+        "description": "Withdraw 1000000 from the vault to 0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730"
+      }
+    ],
+    "freePrincipal": null
+  },
+  "request": {
+    "amount": "1000000",
+    "owner": "0x7E2DA3e082EAb6A33E0BFd97b5e0a86817AEC730"
+  }
+}

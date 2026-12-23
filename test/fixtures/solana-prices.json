@@ -1,0 +1,191 @@
+{
+  "method": "GET",
+  "path": "/api/solana/prices",
+  "status": 200,
+  "body": {
+    "prices": [
+      {
+        "mint": "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+        "priceUsd": 0.19290628991431444,
+        "updatedAt": "2026-12-22T06:26:27.567Z"
+      },
+      {
+        "mint": "5Kz7Xs8iWvEZFBsyAVDVKgEzNc8KTFxE7eX2Q9jondo",
+        "priceUsd": 146.2,
+        "updatedAt": "2026-12-22T06:20:01.000Z"
+      },
+      {
+        "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+        "priceUsd": 145.93801669867747,
+        "updatedAt": "2026-12-22T06:22:53.000Z"
+      },
+      {
+        "mint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+        "priceUsd": 0.999479328,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      },
+      {
+        "mint": "dngKhBQM3BGvsDHKhrLnjvRKfY5Q7gEnYGToj9Lk8rk",
+        "priceUsd": 0.055858859781138706,
+        "updatedAt": "2026-12-22T06:23:03.000Z"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "priceUsd": 0.9998189472,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      },
+      {
+        "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+        "priceUsd": 137.3229606580645,
+        "updatedAt": "2026-12-22T06:20:01.000Z"
+      },
+      {
+        "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+        "priceUsd": 1.0680025953652814,
+        "updatedAt": "2026-12-22T06:26:49.000Z"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "priceUsd": 0.185492016,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      },
+      {
+        "mint": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+        "priceUsd": 0.2379022603295021,
+        "updatedAt": "2026-12-22T06:23:03.000Z"
+      },
+      {
+        "mint": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+        "priceUsd": 90.8949777458016,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+        "priceUsd": 643.562438094119,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua",
+        "priceUsd": 911.0630767589744,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+        "priceUsd": 1005.1389957750484,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+        "priceUsd": 115.17206941729995,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "priceUsd": 1838.601737177391,
+        "updatedAt": "2026-12-22T06:31:28.382Z"
+      },
+      {
+        "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+        "priceUsd": 0.00259109472,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "priceUsd": 56.83,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      },
+      {
+        "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "priceUsd": 0.9988200672,
+        "updatedAt": "2026-12-22T06:31:23.000Z"
+      }
+    ],
+    "assets": [
+      {
+        "mint": "4SoQ8UkWfeDH47T56PA53CZCeW4KytYCiU65CwBWoJUt",
+        "fiat": null
+      },
+      {
+        "mint": "5Kz7Xs8iWvEZFBsyAVDVKgEzNc8KTFxE7eX2Q9jondo",
+        "fiat": null
+      },
+      {
+        "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+        "fiat": null
+      },
+      {
+        "mint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+        "fiat": "USD"
+      },
+      {
+        "mint": "dngKhBQM3BGvsDHKhrLnjvRKfY5Q7gEnYGToj9Lk8rk",
+        "fiat": "ZAR"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "fiat": "USD"
+      },
+      {
+        "mint": "ErWZqXx8iRnUatXRRpFvLYKgf5NLxadvnYfrsMaz5iVY",
+        "fiat": null
+      },
+      {
+        "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+        "fiat": null
+      },
+      {
+        "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+        "fiat": "EUR"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "fiat": null
+      },
+      {
+        "mint": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+        "fiat": "MYR"
+      },
+      {
+        "mint": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+        "fiat": null
+      },
+      {
+        "mint": "PreANxuXjsy2pvisWWMNB6YaJNzr7681wJJr2rHsfTh",
+        "fiat": null
+      },
+      {
+        "mint": "PreC1KtJ1sBPPqaeeqL6Qb15GTLCYVvyYEwxhdfTwfx",
+        "fiat": null
+      },
+      {
+        "mint": "PreLWGkkeqG1s4HEfFZSy9moCrJ7btsHuUtfcCeoRua",
+        "fiat": null
+      },
+      {
+        "mint": "Pren1FvFX6J3E4kXhJuCiAD5aDmGEb7qJRncwA8Lkhw",
+        "fiat": null
+      },
+      {
+        "mint": "PresTj4Yc2bAR197Er7wz4UUKSfqt6FryBEdAriBoQB",
+        "fiat": null
+      },
+      {
+        "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+        "fiat": null
+      },
+      {
+        "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+        "fiat": null
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "fiat": null
+      },
+      {
+        "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "fiat": "USD"
+      }
+    ]
+  },
+  "request": null
+}

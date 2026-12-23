@@ -1,0 +1,54 @@
+import { AbortedError, ExecutionError, MissingSignerError, PartialExecutionError, PreparedExpiredError, SignerMismatchError, TransactionRevertedError, WrongChainError, type ExecutedStep } from "../errors.js";
+import type { ExecutionResult, PreparedEvm } from "../types.js";
+import type { EvmSigner } from "../signers.js";
+
+/**
+ * Sends each call in order from the prepared sender and waits for its receipt. Stops at the first failure. A signer that
+ * can batch sends them all as one transaction instead.
+ */
+export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender" | "steps" | "expiresAt">, signer: EvmSigner | undefined, signal?: AbortSignal): Promise<ExecutionResult> {
+  if (!signer || signer.kind !== "evm") throw new MissingSignerError("evm");
+  const account = await signer.getAddress();
+  if (account.toLowerCase() !== prepared.sender.toLowerCase()) throw new SignerMismatchError(prepared.sender, account);
+  const completed: ExecutedStep[] = [];
+  const calls = prepared.steps.map((s) => ({ to: s.to, data: s.data, value: BigInt(s.value) }));
+  const count = signer.sendBatch ? calls.length : 1;
+  for (let index = 0; index < calls.length; index += count) {
+    if (signal?.aborted) throw new AbortedError({ cause: signal.reason });
+    const chainId = await signer.getChainId(prepared.chainId);
+    if (chainId !== prepared.chainId) {
+      if (completed.length === 0) throw new WrongChainError(prepared.chainId, chainId);
+      throw new PartialExecutionError(`Step ${index} was not sent: the wallet moved to chain ${chainId}.`, index, completed, { cause: new WrongChainError(prepared.chainId, chainId) });
+    }
+    if (prepared.expiresAt !== undefined && index + count === calls.length && Date.now() >= Date.parse(prepared.expiresAt)) {
+      const expired = new PreparedExpiredError("swap", prepared.expiresAt);
+      if (completed.length === 0) throw expired;
+      throw new PartialExecutionError("The approvals landed, but the swap's deadline passed. Prepare the swap again. The approvals stay in place.", index, completed, { cause: expired });
+    }
+    let hash: `0x${string}`;
+    try {
+      hash = signer.sendBatch ? await signer.sendBatch(prepared.chainId, calls, { expiresAt: prepared.expiresAt }) : await signer.sendTransaction(prepared.chainId, calls[index]!);
+    } catch (error) {
+      if (completed.length === 0) throw error;
+      throw new PartialExecutionError(`Step ${index} was not sent. Steps before it landed.`, index, completed, { cause: error });
+    }
+    let status: "success" | "reverted";
+    try {
+      status = await signer.waitForReceipt(prepared.chainId, hash);
+    } catch (error) {
+      throw new ExecutionError(
+        `Step ${index} was sent as ${hash} but its receipt could not be read. Its outcome is unknown. Check the hash before preparing again.`,
+        index,
+        completed,
+        { cause: error },
+      );
+    }
+    if (status !== "success") {
+      const reverted = new TransactionRevertedError(hash, index, completed);
+      if (completed.length === 0) throw reverted;
+      throw new PartialExecutionError(`Step ${index} reverted (${hash}). Steps before it landed.`, index, completed, { cause: reverted });
+    }
+    for (let i = index; i < index + count; i++) completed.push({ index: i, id: hash });
+  }
+  return { kind: "evm", status: "completed", steps: completed.map((s) => ({ index: s.index, id: s.id })) };
+}

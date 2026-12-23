@@ -1,0 +1,166 @@
+{
+  "name": "@aqua0/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for Aqua0 stablecoin liquidity on EVM chains and Solana. Typed reads, verified prepared transactions and signer-agnostic execution.",
+  "license": "MIT",
+  "author": "Aqua0",
+  "homepage": "https://github.com/Aqua0-fi/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aqua0-fi/sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Aqua0-fi/sdk/issues"
+  },
+  "keywords": [
+    "aqua0",
+    "liquidity",
+    "stablecoin",
+    "evm",
+    "solana",
+    "viem",
+    "sdk"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./lib/cjs/index.js",
+  "module": "./lib/esm/index.js",
+  "types": "./lib/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/esm/index.d.ts",
+        "default": "./lib/esm/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/index.d.ts",
+        "default": "./lib/cjs/index.js"
+      }
+    },
+    "./evm": {
+      "import": {
+        "types": "./lib/esm/evm/index.d.ts",
+        "default": "./lib/esm/evm/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/evm/index.d.ts",
+        "default": "./lib/cjs/evm/index.js"
+      }
+    },
+    "./solana": {
+      "import": {
+        "types": "./lib/esm/solana/index.d.ts",
+        "default": "./lib/esm/solana/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/solana/index.d.ts",
+        "default": "./lib/cjs/solana/index.js"
+      }
+    },
+    "./verify": {
+      "import": {
+        "types": "./lib/esm/verify/index.d.ts",
+        "default": "./lib/esm/verify/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/verify/index.d.ts",
+        "default": "./lib/cjs/verify/index.js"
+      }
+    },
+    "./errors": {
+      "import": {
+        "types": "./lib/esm/errors.d.ts",
+        "default": "./lib/esm/errors.js"
+      },
+      "require": {
+        "types": "./lib/cjs/errors.d.ts",
+        "default": "./lib/cjs/errors.js"
+      }
+    },
+    "./types": {
+      "import": {
+        "types": "./lib/esm/types.d.ts",
+        "default": "./lib/esm/types.js"
+      },
+      "require": {
+        "types": "./lib/cjs/types.d.ts",
+        "default": "./lib/cjs/types.js"
+      }
+    },
+    "./addresses": {
+      "import": {
+        "types": "./lib/esm/addresses/index.d.ts",
+        "default": "./lib/esm/addresses/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/addresses/index.d.ts",
+        "default": "./lib/cjs/addresses/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "evm": [
+        "./lib/esm/evm/index.d.ts"
+      ],
+      "solana": [
+        "./lib/esm/solana/index.d.ts"
+      ],
+      "verify": [
+        "./lib/esm/verify/index.d.ts"
+      ],
+      "errors": [
+        "./lib/esm/errors.d.ts"
+      ],
+      "types": [
+        "./lib/esm/types.d.ts"
+      ],
+      "addresses": [
+        "./lib/esm/addresses/index.d.ts"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "rm -rf lib && tsc -p tsconfig.build.esm.json && tsc -p tsconfig.build.cjs.json && echo '{\"type\":\"module\"}' > lib/esm/package.json && echo '{\"type\":\"commonjs\"}' > lib/cjs/package.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:fork": "vitest run --config vitest.fork.config.ts",
+    "prepublishOnly": "bun run build && bun run typecheck && bun run lint && bun run test"
+  },
+  "peerDependencies": {
+    "@solana/kit": "^8.6.0",
+    "viem": "^2.30.0"
+  },
+  "peerDependenciesMeta": {
+    "@solana/kit": {
+      "optional": true
+    },
+    "viem": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "10",
+    "@solana/kit": "8.6.0",
+    "@types/node": "22",
+    "eslint": "10",
+    "fast-check": "5.0.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8",
+    "viem": "2.58.11",
+    "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
