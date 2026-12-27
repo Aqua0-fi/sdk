@@ -54,7 +54,7 @@ async function swap(): Promise<void> {
   console.log(`Trade id ${prepared.tradeId}`);
   let result: ExecutionResult;
   try {
-    result = await aqua0.execute(prepared, { onStatus: (trade) => console.log(`  ${new Date().toISOString()} ${trade.status}`) });
+    result = await aqua0.execute(prepared, { onStatus: (s) => console.log(`  ${new Date().toISOString()} ${s.kind === "trade" ? s.trade.status : s.kind}`) });
   } catch (error) {
     // It may be running. Read its status before you swap again, so you never pay twice.
     if (error instanceof TradeOutcomeUnknownError) return console.log(`The outcome could not be read. Look up ${error.tradeId} with swapStatus before you swap again.`);

@@ -18,7 +18,7 @@ import {
 } from "../src/errors.js";
 import { SOLANA_CHAIN_ID } from "../src/chains.js";
 import type { EvmSigner, SolanaSigner } from "../src/signers.js";
-import type { PreparedEvm, PreparedSolana } from "../src/types.js";
+import type { ExecutionStatus, PreparedEvm, PreparedSolana } from "../src/types.js";
 import { solanaWalletFromStandard } from "../src/solana/index.js";
 import { toSolanaSigner } from "../src/solana/wallet.js";
 import { fakeFetch, fixture, signedBy, recordedReader, type Recorded } from "./helpers.js";
@@ -273,11 +273,14 @@ describe("Solana prepare and execute", () => {
         { status: 200, body: { requestId: "req-1", status: "confirmed", signature: "sig1" } },
       ],
     });
+    const seen: ExecutionStatus[] = [];
     const body = requests[0]!.body as { payer: string; backings: { amounts: string[] }[] };
     expect(body.payer).toBe("owner");
     expect(body.backings[0]!.amounts).toEqual(["50000000", "12000000"]);
-    const result = await signedBy(client, { solanaWallet: kp }).execute(prepared, run);
-    expect(result.steps).toEqual([{ index: 0, id: "sig1", requestId: "req-1" }]);
+    const result = await signedBy(client, { solanaWallet: kp }).execute(prepared, { ...run, onStatus: (s) => void seen.push(s) });
+    const step = { chainId: SOLANA_CHAIN_ID, index: 0, id: "sig1", requestId: "req-1" };
+    expect(result.steps).toEqual([step]);
+    expect(seen).toEqual([{ kind: "signing", chainId: SOLANA_CHAIN_ID, description: "Commit" }, { kind: "sent", ...step }, { kind: "landed", ...step }]);
     expect(requests.filter((r) => r.path.endsWith("/submit"))).toHaveLength(1);
   });
   it("treats 409 as already sent and reads the status", async () => {
@@ -317,6 +320,15 @@ describe("Solana prepare and execute", () => {
     const e = await signedBy(client, { solanaWallet: kp }).execute(prepared, run).catch((x) => x);
     expect(e).toBeInstanceOf(SolanaTransactionFailedError);
     expect(e.reason).toBe("custom program error");
+  });
+  it("refuses a step whose expiry cannot be read, before anything is signed", async () => {
+    const kp = await generateKeyPairSigner();
+    const { client, prepared, requests } = await setup(kp.address, {});
+    for (const expiresAt of ["", "not a date", "2999-01-01T00:00:00"]) {
+      const bad = { ...prepared, steps: prepared.steps.map((s) => ({ ...s, expiresAt })) };
+      await expect(signedBy(client, { solanaWallet: kp }).execute(bad, run)).rejects.toMatchObject({ name: "VerificationError", field: "expiresAt" });
+    }
+    expect(requests.filter((r) => r.path.endsWith("/submit"))).toHaveLength(0);
   });
   it("refuses to sign after expiresAt, and refuses a signer that is not the owner", async () => {
     const kp = await generateKeyPairSigner();

@@ -123,7 +123,9 @@ describe("a trade from Solana, end to end", () => {
   const run = { pollIntervalMs: 1, waitForPayout: false };
   it("signs the order, checks and signs the payment, and submits each once", async () => {
     const { client, prepared, requests } = await setup({ [`POST ${base}/submit`]: { status: 202, body: { status: "signing" } } });
-    const result = await signedBy(client, { wallet: evmWallet, solanaWallet: wallet }).execute(prepared, run);
+    const seen: string[] = [];
+    const result = await signedBy(client, { wallet: evmWallet, solanaWallet: wallet }).execute(prepared, { ...run, onStatus: (s) => void seen.push(s.kind) });
+    expect(seen).toEqual(["signing", "signing", "sent"]);
     expect(result).toMatchObject({ kind: "trade", steps: [{ index: 0, id: expect.stringMatching(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/) }] });
     expect(requests.map((r) => r.path)).toEqual(["/api/swap/prepare", `${base}/sign`, `${base}/solana-transaction`, `${base}/submit`]);
     expect(requests[1]!.body).toEqual({ orderSignature: signature });
@@ -153,7 +155,9 @@ describe("the refund of a trade from Solana", () => {
     const rpc = fakeSolanaRpc(await refundAccounts(mine));
     const client = clientOf(rpc);
     const p = await client.prepareRefund({ prepared: mine });
-    const result = await signedBy(client, { solanaWallet: wallet }).execute(p, { pollIntervalMs: 1 });
+    const seen: string[] = [];
+    const result = await signedBy(client, { solanaWallet: wallet }).execute(p, { pollIntervalMs: 1, onStatus: (s) => void seen.push(s.kind) });
+    expect(seen).toEqual(["signing", "sent", "landed"]);
     expect(rpc.sent).toHaveLength(1);
     expect(result.steps[0]!.id).toMatch(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/);
   });

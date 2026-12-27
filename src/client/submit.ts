@@ -1,4 +1,5 @@
 // Sending a signed message once, and following it. Neither ever sends something a second time that may have arrived.
+import { isPast } from "../expiry.js";
 import { Aqua0ApiError, InvalidApiResponseError, isAqua0ApiError, NetworkError } from "../errors.js";
 import { wait } from "./wait.js";
 
@@ -47,7 +48,7 @@ export async function submitOnce<T>(o: SubmitOnce<T>): Promise<T> {
     } catch (error) {
       if (!isAqua0ApiError(error, o.notFound)) throw o.unknown(error);
     }
-    if (Date.now() >= Date.parse(o.expiresAt)) throw o.unknown(lost);
+    if (isPast(o.expiresAt)) throw o.unknown(lost);
   }
 }
 

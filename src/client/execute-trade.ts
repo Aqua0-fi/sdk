@@ -1,3 +1,4 @@
+import { isPast } from "../expiry.js";
 import {
   AbortedError,
   isAqua0ApiError,
@@ -16,6 +17,7 @@ import type { EvmSigner, SolanaSigner } from "../signers.js";
 import type { ExecutionResult, PreparedTrade, Trade } from "../types.js";
 import { checkTradeSignature, isSafeAccount, tradeTypedData } from "../verify/trade.js";
 import { executeEvm } from "./execute-evm.js";
+import type { Report } from "./progress.js";
 import type { Aqua0Client } from "./index.js";
 import { follow, submitOnce } from "./submit.js";
 
@@ -24,6 +26,7 @@ interface Options {
   solana?: SolanaSigner;
   signal?: AbortSignal;
   pollIntervalMs: number;
+  report: Report;
 }
 
 /** Signs a checked trade and starts it: the approval if one is needed, the signatures, and the Solana payment. */
@@ -43,7 +46,7 @@ export async function executeTrade(prepared: PreparedTrade, client: Aqua0Client,
 
   let steps: ExecutionResult["steps"] = [];
   if (prepared.approval) {
-    ({ steps } = await executeEvm({ chainId: intent.srcChainId, sender: intent.trader as `0x${string}`, steps: [prepared.approval] }, evm, signal));
+    ({ steps } = await executeEvm({ chainId: intent.srcChainId, sender: intent.trader as `0x${string}`, steps: [prepared.approval] }, evm, options.report, signal));
   }
   const stop = (error: unknown): never => {
     if (steps.length === 0) throw error;
@@ -56,11 +59,15 @@ export async function executeTrade(prepared: PreparedTrade, client: Aqua0Client,
     if (typed.permit) {
       const chainId = await evm.getChainId(intent.srcChainId);
       if (chainId !== intent.srcChainId) throw new WrongChainError(intent.srcChainId, chainId);
+      options.report({ kind: "signing", chainId, description: "Sign the payment" });
       signatures.permitSignature = await checkTradeSignature(typed.permit, await evm.signTypedData(typed.permit), intent.trader, "permitSignature", intent.srcChainId, reader);
     }
     // The Solana program takes only a plain key's signature, so no contract wallet is asked there.
-    if (typed.order) signatures.orderSignature = await checkTradeSignature(typed.order, await evm.signTypedData(typed.order), intent.trader, "orderSignature", fromSolana ? undefined : intent.srcChainId, reader);
-    if (Date.now() >= Date.parse(prepared.expiresAt)) throw new PreparedExpiredError(tradeId, prepared.expiresAt);
+    if (typed.order) {
+      options.report({ kind: "signing", chainId: intent.srcChainId, description: "Sign the order" });
+      signatures.orderSignature = await checkTradeSignature(typed.order, await evm.signTypedData(typed.order), intent.trader, "orderSignature", fromSolana ? undefined : intent.srcChainId, reader);
+    }
+    if (isPast(prepared.expiresAt)) throw new PreparedExpiredError(tradeId, prepared.expiresAt);
   } catch (error) {
     return stop(error);
   }
@@ -77,10 +84,13 @@ export async function executeTrade(prepared: PreparedTrade, client: Aqua0Client,
 
   const step = await client.advanced.prepareTradePayment(prepared, signatures.orderSignature!, signal);
   const { signSolanaStep, solanaTransactionId } = await import("./execute-solana.js");
+  options.report({ kind: "signing", chainId: intent.srcChainId, description: "Pay for the swap" });
   const signed = await signSolanaStep(step, intent.solanaOwner!, solana!);
-  if (Date.now() >= Date.parse(step.expiresAt)) throw new PreparedExpiredError(tradeId, step.expiresAt);
+  if (isPast(step.expiresAt)) throw new PreparedExpiredError(tradeId, step.expiresAt);
   trade = await startOnce({ ...context, expiresAt: step.expiresAt }, () => client.advanced.submitTradePayment(tradeId, signed, signal), (t) => t.status !== "signing");
-  return { kind: "trade", status: "started", steps: [{ index: 0, id: solanaTransactionId(signed) }], trade };
+  const paid = { chainId: intent.srcChainId, index: 0, id: solanaTransactionId(signed) };
+  options.report({ kind: "sent", ...paid });
+  return { kind: "trade", status: "started", steps: [paid], trade };
 }
 
 /** One submit of a trade's signatures or payment. */
@@ -108,12 +118,14 @@ const LATE_REFUND_SECONDS = 15 * 60;
 const ENDED = new Set<Trade["status"]>(["paid", "refunded", "expired"]);
 
 /** Reads a started swap until it is paid, refunded or expired, or its refund is late. */
-export async function waitForPayout(started: ExecutionResult, refundAfter: number, client: Aqua0Client, options: { signal?: AbortSignal; pollIntervalMs: number; onStatus?: (trade: Trade) => void }): Promise<ExecutionResult> {
+export async function waitForPayout(started: ExecutionResult, refundAfter: number, client: Aqua0Client, options: { signal?: AbortSignal; pollIntervalMs: number; report: Report }): Promise<ExecutionResult> {
   const trade = await follow(started.trade!, {
     read: (signal) => client.swapStatus({ tradeId: started.trade!.tradeId }, signal),
     done: (t) => ENDED.has(t.status) || Date.now() / 1000 > refundAfter + LATE_REFUND_SECONDS,
     unknown: (cause) => new TradeOutcomeUnknownError(started.trade!.tradeId, { cause }),
-    ...options,
+    onStatus: (t) => options.report({ kind: "trade", trade: t }),
+    signal: options.signal,
+    pollIntervalMs: options.pollIntervalMs,
   });
   const { status } = trade;
   return { ...started, ...(status === "paid" ? { status: "completed" } : status === "refunded" || status === "expired" ? { status } : {}), trade };

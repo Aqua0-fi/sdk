@@ -2,6 +2,7 @@
 // lib/vault-deposit-calldata-guard.ts, lib/eip712-guard.ts (assertPositionCommitmentCalls) and the deposit and
 // withdraw hooks. Every expected value comes from the caller's intent, the pinned root addresses, or a read of the
 // pinned vault registry through the caller's own RPC.
+import { expiryOf } from "../expiry.js";
 import { decodeFunctionData, decodeFunctionResult, encodeFunctionData, getAddress, isAddress, pad, zeroAddress, type Hex } from "viem";
 import { getEvmChainAddresses } from "../addresses/index.js";
 import type { EvmReader } from "../context.js";
@@ -14,7 +15,7 @@ import {
   UnknownVaultError,
   VerificationError,
 } from "../errors.js";
-import { checkCommitIntent, checkCreateVaultIntent, evmCommitmentGroups, solanaKeyHex } from "../client/mapping.js";
+import { assertNotZero, checkCommitIntent, checkCreateVaultIntent, evmCommitmentGroups, solanaKeyHex } from "../client/mapping.js";
 import type { PreparedEvm, VerificationReport } from "../types.js";
 import {
   ASSET_VAULT_ASSET_ABI,
@@ -78,6 +79,7 @@ export async function verifyEvmPrepared(
   const { intent, chainId, steps } = prepared;
   if (prepared.kind !== "evm" || prepared.version !== 1) throw new VerificationError("kind", "Not a version 1 EVM prepared value.");
   if (intent.chainId !== chainId) throw new VerificationError("chainId", "The prepared chain differs from the intent's chain.");
+  if (prepared.expiresAt !== undefined) expiryOf(prepared.expiresAt);
   getEvmChainAddresses(chainId);
   if (!addrEq(prepared.sender, intent.owner)) {
     throw new VerificationError("sender", `The calls must be sent by ${intent.owner}, not ${prepared.sender}.`);
@@ -121,6 +123,7 @@ export async function verifyEvmPrepared(
     assertCalldata({ data: last.data, abi: ASSET_VAULT_DEPOSIT_ABI, functionName: "deposit", args: [amount, intent.owner], label: "deposit/deposit" });
     checks.push(`deposit(${amount}, ${intent.owner}) on ${vault}`);
   } else if (intent.action === "withdraw") {
+    assertNotZero("receiver", intent.receiver);
     const vault = await vaultOf(intent.asset);
     checks.push(`asset vault ${vault} read from the vault registry`);
     if (steps.length !== 1) throw new UnexpectedCallCountError("steps", `A withdrawal is one call, but the API returned ${steps.length}.`);

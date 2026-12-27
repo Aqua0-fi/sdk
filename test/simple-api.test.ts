@@ -5,7 +5,7 @@ import { createWalletClient, custom, encodeFunctionResult, type Hex } from "viem
 import { privateKeyToAccount } from "viem/accounts";
 import {
   createAqua0Client, InvalidInputError, MissingEvmReaderError, MissingSignerError, NoSwapRouteError, SafeTradeNotAllowedError, SOLANA_CHAIN_ID, TradeOutcomeUnknownError, WrongChainError,
-  type EvmSigner, type PreparedTrade, type SwapInput, type Trade,
+  type EvmSigner, type ExecutionStatus, type PreparedTrade, type SwapInput,
 } from "../src/index.js";
 import { getEvmChainAddresses } from "../src/addresses/index.js";
 import { ERC20_ALLOWANCE_ABI } from "../src/verify/evm-swap.js";
@@ -275,9 +275,9 @@ describe("execute waits for a cross-chain swap to end", () => {
   it("returns completed once it is paid, and reports each status", async () => {
     const { aqua0, prepared } = await start([status("moving"), DOWN, status("paid")]);
     const seen: string[] = [];
-    const result = await aqua0.execute(prepared, { pollIntervalMs: 1, onStatus: (t: Trade) => void seen.push(t.status) });
+    const result = await aqua0.execute(prepared, { pollIntervalMs: 1, onStatus: (s) => void seen.push(s.kind === "trade" ? s.trade.status : s.kind === "signing" ? s.description : s.kind) });
     expect(result).toMatchObject({ kind: "trade", status: "completed", trade: { status: "paid" } });
-    expect(seen).toEqual(["signing", "moving", "paid"]);
+    expect(seen).toEqual(["Sign the payment", "signing", "moving", "paid"]);
   });
   it("never reports a refunded or expired swap as completed", async () => {
     for (const end of ["refunded", "expired"]) {
@@ -292,7 +292,7 @@ describe("execute waits for a cross-chain swap to end", () => {
   });
   it("stops with started when the automatic refund is late, so you can claim it", async () => {
     const { aqua0, prepared } = await start(status("moving"));
-    const onStatus = () => void vi.setSystemTime((Number(prepared.order.refundAfter) + 15 * 60 + 1) * 1000);
+    const onStatus = (s: ExecutionStatus) => void (s.kind === "trade" && vi.setSystemTime((Number(prepared.order.refundAfter) + 15 * 60 + 1) * 1000));
     await expect(aqua0.execute(prepared, { pollIntervalMs: 1, onStatus })).resolves.toMatchObject({ status: "started" });
   });
   it("says the outcome is unknown, with the id, when the status stays unreadable", async () => {

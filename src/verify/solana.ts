@@ -2,6 +2,7 @@
 // lib/solana/transaction-guard.ts, narrowed to transactions the owner pays for: the fee payer is always the owner.
 // Every account the checks need is derived here from the pinned program id and the caller's intent. The vault ledgers
 // and token program are not derived: the program refuses any but the vault's own.
+import { expiryOf } from "../expiry.js";
 import {
   address,
   createAddressWithSeed,
@@ -944,6 +945,7 @@ export async function verifySolanaPrepared(prepared: PreparedSolana, rpc: Solana
   if (prepared.chainId !== SOLANA_ADDRESSES.chainId || intent.chainId !== prepared.chainId) throw new VerificationError("chainId", "The prepared value is not for Solana.");
   if (owner !== intent.owner) throw new VerificationError("owner", `The transactions must be signed by ${intent.owner}, not ${owner}.`);
   if (!Array.isArray(steps)) throw new UnexpectedCallCountError("steps", "The prepared value has no transactions.");
+  for (const step of steps) expiryOf(step.expiresAt);
   const rent = await readRent(rpc);
   if (intent.action === "open-market") return verifySolanaOpenMarket(prepared, intent, setupCap, rent);
   if (steps.length === 0) throw new UnexpectedCallCountError("steps", "The prepared value has no transactions.");

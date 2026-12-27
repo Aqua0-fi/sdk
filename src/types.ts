@@ -442,7 +442,7 @@ export interface SolanaCommitEntry {
 export interface PreparedMultiChainCommit {
   kind: "multi-chain-commit";
   version: 1;
-  /** The hash you sign. `multiChainCommitStatus` takes it. */
+  /** The hash you sign. `commitStatus` takes it. */
   approvalId: Hex;
   intent: MultiChainCommitIntent;
   entries: { evm: EvmCommitEntry[]; solana: SolanaCommitEntry[] };
@@ -451,14 +451,14 @@ export interface PreparedMultiChainCommit {
 }
 
 /** How a commit across chains stands on each chain. */
-export interface MultiChainCommitStatus {
+export interface CommitStatus {
   approvalId: Hex;
   owner: string;
   /** ISO time after which no chain takes it. */
   expiresAt: string;
   chains: {
     chainId: number;
-    /** `applied` is done. A `failed` chain can be sent again with `retryMultiChainCommit` until `expiresAt`. */
+    /** `applied` is done. A `failed` chain can be sent again with `retryCommit` until `expiresAt`. */
     state: "pending" | "submitting" | "applied" | "failed" | "expired";
     transaction?: string;
     /** Why it failed. */
@@ -485,6 +485,35 @@ export interface VerificationReport {
   maxLamports?: string[];
 }
 
+/** One transaction. */
+export interface ExecutedStep {
+  chainId: number;
+  /** Its place among the steps. A Safe sends all its steps as one transaction, reported once under the first. */
+  index: number;
+  /** The EVM transaction hash or the Solana signature. */
+  id: string;
+  /** Solana only: the API's id for it. */
+  requestId?: string;
+}
+
+/**
+ * What `execute` is doing, as `onStatus` receives it.
+ *
+ * - `signing`: your wallet is asked to sign or send. With no `chainId`, one signature covers every chain.
+ * - `sent`: a transaction is on its way. Keep its `id`, so you can look it up if your app closes. A sped up one comes again with its new id.
+ * - `landed`: that transaction is on chain and succeeded.
+ * - `waiting`: your wallet is done, and Aqua0 is finishing the action.
+ * - `trade`: a cross-chain or waiting swap as last read.
+ * - `commit`: a commit across chains as last read.
+ */
+export type ExecutionStatus =
+  | { kind: "signing"; description: string; chainId?: number }
+  | ({ kind: "sent" } & ExecutedStep)
+  | ({ kind: "landed" } & ExecutedStep)
+  | { kind: "waiting"; description: string; chainId: number }
+  | { kind: "trade"; trade: Trade }
+  | { kind: "commit"; commit: CommitStatus };
+
 /** What `execute` did. */
 export interface ExecutionResult {
   kind: Prepared["kind"];
@@ -494,12 +523,12 @@ export interface ExecutionResult {
    * `waitForPayout` was false or its refund is late, which `prepareRefund` can claim.
    */
   status: "completed" | "refunded" | "expired" | "started";
-  /** Each transaction that landed. For a trade, the approval if one was sent. */
-  steps: { index: number; id: string; requestId?: string }[];
+  /** Each transaction that landed. For a trade: the approval if one was sent, or on Solana the payment, which `trade.status` follows from there. */
+  steps: ExecutedStep[];
   /** Cross-chain and waiting swaps only: the swap as last read. */
   trade?: Trade;
   /** A commit across chains only: how it stands on each chain. */
-  commit?: MultiChainCommitStatus;
+  commit?: CommitStatus;
   /** Opening a market only. `created` is false when it was open already. */
   market?: { strategyId: string; created: boolean };
   /** Creating an asset vault only. */

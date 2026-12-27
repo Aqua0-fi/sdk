@@ -8,7 +8,7 @@ import type { EvmReader } from "../src/context.js";
 import {
   BadSignatureError, CalldataMismatchError, CommitIncompleteError, CommitOutcomeUnknownError, createAqua0Client, InvalidInputError, PreparedExpiredError, SignerMismatchError, SOLANA_CHAIN_ID, SolanaCostAboveCapError,
   TypedDataNotSupportedError, UnexpectedCallCountError, UnexpectedInstructionError, UnexpectedTargetError, VerificationError,
-  type EvmSigner, type EvmTypedData, type MultiChainCommitInput, type PreparedEvm, type PreparedMultiChainCommit, type PreparedSolana,
+  type EvmSigner, type EvmTypedData, type ExecutionStatus, type MultiChainCommitInput, type PreparedEvm, type PreparedMultiChainCommit, type PreparedSolana,
 } from "../src/index.js";
 import { ASSET_VAULT_SET_COMMITMENTS_ABI } from "../src/verify/abis.js";
 import { commitEntries, commitIdOf, commitRetryTypedData } from "../src/verify/commit.js";
@@ -72,10 +72,23 @@ const run = { pollIntervalMs: 1 };
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: f.now * 1000 }));
 afterEach(() => void vi.useRealTimers());
 
-describe("prepareMultiChainCommit", () => {
+describe("prepareCommit with commitments", () => {
+  it("takes the one signature even for one chain, and never mixes the two shapes", async () => {
+    const one = { commitments: [input.commitments[0]!] };
+    const { client, requests } = clientWith();
+    // The answer here is for three chains, so it is refused, which shows the signed path was asked.
+    await expect(client.prepareCommit(one)).rejects.toBeInstanceOf(VerificationError);
+    expect(requests.map((r) => r.path)).toEqual(["/api/vaults/approvals/prepare"]);
+    for (const field of ["chainId", "pair", "amounts", "range", "strategies"] as const) {
+      const mixed = { ...input, [field]: input.commitments[0]![field] } as MultiChainCommitInput;
+      await expect(client.prepareCommit(mixed), field).rejects.toMatchObject({ name: "InvalidInputError", field });
+    }
+    expect(requests).toHaveLength(1);
+  });
+
   it("builds the approval the API builds, from the intent and the pinned registry", async () => {
     const { client, requests } = clientWith();
-    const prepared = await client.prepareMultiChainCommit(input);
+    const prepared = await client.prepareCommit(input);
     expect(prepared).toMatchObject({ approvalId: f.approvalId, expiresAt: new Date(Number(deadline) * 1000).toISOString() });
     expect(prepared.entries).toEqual(f.approval);
     expect(requests).toHaveLength(1);
@@ -111,7 +124,7 @@ describe("prepareMultiChainCommit", () => {
       edit((a) => (a.solana[0]!.strategy = `0x${"1".repeat(64)}`)),
       { approval: f.approval, approvalId: `0x${"1".repeat(64)}` },
     ];
-    for (const body of answers) await expect(clientWith({ [PREPARE]: ok(body) }).client.prepareMultiChainCommit(input)).rejects.toBeInstanceOf(VerificationError);
+    for (const body of answers) await expect(clientWith({ [PREPARE]: ok(body) }).client.prepareCommit(input)).rejects.toBeInstanceOf(VerificationError);
   });
 
   it("refuses times that let the signature live too long, start later or end now", async () => {
@@ -119,19 +132,19 @@ describe("prepareMultiChainCommit", () => {
       const approval = structuredClone(f.approval);
       for (const e of approval.evm) Object.assign(e, { seq: String(seq), deadline: String(ends) });
       for (const e of approval.solana) e.deadline = String(ends);
-      return clientWith({ [PREPARE]: ok({ approval, approvalId: commitIdOf(approval) }) }).client.prepareMultiChainCommit(input);
+      return clientWith({ [PREPARE]: ok({ approval, approvalId: commitIdOf(approval) }) }).client.prepareCommit(input);
     };
     await expect(timed(f.now, f.now + 3600)).resolves.toBeTruthy();
     await expect(timed(f.now, f.now + 4000)).rejects.toMatchObject({ field: "deadline" });
     await expect(timed(f.now - 100, f.now + 3550)).rejects.toMatchObject({ field: "seq" });
     await expect(timed(f.now + 400, f.now + 3000)).rejects.toMatchObject({ field: "seq" });
     await expect(timed(f.now - 100, f.now)).rejects.toBeInstanceOf(PreparedExpiredError);
-    await expect(clientWith({ [PREPARE]: ok({ ...answer, approval: { evm: [], solana: [] } }) }).client.prepareMultiChainCommit(input)).rejects.toMatchObject({ name: "InvalidApiResponseError" });
+    await expect(clientWith({ [PREPARE]: ok({ ...answer, approval: { evm: [], solana: [] } }) }).client.prepareCommit(input)).rejects.toMatchObject({ name: "InvalidApiResponseError" });
   });
 
   it("refuses a Safe on any of its chains", async () => {
-    await expect(clientWith({}, reader(42161)).client.prepareMultiChainCommit(input)).rejects.toMatchObject({ field: "owner" });
-    await expect(clientWith({}, reader(1)).client.prepareMultiChainCommit(input)).resolves.toBeTruthy();
+    await expect(clientWith({}, reader(42161)).client.prepareCommit(input)).rejects.toMatchObject({ field: "owner" });
+    await expect(clientWith({}, reader(1)).client.prepareCommit(input)).resolves.toBeTruthy();
   });
 
   it("refuses what can never be right, before any request", async () => {
@@ -146,13 +159,13 @@ describe("prepareMultiChainCommit", () => {
       [{ commitments: [{ ...base, amounts: [1n, 0n] }] }, "strategies[0].amounts"],
       [{ commitments: [{ ...solana, strategies: Array.from({ length: 9 }, (_, position) => ({ strategyId: f.strategy, position })) }] }, "commitments"],
     ];
-    for (const [over, field] of bad) await expect(client.prepareMultiChainCommit({ ...input, ...over }), field).rejects.toMatchObject({ name: "InvalidInputError", field });
+    for (const [over, field] of bad) await expect(client.prepareCommit({ ...input, ...over }), field).rejects.toMatchObject({ name: "InvalidInputError", field });
     expect(requests).toHaveLength(0);
   });
 
   it("does not pass a prepared value that was changed after", async () => {
     const { client } = clientWith();
-    const prepared = await client.prepareMultiChainCommit(input);
+    const prepared = await client.prepareCommit(input);
     const amount = structuredClone(prepared);
     amount.entries.evm[0]!.updates[0]!.amount = "1";
     const intent = structuredClone(prepared);
@@ -168,61 +181,68 @@ describe("execute of a commit across chains", () => {
     const { signer, signed } = signerOf();
     const { client, requests } = clientWith({ [SUBMIT]: ok(statusOf("pending", "pending", "pending"), 202), [READ]: [ok(statusOf("submitting", "applied", "pending")), ok(statusOf("applied", "applied", "applied"))] }, reader(), signer);
     const seen: string[] = [];
-    const result = await client.execute(await client.prepareMultiChainCommit(input), { ...run, onCommitStatus: (s) => seen.push(s.chains.map((c) => c.state).join()) });
+    const result = await client.execute(await client.prepareCommit(input), { ...run, onStatus: (s) => seen.push(s.kind === "commit" ? s.commit.chains.map((c) => c.state).join() : s.kind) });
     expect(signed).toHaveLength(1);
     expect(hashTypedData(signed[0] as never)).toBe(f.approvalId);
     expect(requests[1]!.body).toEqual({ approval: f.approval, signature: await lp.signTypedData(signed[0] as never) });
-    expect(result).toMatchObject({ kind: "multi-chain-commit", status: "completed", steps: [{ index: 0, id: "0x0" }, { index: 1, id: "0x1" }, { index: 2, id: "0x2" }], commit: { chains: [{ chainId: 8453, state: "applied" }, { chainId: 42161 }, { chainId: SOLANA_CHAIN_ID }] } });
-    expect(seen).toEqual(["pending,pending,pending", "submitting,applied,pending", "applied,applied,applied"]);
+    expect(result).toMatchObject({ kind: "multi-chain-commit", status: "completed", steps: [{ chainId: 8453, index: 0, id: "0x0" }, { chainId: 42161, index: 1, id: "0x1" }, { chainId: SOLANA_CHAIN_ID, index: 2, id: "0x2" }], commit: { chains: [{ chainId: 8453, state: "applied" }, { chainId: 42161 }, { chainId: SOLANA_CHAIN_ID }] } });
+    expect(seen).toEqual(["signing", "pending,pending,pending", "submitting,applied,pending", "applied,applied,applied"]);
   });
 
   it("says which chain missed it, and retries that one with a new signature", async () => {
     const { signer, signed } = signerOf();
     const { client, requests } = clientWith({ [SUBMIT]: ok(statusOf("applied", "failed", "applied"), 202), [RETRY]: ok(statusOf("applied", "submitting", "applied")), [READ]: ok(statusOf("applied", "applied", "applied")) }, reader(), signer);
-    const error = await client.execute(await client.prepareMultiChainCommit(input), run).catch((e: unknown) => e);
+    const error = await client.execute(await client.prepareCommit(input), run).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(CommitIncompleteError);
     expect((error as Error).message).toContain("chain 42161 failed (the send failed)");
-    const status = await client.retryMultiChainCommit(f.approvalId, 42161, run);
+    const status = await client.retryCommit(f.approvalId, 42161, run);
     expect(status.chains[1]).toEqual({ chainId: 42161, state: "applied", transaction: "0x1" });
     const retry = requests.find((r) => r.path.endsWith("/retry?chain=42161"))!;
     expect(retry.body).toEqual({ issuedAt: String(f.now), signature: await lp.signTypedData(signed[1] as never) });
     expect(signed[1]!.primaryType).toBe("ApprovalRetry");
     expect(hashTypedData(commitRetryTypedData(f.approvalId, f.retry.chainId, f.retry.issuedAt) as never)).toBe(f.retry.hash);
-    await expect(client.retryMultiChainCommit("0x12", 42161)).rejects.toBeInstanceOf(InvalidInputError);
+    await expect(client.retryCommit("0x12", 42161)).rejects.toBeInstanceOf(InvalidInputError);
+  });
+
+  it("throws when the retried chain misses it again, and not for another chain", async () => {
+    const { client } = clientWith({ [RETRY]: ok(statusOf("failed", "failed", "applied")) });
+    await expect(client.retryCommit(f.approvalId, 42161, run)).rejects.toBeInstanceOf(CommitIncompleteError);
+    const other = clientWith({ [RETRY]: ok(statusOf("failed", "applied", "applied")) });
+    await expect(other.client.retryCommit(f.approvalId, 42161, run)).resolves.toMatchObject({ chains: [{ state: "failed" }, { state: "applied" }, {}] });
   });
 
   it("reads the status when the answer is lost, and sends the same bytes again only when the API never saw it", async () => {
     const lost = refuse(503, "SERVICE_UNAVAILABLE");
     const taken = clientWith({ [SUBMIT]: lost, [READ]: ok(statusOf("applied", "applied", "applied")) });
-    await expect(taken.client.execute(await taken.client.prepareMultiChainCommit(input), run)).resolves.toMatchObject({ status: "completed" });
+    await expect(taken.client.execute(await taken.client.prepareCommit(input), run)).resolves.toMatchObject({ status: "completed" });
     expect(taken.requests.filter((r) => r.method === "POST")).toHaveLength(2);
     const unseen = clientWith({ [SUBMIT]: [lost, ok(statusOf("applied", "applied", "applied"), 202)], [READ]: refuse(404, "APPROVAL_NOT_FOUND") });
-    await expect(unseen.client.execute(await unseen.client.prepareMultiChainCommit(input), run)).resolves.toMatchObject({ status: "completed" });
+    await expect(unseen.client.execute(await unseen.client.prepareCommit(input), run)).resolves.toMatchObject({ status: "completed" });
     const sent = unseen.requests.filter((r) => r.path === "/api/vaults/approvals");
     expect(sent).toHaveLength(2);
     expect(sent[1]!.body).toEqual(sent[0]!.body);
     const unread = clientWith({ [SUBMIT]: lost, [READ]: refuse(400, "INVALID_REQUEST") });
-    await expect(unread.client.execute(await unread.client.prepareMultiChainCommit(input), run)).rejects.toBeInstanceOf(CommitOutcomeUnknownError);
+    await expect(unread.client.execute(await unread.client.prepareCommit(input), run)).rejects.toBeInstanceOf(CommitOutcomeUnknownError);
   });
 
   it("stops waiting for a chain that never ends, once no chain takes the signature any more", async () => {
     const { client } = clientWith({ [SUBMIT]: ok(statusOf("applied", "pending", "applied"), 202), [RETRY]: ok(statusOf("applied", "submitting", "applied")), [READ]: ok(statusOf("applied", "pending", "applied")) });
-    const prepared = await client.prepareMultiChainCommit(input);
-    const late = { ...run, onCommitStatus: () => void vi.setSystemTime((Number(deadline) + 61) * 1000) };
+    const prepared = await client.prepareCommit(input);
+    const late = { ...run, onStatus: (s: ExecutionStatus) => void (s.kind === "commit" && vi.setSystemTime((Number(deadline) + 61) * 1000)) };
     await expect(client.execute(prepared, late)).rejects.toBeInstanceOf(CommitOutcomeUnknownError);
-    await expect(client.retryMultiChainCommit(f.approvalId, 42161, late)).rejects.toBeInstanceOf(CommitOutcomeUnknownError);
+    await expect(client.retryCommit(f.approvalId, 42161, late)).rejects.toBeInstanceOf(CommitOutcomeUnknownError);
   });
 
   it("passes on a refusal, and says when it expired", async () => {
     const refused = clientWith({ [SUBMIT]: [refuse(400, "APPROVAL_IN_FLIGHT"), refuse(400, "APPROVAL_EXPIRED")] });
-    const prepared = await refused.client.prepareMultiChainCommit(input);
+    const prepared = await refused.client.prepareCommit(input);
     await expect(refused.client.execute(prepared, run)).rejects.toMatchObject({ name: "Aqua0ApiError", code: "APPROVAL_IN_FLIGHT" });
     await expect(refused.client.execute(prepared, run)).rejects.toBeInstanceOf(PreparedExpiredError);
   });
 
   it("sends nothing when the wallet cannot sign it", async () => {
     const { client, requests } = clientWith();
-    const prepared = await client.prepareMultiChainCommit(input);
+    const prepared = await client.prepareCommit(input);
     const stranger = privateKeyToAccount(generatePrivateKey());
     const cases: [Partial<EvmSigner>, new (...a: never[]) => Error][] = [
       [{ getAddress: async () => stranger.address }, SignerMismatchError],

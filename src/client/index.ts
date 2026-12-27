@@ -12,7 +12,7 @@ import type {
   ApprovalStatusResponse,
   LinkIntent,
   MultiChainCommitIntent,
-  MultiChainCommitStatus,
+  CommitStatus,
   PreparedMultiChainCommit,
   SolanaLinkTransactionResponse,
   CreateVaultIntent,
@@ -64,6 +64,7 @@ import type {
   EvmStrategiesResponse,
   EvmTokensResponse,
   ExecutionResult,
+  ExecutionStatus,
   Hex,
   MinTradeSize,
   PairQuote,
@@ -103,7 +104,9 @@ import type {
 } from "../types.js";
 import { verify } from "../verify/index.js";
 import { Transport, type ApiResponse, type TransportOptions } from "./http.js";
-import { amountString, assertAccount, assertAmount, checkCommitIntent, checkCreateVaultIntent, checkEvmOpenMarketIntent, checkSolanaOpenMarketIntent, checkSwapIntent, checkTradeIntent, DEFAULT_MAX_REFUND_SECONDS, EVM_ACCOUNT, evmCommitmentGroups, linkPair, solanaCommitBody, solanaKeyHex } from "./mapping.js";
+import { reporter } from "./progress.js";
+import { timeOf } from "../expiry.js";
+import { amountString, assertAccount, assertAmount, assertNotZero, checkCommitIntent, checkCreateVaultIntent, checkEvmOpenMarketIntent, checkSolanaOpenMarketIntent, checkSwapIntent, checkTradeIntent, DEFAULT_MAX_REFUND_SECONDS, EVM_ACCOUNT, evmCommitmentGroups, linkPair, solanaCommitBody, solanaKeyHex } from "./mapping.js";
 import type { EvmSigner, EvmWallet, SolanaSigner, SolanaWallet } from "../signers.js";
 
 export interface Aqua0ClientOptions extends TransportOptions {
@@ -148,7 +151,7 @@ export type SwapInput = SwapAmountsInput & {
   allowWaiting?: boolean;
   /** Same-chain swaps only: a route from `swapQuote`. Default: the best one. */
   route?: SwapRoute;
-  /** Same-chain swaps only. The API refuses a bound further than twice this from its fresh quote, in basis points. Default 50, at most 500. Not used once a swap waits. */
+  /** Same-chain swaps only. The API refuses a bound further than twice this from its fresh quote, in basis points. Default 50, at most 5000 on an EVM chain and 500 on Solana. Not used once a swap waits. */
   slippageBps?: number;
   /**
    * The most price impact you accept, in basis points. A same-chain swap takes 500 by default. A cross-chain or waiting
@@ -209,9 +212,10 @@ export interface CommitInput {
   }[];
   /**
    * EVM only, for a Safe with a linked Solana wallet: names that wallet on each of its asset vaults on this chain, so
-   * deposits on both sides count together. Any other wallet uses `prepareMultiChainCommit`.
+   * deposits on both sides count together. Any other wallet uses `commitments`.
    */
   solanaOwner?: string;
+  commitments?: undefined;
 }
 
 /** What to commit on each chain with one signature. */
@@ -221,7 +225,7 @@ export interface MultiChainCommitInput {
   /** Your linked Solana wallet, so its deposits count together with the EVM ones. Required to commit on Solana. */
   solanaOwner?: string;
   /** One item per pair and chain, each as `prepareCommit` takes it. */
-  commitments: Omit<CommitInput, "owner" | "solanaOwner">[];
+  commitments: Omit<CommitInput, "owner" | "solanaOwner" | "commitments">[];
 }
 
 /** Which EVM account a Solana wallet's deposits count together with. */
@@ -301,10 +305,8 @@ export interface ExecuteOptions {
   pollIntervalMs?: number;
   /** Cross-chain and waiting swaps only. False returns once the swap started, not once it is paid or refunded. Default true. */
   waitForPayout?: boolean;
-  /** Cross-chain and waiting swaps only: called with each status read while waiting. */
-  onStatus?: (trade: Trade) => void;
-  /** Commits across chains only: called with each status read while waiting. */
-  onCommitStatus?: (status: MultiChainCommitStatus) => void;
+  /** Called with each step of any action: a signature asked for, a transaction sent, landed, and every status read while waiting. */
+  onStatus?: (status: ExecutionStatus) => void;
 }
 
 /** Markets on one chain, EVM or Solana. */
@@ -387,7 +389,7 @@ export class Aqua0Client {
     return this.get("/api/vaults", { chainId }, signal);
   }
 
-  /** Markets on one chain, or on every chain when `chainId` is omitted. Solana's are its Orca and Raydium strategies. */
+  /** Live markets on one chain, or on every chain when `chainId` is omitted. A 1inch Aqua range is left out while it has too little liquidity to fill swaps. Solana's are its Orca and Raydium strategies. */
   markets(chainId: number, signal?: AbortSignal): Promise<MarketsResult>;
   markets(chainId?: undefined, signal?: AbortSignal): Promise<AllMarkets>;
   async markets(chainId?: number, signal?: AbortSignal): Promise<MarketsResult | AllMarkets> {
@@ -407,7 +409,7 @@ export class Aqua0Client {
     return this.get("/api/vaults/pools", { chainId }, signal);
   }
 
-  /** Strategies on one chain, Solana included, or on every EVM chain when `chainId` is omitted. */
+  /** Every strategy on one chain, Solana included, or on every EVM chain when `chainId` is omitted. It also lists the 1inch Aqua ranges that `markets` leaves out. */
   strategies(chainId: number, signal?: AbortSignal): Promise<EvmStrategiesResponse>;
   strategies(chainId?: undefined, signal?: AbortSignal): Promise<AllEvmStrategiesResponse>;
   strategies(chainId?: number, signal?: AbortSignal): Promise<EvmStrategiesResponse | AllEvmStrategiesResponse> {
@@ -416,7 +418,7 @@ export class Aqua0Client {
     return this.get("/api/vaults/strategies/marketplace", { chainId }, signal);
   }
 
-  /** Fee yield per strategy on one chain, or on every chain when `chainId` is omitted. */
+  /** Fee yield per strategy on one chain, or on every chain when `chainId` is omitted. It covers the same list as `strategies`, so it is longer than `markets`. */
   feeYield(chainId: number, signal?: AbortSignal): Promise<FeeYieldResult>;
   feeYield(chainId?: undefined, signal?: AbortSignal): Promise<AllFeeYield>;
   async feeYield(chainId?: number, signal?: AbortSignal): Promise<FeeYieldResult | AllFeeYield> {
@@ -572,7 +574,7 @@ export class Aqua0Client {
   }
 
   /** How a commit across chains stands on each chain, by the `approvalId` of its prepared value. */
-  async multiChainCommitStatus(approvalId: string, signal?: AbortSignal): Promise<MultiChainCommitStatus> {
+  async commitStatus(approvalId: string, signal?: AbortSignal): Promise<CommitStatus> {
     return commitStatusOf(await this.get<ApprovalStatusResponse>(`/api/vaults/approvals/${encodeURIComponent(approvalId)}`, undefined, signal));
   }
 
@@ -662,11 +664,11 @@ export class Aqua0Client {
     /** Sends the signatures of a cross-chain or waiting swap. On a lost answer, read `swapStatus({ tradeId })`. */
     submitTradeSignatures: async (tradeId: string, signatures: { permitSignature?: Hex; orderSignature?: Hex }, signal?: AbortSignal): Promise<Trade> =>
       (await this.raw.post<Trade>(`${tradePath(tradeId)}/sign`, signatures, "submit", signal)).data,
-    /** Sends a signed commit across chains, with the `entries` of its prepared value. On a lost answer, read `multiChainCommitStatus`. */
-    submitMultiChainCommit: async (entries: PreparedMultiChainCommit["entries"], signature: Hex, signal?: AbortSignal): Promise<MultiChainCommitStatus> =>
+    /** Sends a signed commit across chains, with the `entries` of its prepared value. On a lost answer, read `commitStatus`. */
+    submitCommit: async (entries: PreparedMultiChainCommit["entries"], signature: Hex, signal?: AbortSignal): Promise<CommitStatus> =>
       commitStatusOf((await this.raw.post<ApprovalStatusResponse>("/api/vaults/approvals", { approval: entries, signature }, "submit", signal)).data),
     /** Sends one failed chain again, with a signature made now, at `issuedAt` in unix seconds. `commitRetryTypedData` from `@aqua0/sdk/evm` builds what to sign. */
-    submitMultiChainCommitRetry: async (approvalId: string, chainId: number, issuedAt: number, signature: Hex, signal?: AbortSignal): Promise<MultiChainCommitStatus> =>
+    submitCommitRetry: async (approvalId: string, chainId: number, issuedAt: number, signature: Hex, signal?: AbortSignal): Promise<CommitStatus> =>
       commitStatusOf((await this.raw.post<ApprovalStatusResponse>(`/api/vaults/approvals/${encodeURIComponent(approvalId)}/retry?chain=${chainId}`, { issuedAt: String(issuedAt), signature }, "submit", signal)).data),
     /** The checked Solana transaction that pays a cross-chain or waiting swap from Solana, once its order signature was sent. */
     prepareTradePayment: (prepared: PreparedTrade, orderSignature: Hex, signal?: AbortSignal): Promise<SolanaStep> => this.prepareTradePayment(prepared, orderSignature, signal),
@@ -704,6 +706,7 @@ export class Aqua0Client {
     assertAccount("asset", input.chainId, input.asset);
     const receiver = input.receiver ?? owner;
     assertAccount("receiver", input.chainId, receiver);
+    assertNotZero("receiver", receiver);
     const intent: WithdrawIntent = { action: "withdraw", chainId: input.chainId, owner, asset: input.asset, amount: toAmount("amount", input.amount), receiver };
     if (isSolanaChain(input.chainId)) {
       if (receiver !== owner) throw new InvalidInputError("receiver", "A Solana withdrawal pays the owner only.");
@@ -715,8 +718,24 @@ export class Aqua0Client {
     return this.finishEvm(intent, path, res.data.calls, res.data.vault, intent.asset);
   }
 
-  /** Prepares what an LP commits to one pair, at the range you choose, checked before it returns. Both amounts `0` clear it. */
-  async prepareCommit(input: CommitInput, signal?: AbortSignal): Promise<PreparedTransactions> {
+  /**
+   * Prepares what an LP commits, at the range you choose, checked before it returns. Both amounts `0` clear it.
+   *
+   * With one pair on one chain, your wallet sends the transaction and pays its fee, and the liquidity fills swaps on that chain.
+   *
+   * With `commitments`, a list of them on any chains, Solana included, your wallet signs once and sends nothing: Aqua0
+   * sends it on every chain and pays the network fees. That liquidity also fills swaps that pay out on another chain. Each
+   * market needs $10 of each token across the chains it is committed on, and chains count together only for the same pair
+   * and fee. A Safe cannot sign this one, so it commits on each chain.
+   */
+  async prepareCommit(input: CommitInput, signal?: AbortSignal): Promise<PreparedTransactions>;
+  async prepareCommit(input: MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedMultiChainCommit>;
+  async prepareCommit(input: CommitInput | MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedTransactions | PreparedMultiChainCommit>;
+  async prepareCommit(input: CommitInput | MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedTransactions | PreparedMultiChainCommit> {
+    if (input.commitments !== undefined) {
+      refuseFields(input as unknown as Partial<CommitInput>, ["chainId", "pair", "amounts", "range", "strategies"], "goes inside each item of commitments.");
+      return this.prepareMultiChainCommit(input, signal);
+    }
     checkChain(input.chainId);
     const intent: CommitIntent = {
       action: "commit",
@@ -748,14 +767,8 @@ export class Aqua0Client {
     return this.finishEvm(intent, path, res.data.calls, undefined, undefined, new Map(groups.map((g) => [g.asset.toLowerCase(), g.expectedVault])));
   }
 
-  /**
-   * Prepares one signature that commits on several chains, Solana included, checked before it returns. Liquidity
-   * committed this way also fills swaps that pay out on another chain, while one from `prepareCommit` fills on its own
-   * chain only. Your wallet signs once and sends nothing: Aqua0 sends it on every chain and pays the network fees. Each
-   * market needs $10 of each token across the chains it is committed on, and chains count together only for the same
-   * pair and fee. A Safe uses `prepareCommit` on each chain.
-   */
-  async prepareMultiChainCommit(input: MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedMultiChainCommit> {
+  /** One signature for every chain. */
+  private async prepareMultiChainCommit(input: MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedMultiChainCommit> {
     if (!Array.isArray(input.commitments)) throw new InvalidInputError("commitments", "must be a list.");
     const intent: MultiChainCommitIntent = {
       action: "multi-chain-commit",
@@ -793,19 +806,20 @@ export class Aqua0Client {
 
   /**
    * Sends one failed chain of a commit across chains again, with a new signature from the wallet that signed it, and
-   * waits until that chain ends. Possible until the commit's `expiresAt`. After that, prepare a new one.
+   * waits until it lands there. If it does not, it throws `CommitIncompleteError`. Possible until the commit's `expiresAt`.
+   * After that, prepare a new one.
    */
-  async retryMultiChainCommit(approvalId: string, chainId: number, options: Pick<ExecuteOptions, "signal" | "pollIntervalMs" | "onCommitStatus"> = {}): Promise<MultiChainCommitStatus> {
+  async retryCommit(approvalId: string, chainId: number, options: Pick<ExecuteOptions, "signal" | "pollIntervalMs" | "onStatus"> = {}): Promise<CommitStatus> {
     checkChain(chainId);
     if (!/^0x[0-9a-fA-F]{64}$/.test(approvalId)) throw new InvalidInputError("approvalId", "must be the approvalId of a prepared commit.");
     const { retryCommit } = await loadViem(() => import("./execute-commit.js"));
-    return retryCommit(approvalId as Hex, chainId, this, { ...options, evm: await evmSigner(this.wallets.wallet), pollIntervalMs: options.pollIntervalMs ?? COMMIT_POLL_MS });
+    return retryCommit(approvalId as Hex, chainId, this, { signal: options.signal, report: reporter(options.onStatus), evm: await evmSigner(this.wallets.wallet), pollIntervalMs: options.pollIntervalMs ?? COMMIT_POLL_MS });
   }
 
   /**
    * Prepares linking a Solana wallet to an EVM account, checked before it returns, so deposits on both sides count
-   * together. The Solana wallet signs and pays. `prepareMultiChainCommit` with `solanaOwner` then names it on the EVM
-   * side. `solanaLinks` shows the links there are.
+   * together. The Solana wallet signs and pays. `prepareCommit` with `commitments` and `solanaOwner` then names it on
+   * the EVM side. `solanaLinks` shows the links there are.
    */
   async prepareLinkSolana(input: LinkSolanaInput = {}, signal?: AbortSignal): Promise<PreparedSolana> {
     const owner = await this.ownerOn(SOLANA_CHAIN_ID, "solanaOwner", input.solanaOwner);
@@ -1144,6 +1158,7 @@ export class Aqua0Client {
     const account = given ?? (solana ? this.wallets.solanaWallet?.address : await (await evmSigner(this.wallets.wallet))?.getAddress());
     if (account === undefined) throw new InvalidInputError(field, `is required, because the client has no ${solana ? "solanaWallet" : "wallet"}.`);
     assertAccount(field, chainId, account);
+    assertNotZero(field, account);
     return account;
   }
 
@@ -1202,10 +1217,11 @@ export class Aqua0Client {
     const solana = () => solanaSigner(this.wallets.solanaWallet);
     const { signal } = options;
     const pollIntervalMs = options.pollIntervalMs ?? 1_000;
-    const run = { signal, pollIntervalMs };
+    const report = reporter(options.onStatus);
+    const run = { signal, pollIntervalMs, report };
     if (prepared.kind === "evm") {
       const { executeEvm } = await import("./execute-evm.js");
-      const sent = await executeEvm(prepared, await evm(), signal);
+      const sent = await executeEvm(prepared, await evm(), report, signal);
       if (prepared.intent.action !== "create-vault") return sent;
       const { waitForVault } = await import("./open-market.js");
       return waitForVault(prepared.intent, sent, { txHash: sent.steps[0]!.id }, this, run);
@@ -1216,16 +1232,16 @@ export class Aqua0Client {
     }
     if (prepared.kind === "multi-chain-commit") {
       const { executeMultiChainCommit } = await import("./execute-commit.js");
-      return executeMultiChainCommit(prepared, this, { evm: await evm(), signal, pollIntervalMs: options.pollIntervalMs ?? COMMIT_POLL_MS, onCommitStatus: options.onCommitStatus });
+      return executeMultiChainCommit(prepared, this, { evm: await evm(), signal, pollIntervalMs: options.pollIntervalMs ?? COMMIT_POLL_MS, report });
     }
     if (prepared.kind === "trade") {
       const { executeTrade, waitForPayout } = await import("./execute-trade.js");
-      const started = await executeTrade(prepared, this, this.context.evmReader, { evm: await evm(), solana: isSolanaChain(prepared.intent.srcChainId) ? await solana() : undefined, signal, pollIntervalMs });
+      const started = await executeTrade(prepared, this, this.context.evmReader, { evm: await evm(), solana: isSolanaChain(prepared.intent.srcChainId) ? await solana() : undefined, ...run });
       if (options.waitForPayout === false) return started;
-      return waitForPayout(started, Number(prepared.order.refundAfter), this, { signal, pollIntervalMs: options.pollIntervalMs ?? 5_000, onStatus: options.onStatus });
+      return waitForPayout(started, Number(prepared.order.refundAfter), this, { signal, pollIntervalMs: options.pollIntervalMs ?? 5_000, report });
     }
     const { executeSolana, executeSolanaRefund } = await import("./execute-solana.js");
-    if (prepared.intent.action === "refund") return executeSolanaRefund(prepared, await solana(), this.context.solanaRpc, { signal, pollIntervalMs });
+    if (prepared.intent.action === "refund") return executeSolanaRefund(prepared, await solana(), this.context.solanaRpc, run);
     if (prepared.intent.action === "create-vault") {
       const { waitForVault } = await import("./open-market.js");
       const sent = await executeSolana(prepared, await solana(), this, run);
@@ -1248,7 +1264,7 @@ export class Aqua0Client {
 const COMMIT_POLL_MS = 2_000;
 
 /** One commitment of an input, with every amount as a decimal string and every position filled in. */
-function commitmentOf(c: Omit<CommitInput, "owner" | "solanaOwner">): Omit<CommitIntent, "action" | "owner"> {
+function commitmentOf(c: Omit<CommitInput, "owner" | "solanaOwner" | "commitments">): Omit<CommitIntent, "action" | "owner"> {
   if (!Array.isArray(c.strategies)) throw new InvalidInputError("strategies", "must be a list.");
   return {
     chainId: c.chainId,
@@ -1264,7 +1280,7 @@ function commitmentOf(c: Omit<CommitInput, "owner" | "solanaOwner">): Omit<Commi
   };
 }
 
-function commitStatusOf(a: ApprovalStatusResponse): MultiChainCommitStatus {
+function commitStatusOf(a: ApprovalStatusResponse): CommitStatus {
   return {
     approvalId: a.approvalId as Hex,
     owner: a.lp,
@@ -1419,10 +1435,9 @@ export function swapAmounts(input: SwapAmountsInput): SwapAmounts {
 const anyRoute = (input: SwapInput): SwapRoute =>
   isSolanaChain(input.srcChainId) ? { venue: "orca", poolId: input.tokenIn, strategyId: input.tokenIn } : { venue: "v4", poolId: `0x${"0".repeat(64)}` };
 
-/** The earlier of two ISO times. */
+/** The earlier of the API's expiry and our own, which also stands in for one that cannot be read. */
 function earlier(a: string, b: string): string {
-  const ta = Date.parse(a);
-  return Number.isFinite(ta) && ta < Date.parse(b) ? a : b;
+  return timeOf(a) < timeOf(b) ? a : b;
 }
 
 /** Creates a client. No API key is needed: every endpoint it calls is public. */

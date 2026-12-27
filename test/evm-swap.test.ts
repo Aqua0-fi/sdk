@@ -227,6 +227,7 @@ describe("prepareSwap", () => {
     const client = createAqua0Client({ fetch, evmReader: chainReader(v4) });
     const prepared = await client.prepareSwap({ ...input(v4), route: { venue: "v4", poolId: v4.poolId } });
     const sent: Hex[] = [];
+    const seen: string[] = [];
     const signer: EvmSigner = {
       kind: "evm",
       getAddress: async () => built.owner,
@@ -234,7 +235,8 @@ describe("prepareSwap", () => {
       sendTransaction: async (_c, tx) => { sent.push(tx.to); if (sent.length === 2) vi.setSystemTime(built.deadline * 1000); return `0x${"ab".repeat(32)}`; },
       waitForReceipt: async () => "success",
     };
-    const error = await signedBy(client, { wallet: signer }).execute(prepared).catch((e: unknown) => e);
+    const error = await signedBy(client, { wallet: signer }).execute(prepared, { onStatus: (s) => void seen.push("index" in s ? `${s.kind} ${s.index}` : s.kind) }).catch((e: unknown) => e);
+    expect(seen).toEqual(["signing", "sent 0", "landed 0", "signing", "sent 1", "landed 1"]);
     expect(error).toBeInstanceOf(PartialExecutionError);
     expect((error as PartialExecutionError).cause).toBeInstanceOf(PreparedExpiredError);
     expect(sent).toHaveLength(2);

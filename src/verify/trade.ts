@@ -1,6 +1,7 @@
 // Waiting and cross-chain trades: the order a trader signs, the typed data built from it here, and the checks on both.
 // The order holds the input on the paying chain. It is released to the liquidity side only with the secret behind
 // `hashlock`, before `claimBy`, and anyone may refund it to the payer from `refundAfter`.
+import { isPast } from "../expiry.js";
 import { decodeFunctionResult, encodeAbiParameters, encodeFunctionData, getAddress, hashTypedData, keccak256, parseAbi, recoverAddress, toHex, zeroAddress, type Hex } from "viem";
 import { getEvmChainAddresses } from "../addresses/index.js";
 import { isSolanaChain } from "../chains.js";
@@ -219,7 +220,7 @@ export async function verifyTradePrepared(prepared: PreparedTrade, reader: EvmRe
   const claimBy = BigInt(order.claimBy);
   const refundAfter = BigInt(order.refundAfter);
   const payoutClaimBy = BigInt(order.payout.claimBy);
-  if (Date.now() >= Date.parse(prepared.expiresAt)) throw new PreparedExpiredError(prepared.tradeId, prepared.expiresAt);
+  if (isPast(prepared.expiresAt)) throw new PreparedExpiredError(prepared.tradeId, prepared.expiresAt);
   if (payoutClaimBy <= now || BigInt(order.payout.refundAfter) <= payoutClaimBy || payoutClaimBy + MIN_CLAIM_GAP_SECONDS > claimBy || refundAfter <= claimBy) refuse("order.times", "The order's times are not in the order a trade needs.");
   if (refundAfter > now + BigInt(intent.maxRefundSeconds)) refuse("order.refundAfter", `The refund would open later than the ${intent.maxRefundSeconds} seconds you accept.`);
   checks.push(`an unpaid trade can be refunded from ${new Date(Number(refundAfter) * 1000).toISOString()}`);

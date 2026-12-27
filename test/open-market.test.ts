@@ -103,14 +103,16 @@ describe("paying the network fee of an open", () => {
   it("sends nothing when a prepared value was changed", async () => {
     const { aqua0, sent, requests } = client({ [QUOTE]: ok(paid) });
     const prepared = await aqua0.prepareOpenMarket({ ...v4, maxNetworkFee: 1000n });
-    const changed = [{ payment: { to: PAYEE, value: "1001" } }, { payment: { to: "0x0000000000000000000000000000000000000000" as Hex, value: "1" } }, { strategyId: AQUA_ID }, { chainId: 10 }];
+    const changed = [{ payment: { to: PAYEE, value: "1001" } }, { payment: { to: "0x0000000000000000000000000000000000000000" as Hex, value: "1" } }, { strategyId: AQUA_ID }, { chainId: 10 }, { expiresAt: undefined }, { expiresAt: "not a date" }];
     for (const change of changed) await expect(aqua0.execute({ ...prepared, ...change })).rejects.toBeInstanceOf(VerificationError);
     expect(sent).toHaveLength(0);
     expect(requests).toHaveLength(1);
   });
   it("sends the exact amount with no data, then opens with its hash", async () => {
     const { aqua0, sent, requests } = client({ [QUOTE]: ok(paid), [OPEN]: ok({ strategyId: V4_ID, created: true }, 201) });
-    const result = await aqua0.execute(await aqua0.prepareOpenMarket({ ...v4, maxNetworkFee: 5000n }));
+    const seen: string[] = [];
+    const result = await aqua0.execute(await aqua0.prepareOpenMarket({ ...v4, maxNetworkFee: 5000n }), { onStatus: (s) => void seen.push("description" in s ? `${s.kind}: ${s.description}` : s.kind) });
+    expect(seen).toEqual(["signing: Pay the network fee", "sent", "landed", "waiting: Opening the market"]);
     expect(sent).toEqual([{ to: PAYEE, data: "0x", value: 1000n }]);
     expect(requests.at(-1)!.body).toMatchObject({ payer: OWNER, payments: [HASH] });
     expect(result).toMatchObject({ steps: [{ index: 0, id: HASH }], market: { created: true } });
@@ -164,7 +166,9 @@ describe("creating an EVM asset vault", () => {
     const prepared = await aqua0.prepareCreateVault(vault);
     expect(prepared).toMatchObject({ kind: "evm", sender: OWNER, intent: { action: "create-vault", owner: OWNER, asset: EURC } });
     expect(sent).toHaveLength(0);
-    const result = await aqua0.execute(prepared, { pollIntervalMs: 1 });
+    const seen: string[] = [];
+    const result = await aqua0.execute(prepared, { pollIntervalMs: 1, onStatus: (s) => void seen.push("description" in s ? `${s.kind}: ${s.description}` : s.kind) });
+    expect(seen).toEqual(["signing: Create the vault", "sent", "landed", "waiting: Listing the vault"]);
     expect(sent).toEqual([{ to: factory, data: createVault(EURC), value: 0n }]);
     expect(requests.map((r) => r.body)).toEqual([{ chainId: 8453, token: EURC }, ...Array(2).fill({ chainId: 8453, token: EURC, txHash: HASH })]);
     expect(result).toMatchObject({ kind: "evm", steps: [{ id: HASH }], vault: { asset: EURC, transaction: HASH } });
@@ -289,7 +293,9 @@ describe("signing every round of a Solana open", () => {
 
   it("signs the pool once, and asks again until the market is ready", async () => {
     const { aqua0, requests, prepare } = await rounds((o) => [own(o), own(o), own(o), live(f.orca, { ready: true, transactions: [] })]);
-    const result = await aqua0.execute(await aqua0.prepareOpenMarket(prepare), poll);
+    const seen: string[] = [];
+    const result = await aqua0.execute(await aqua0.prepareOpenMarket(prepare), { ...poll, onStatus: (s) => void seen.push(s.kind) });
+    expect(seen).toEqual(["signing", "sent", "landed", "waiting"]);
     expect(result).toMatchObject({ kind: "solana", market: { strategyId: f.orca.data.strategy } });
     expect(result.steps).toHaveLength(1);
     expect(requests.filter((r) => r.path.endsWith("/submit"))).toHaveLength(1);
@@ -363,17 +369,19 @@ describe("creating a Solana asset vault", () => {
     const seed = createHash("sha256").update(new Uint8Array(getAddressEncoder().encode(address(mint)))).digest("hex").slice(0, 32);
     const ledger = (base: Address) => createAddressWithSeed({ baseAddress: base, programAddress: address(SOLANA_ADDRESSES.programId), seed });
     const mine = rewire(rewire(transaction, await ledger(f.owner), await ledger(wallet.address)), f.owner, wallet.address);
+    const seen: string[] = [];
     const run = async (...after: FakeRoute[]) => {
       const { fetch, requests } = fakeFetch({
         [CREATE]: [ok({ ...f.vault.data, transaction: mine, expiresAt: later() }), ...after],
         [`POST /api/solana/vaults/transactions/${requestId}/submit`]: ok({ status: "confirmed", signature: "5".repeat(88) }),
       });
       const aqua0 = createAqua0Client({ solanaWallet: wallet, fetch });
-      const result = await aqua0.execute(await aqua0.prepareCreateVault({ chainId: SOLANA_CHAIN_ID, asset: mint }), { pollIntervalMs: 1 }).catch((e: unknown) => e);
+      const result = await aqua0.execute(await aqua0.prepareCreateVault({ chainId: SOLANA_CHAIN_ID, asset: mint }), { pollIntervalMs: 1, onStatus: (s) => void seen.push(s.kind) }).catch((e: unknown) => e);
       expect(requests.filter((r) => r.path.endsWith("/submit"))).toHaveLength(1);
       return { result, requests };
     };
     const done = await run(refused(409, "VAULT_CREATE_PENDING"), ok({ status: "created" }, 201));
+    expect(seen).toEqual(["signing", "sent", "landed", "waiting"]);
     expect(done.result).toMatchObject({ status: "completed", vault: { asset: mint, transaction: "5".repeat(88) } });
     expect(done.requests.at(-1)!.body).toMatchObject({ requestId, owner: wallet.address });
     expect((await run(refused(409, "VAULT_EXISTS"))).result).toMatchObject({ status: "completed" });

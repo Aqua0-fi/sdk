@@ -1,3 +1,4 @@
+import { isPast } from "../expiry.js";
 import { address, getBase58Decoder, getBase64Decoder, getBase64Encoder, getPublicKeyFromAddress, getTransactionEncoder, signatureBytes, verifySignature, type SignatureBytes } from "@solana/kit";
 import {
   AbortedError,
@@ -13,19 +14,20 @@ import {
   SignerMismatchError,
   SolanaTransactionFailedError,
   SolanaTransactionModifiedError,
-  type ExecutedStep,
 } from "../errors.js";
-import type { ExecutionResult, PreparedSolana, SolanaStep, SolanaTransactionStatus } from "../types.js";
+import type { ExecutedStep, ExecutionResult, PreparedSolana, SolanaStep, SolanaTransactionStatus } from "../types.js";
 import type { SolanaSigner, SolanaWallet } from "../signers.js";
 import { toSolanaSigner } from "../solana/wallet.js";
 import { decodeWire } from "../verify/solana.js";
 import type { SolanaRpcLike } from "../context.js";
 import type { Aqua0Client } from "./index.js";
+import type { Report } from "./progress.js";
 import { wait } from "./wait.js";
 
 interface Options {
   signal?: AbortSignal;
   pollIntervalMs: number;
+  report: Report;
   now?: () => number;
 }
 
@@ -51,6 +53,19 @@ export async function signSolanaStep(step: SolanaStep, owner: string, wallet: So
   return getBase64Decoder().decode(bytes);
 }
 
+const ACTION: Record<PreparedSolana["intent"]["action"], string> = {
+  deposit: "Deposit",
+  withdraw: "Withdraw",
+  commit: "Commit",
+  swap: "Swap",
+  refund: "Refund the swap",
+  link: "Link the wallets",
+  "open-market": "Open the market",
+  "create-vault": "Create the vault",
+};
+const signing = (prepared: PreparedSolana, step: SolanaStep) =>
+  ({ kind: "signing", chainId: prepared.chainId, description: step.role === "setup" ? `Set up: ${step.setupStep ?? "accounts"}` : ACTION[prepared.intent.action] }) as const;
+
 /** Signs, submits by request id, and reads the status of each step in order until it is final. */
 export async function executeSolana(prepared: PreparedSolana, signer: SolanaSigner | undefined, client: Aqua0Client, options: Options): Promise<ExecutionResult> {
   const pause = () => wait(options.pollIntervalMs, options.signal);
@@ -64,8 +79,9 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
     throw new PartialExecutionError(`Step ${index} did not land. Steps before it did.`, index, completed, { cause: error });
   };
   for (const [index, step] of prepared.steps.entries()) {
-    const expired = () => now() >= Date.parse(step.expiresAt);
+    const expired = () => isPast(step.expiresAt, now());
     if (expired()) partial(index, new PreparedExpiredError(step.requestId, step.expiresAt));
+    options.report(signing(prepared, step));
     let signed: string;
     try {
       signed = await signSolanaStep(step, prepared.owner, signer);
@@ -81,6 +97,8 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
     } catch (error) {
       return partial(index, error);
     }
+    const sent = { chainId: prepared.chainId, index, id: status.signature ?? id, requestId: step.requestId };
+    if (status.status !== "pending_signature") options.report({ kind: "sent", ...sent });
     while (status.status === "submitted" || status.status === "pending_signature") {
       if (status.status === "pending_signature" && expired()) {
         return partial(index, new SolanaTransactionFailedError({ requestId: step.requestId, status: "expired", stepIndex: index, completed }));
@@ -99,9 +117,11 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
       });
       return partial(index, failure);
     }
-    completed.push({ index, id: status.signature ?? "", requestId: step.requestId });
+    const landed = { ...sent, id: status.signature ?? id };
+    completed.push(landed);
+    options.report({ kind: "landed", ...landed });
   }
-  return { kind: "solana", status: "completed", steps: completed.map((s) => ({ index: s.index, id: s.id, requestId: s.requestId })) };
+  return { kind: "solana", status: "completed", steps: completed };
 }
 
 /** Stops at a step that was submitted and whose outcome could not be read. An abort stays an abort. */
@@ -145,9 +165,11 @@ export async function executeSolanaRefund(prepared: PreparedSolana, signer: Sola
   if (signer.address !== prepared.owner) throw new SignerMismatchError(prepared.owner, signer.address);
   if (!rpc?.sendTransaction || !rpc.getSignatureStatuses) throw new MissingSolanaRpcError("A refund on Solana is sent through your own RPC.");
   const step = prepared.steps[0]!;
+  options.report(signing(prepared, step));
   const signed = await signSolanaStep(step, prepared.owner, signer);
-  if (Date.now() >= Date.parse(step.expiresAt)) throw new PreparedExpiredError(step.requestId, step.expiresAt);
+  if (isPast(step.expiresAt)) throw new PreparedExpiredError(step.requestId, step.expiresAt);
   const signature = solanaTransactionId(signed);
+  const sent = { chainId: prepared.chainId, index: 0, id: signature };
   const failed = (status: "failed" | "expired", reason?: string) => new SolanaTransactionFailedError({ requestId: step.requestId, status, signature, reason, stepIndex: 0, completed: [] });
   let refused: unknown;
   try {
@@ -156,13 +178,17 @@ export async function executeSolanaRefund(prepared: PreparedSolana, signer: Sola
     // The answer may be lost, not the transaction, so its signature decides.
     refused = error;
   }
+  if (refused === undefined) options.report({ kind: "sent", ...sent });
   const until = Date.now() + REFUND_WAIT_MS;
   for (;;) {
     // No status at all is null. A read that failed, or a status not confirmed yet, does not show that it expired.
     let unread: unknown;
     const status = await rpc.getSignatureStatuses([signature] as never).send().then((r) => r.value[0] ?? null, (error: unknown) => void (unread = error));
     if (status?.err) throw failed("failed", JSON.stringify(status.err, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
-    if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) return { kind: "solana", status: "completed", steps: [{ index: 0, id: signature }] };
+    if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) {
+      options.report({ kind: "landed", ...sent });
+      return { kind: "solana", status: "completed", steps: [sent] };
+    }
     if (Date.now() >= until && status !== null) throwUnknown(unread ?? refused, signature, 0, []);
     if (Date.now() >= until) throw failed("expired", refused instanceof Error ? refused.message : undefined);
     await wait(options.pollIntervalMs, options.signal);

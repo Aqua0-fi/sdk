@@ -3,7 +3,7 @@
  * API refusals are one class, `Aqua0ApiError`, keyed on the API's `code`.
  */
 import type { components } from "./generated/api.js";
-import type { MultiChainCommitStatus } from "./types.js";
+import type { CommitStatus, ExecutedStep } from "./types.js";
 
 /** Base class for every SDK error. */
 export class Aqua0Error extends Error {
@@ -443,12 +443,12 @@ export class TradeOutcomeUnknownError extends Aqua0Error {
   }
 }
 
-/** A commit across chains was sent, but how it ended could not be read. Read `multiChainCommitStatus(approvalId)` before you prepare another. `cause` is the lost answer. */
+/** A commit across chains was sent, but how it ended could not be read. Read `commitStatus(approvalId)` before you prepare another. `cause` is the lost answer. */
 export class CommitOutcomeUnknownError extends Aqua0Error {
   override readonly name: string = "CommitOutcomeUnknownError";
   readonly approvalId: string;
   constructor(approvalId: string, options?: { cause?: unknown }) {
-    super(`Commit ${approvalId} was sent, but its outcome could not be read. It may be running. Read multiChainCommitStatus("${approvalId}") before preparing another.`, options);
+    super(`Commit ${approvalId} was sent, but its outcome could not be read. It may be running. Read commitStatus("${approvalId}") before preparing another.`, options);
     this.approvalId = approvalId;
   }
 }
@@ -456,10 +456,10 @@ export class CommitOutcomeUnknownError extends Aqua0Error {
 /** A commit across chains did not land on every chain. The chains that are `applied` keep it. `commit` says how each one stands. */
 export class CommitIncompleteError extends Aqua0Error {
   override readonly name: string = "CommitIncompleteError";
-  readonly commit: MultiChainCommitStatus;
-  constructor(commit: MultiChainCommitStatus) {
+  readonly commit: CommitStatus;
+  constructor(commit: CommitStatus) {
     const missed = commit.chains.filter((c) => c.state !== "applied").map((c) => `chain ${c.chainId} ${c.state}${c.error ? ` (${c.error})` : ""}`);
-    super(`The commit did not land everywhere: ${missed.join(", ")}. Send a failed chain again with retryMultiChainCommit until ${commit.expiresAt}, or prepare a new commit.`);
+    super(`The commit did not land everywhere: ${missed.join(", ")}. Send a failed chain again with retryCommit until ${commit.expiresAt}, or prepare a new commit.`);
     this.commit = commit;
   }
 }
@@ -481,13 +481,4 @@ export class RefundNotAvailableError extends Aqua0Error {
     this.reason = reason;
     this.refundAfter = refundAfter;
   }
-}
-
-/** One step that landed, as returned by `execute`. */
-export interface ExecutedStep {
-  readonly index: number;
-  /** EVM transaction hash, or Solana transaction signature. */
-  readonly id: string;
-  /** Solana only: the API request id. */
-  readonly requestId?: string;
 }

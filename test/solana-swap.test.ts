@@ -175,10 +175,12 @@ describe("prepareSwap on Solana", () => {
       "GET /api/solana/vaults/transactions/req-1": { status: 200, body: { status: "confirmed", signature: "sig" } },
     });
     const client = createAqua0Client({ fetch });
+    const seen: string[] = [];
     const p = await client.prepareSwap({ srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, owner: me, tokenIn: USDC, tokenOut: MYRC, amountIn: 1_000_000n, minAmountOut: 4_000_000n, route: { venue: "orca", poolId: pool, strategyId: strategy } });
     expect(requests[0]!.body).toMatchObject({ payer: "owner", recipient: me, amountIn: "1000000", minAmountOut: "4000000" });
-    const result = await signedBy(client, { solanaWallet: signer }).execute(p, { pollIntervalMs: 1 });
-    expect(result.steps).toEqual([{ index: 0, id: "sig", requestId: "req-1" }]);
+    const result = await signedBy(client, { solanaWallet: signer }).execute(p, { pollIntervalMs: 1, onStatus: (s) => void seen.push(s.kind === "signing" ? s.description : s.kind) });
+    expect(seen).toEqual(["Swap", "sent", "landed"]);
+    expect(result.steps).toEqual([{ chainId: SOLANA_CHAIN_ID, index: 0, id: "sig", requestId: "req-1" }]);
     expect(requests.filter((r) => r.path.endsWith("/submit"))).toHaveLength(1);
   });
 });

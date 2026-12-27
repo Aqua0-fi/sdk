@@ -1,5 +1,6 @@
 // Runs prepared steps from a Safe: all calls of one prepared value as one Safe transaction, signed by its owners and
 // sent by any account. Works with Safe 1.3.0 and later, whose failed calls revert the whole transaction.
+import { isPast } from "../expiry.js";
 import { concatHex, decodeFunctionResult, encodeFunctionData, encodePacked, getAddress, hashTypedData, parseAbi, recoverAddress, size, zeroAddress, type Hex } from "viem";
 import { getEvmChainAddresses } from "../addresses/index.js";
 import type { EvmReader } from "../context.js";
@@ -161,7 +162,7 @@ export function safeWallet(options: SafeWalletOptions): EvmSigner {
     const call = await beforeSending(async () => {
       const tx = await buildSafeTransaction(chainId, safe, calls, reader);
       const signed = await encodeSafeExecution(tx, await collect(tx));
-      if (expiresAt !== undefined && Date.now() >= Date.parse(expiresAt)) throw new PreparedExpiredError("swap", expiresAt);
+      if (expiresAt !== undefined && isPast(expiresAt)) throw new PreparedExpiredError("swap", expiresAt);
       return signed;
     });
     return sender.sendTransaction(chainId, call);

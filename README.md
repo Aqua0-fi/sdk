@@ -19,6 +19,8 @@ npm install @aqua0/sdk viem          # EVM
 npm install @aqua0/sdk @solana/kit   # Solana
 ```
 
+Bun, pnpm and Yarn work too.
+
 ## Read
 
 ```ts
@@ -34,9 +36,11 @@ const solana = await aqua0.markets(SOLANA_CHAIN_ID); // Solana
 | Chains, tokens and vaults | `chains`, `tokens`, `vaults`, `launchPrice` |
 | Markets | `markets`, `market`, `strategies`, `pools`, `solanaPools`, `marketLiquidity`, `lanes` |
 | Market history | `marketTrades`, `marketWaitingTrades`, `volumeHistory`, `priceHistory`, `priceChanges`, `feeYield` |
-| A wallet's liquidity | `positions`, `commitments`, `solanaLinks`, `multiChainCommitStatus`, `lpRanges`, `lpEarnings`, `lpRangeFills`, `lpMarketHistory`, `lpActivity` |
+| A wallet's liquidity | `positions`, `commitments`, `solanaLinks`, `commitStatus`, `lpRanges`, `lpEarnings`, `lpRangeFills`, `lpMarketHistory`, `lpActivity` |
 | Before a deposit or a commit | `depositEligibility`, `solanaBalances`, `solanaNetworkCosts`, `commitSetupCost`, `marketSetupCost`, `vaultCreationCost` |
 | Swaps | `swapQuote`, `swapCapacity`, `minTradeSize`, `swapStatus`, `swapHistory`, `crossChainHistory` |
+
+`markets` leaves out 1inch Aqua ranges with too little liquidity to be live. `strategies` and `feeYield` include them, so those lists are longer. A market in the list can still be too thin for your swap, so read a quote first.
 
 ## Write
 
@@ -45,8 +49,7 @@ Every write works the same way on every chain: prepare, then execute.
 | Function | What it does |
 |---|---|
 | `prepareDeposit` | Add liquidity |
-| `prepareCommit` | Put it to work in a market, at the range you choose |
-| `prepareMultiChainCommit` | Put one balance to work on several chains with one signature, so it also fills cross-chain swaps |
+| `prepareCommit` | Put it to work in a market, at the range you choose. On several chains with one signature, it also fills cross-chain swaps |
 | `prepareLinkSolana` | Link your Solana wallet, so its deposits count together with your EVM ones |
 | `prepareWithdraw` | Take it out |
 | `prepareOpenMarket` | Open a new market for a pair |
@@ -54,7 +57,33 @@ Every write works the same way on every chain: prepare, then execute.
 | `prepareSwap` | Swap on one chain or across chains |
 | `prepareRefund` | Claim back the input of a cross-chain or waiting swap that was not paid in time |
 | `execute` | Sign, send and wait for the result |
-| `retryMultiChainCommit` | Send one failed chain of a commit again |
+| `retryCommit` | Send one failed chain of a commit again |
+
+## Follow an action
+
+`onStatus` reports every action the same way, on every chain:
+
+```ts
+await aqua0.execute(prepared, {
+  onStatus: (s) => {
+    if (s.kind === "signing") console.log(`Confirm in your wallet: ${s.description}`);
+    if (s.kind === "sent") console.log(`Sent ${s.id} on chain ${s.chainId}`);
+    if (s.kind === "landed") console.log(`Landed ${s.id}`);
+    if (s.kind === "waiting") console.log(s.description); // Aqua0 is finishing it, such as opening the market
+    if (s.kind === "trade") console.log(s.trade.status); // A cross-chain or waiting swap
+    if (s.kind === "commit") console.log(s.commit.chains); // A commit on several chains
+  },
+});
+```
+
+If your app closes before it ends, look it up again:
+
+| Action | Keep | Read |
+|---|---|---|
+| Same-chain swap | The `sent` update's `chainId` and `id` | `swapStatus({ chainId, transaction: id })`, with the amounts once it settles |
+| Cross-chain or waiting swap | `prepared.tradeId` | `swapStatus({ tradeId })` |
+| Commit on several chains | `prepared.approvalId` | `commitStatus(approvalId)` |
+| Anything else | The `sent` update's `chainId` and `id` | The transaction, on that chain |
 
 ## EVM
 
@@ -81,7 +110,24 @@ const deposit = await aqua0.prepareDeposit({
 await aqua0.execute(deposit);
 ```
 
-Swap:
+Swap on one chain. Read a price first, then set your own limit:
+
+```ts
+const pair = {
+  srcChainId: 8453, // Base
+  dstChainId: 8453,
+  tokenIn: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", // USDC
+  tokenOut: "0xb755506531786C8aC63B756BaB1ac387bACB0C04", // ZARP
+  amountIn: 10_000_000n, // 10 USDC
+};
+const quote = await aqua0.swapQuote(pair);
+const route = quote.kind === "instant" ? quote.data.routes.find((r) => r.status === "ok") : undefined;
+if (!route) throw new Error("No market can fill this right now"); // The quote's `best` is null
+const minAmountOut = (BigInt(route.amountOut) * 9_950n) / 10_000n; // 0.5% below the quote
+await aqua0.execute(await aqua0.prepareSwap({ ...pair, minAmountOut }));
+```
+
+Swap across chains:
 
 ```ts
 const swap = await aqua0.prepareSwap({
@@ -95,7 +141,7 @@ const swap = await aqua0.prepareSwap({
 const { status } = await aqua0.execute(swap); // "completed", or "refunded" if it could not be paid
 ```
 
-For a same-chain swap, give both chain ids the same value.
+Swaps fill from live liquidity, which changes. When none can fill yours, `prepareSwap` throws `NoSwapRouteError` and nothing is sent.
 
 Open a market:
 
@@ -162,7 +208,17 @@ console.log(market.market?.startSqrtPrice); // The start price of a new pool. Ch
 await aqua0.execute(market); // Your wallet pays for the new accounts
 ```
 
-To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.aqua0.xyz/docs/developers/sdk-swaps#across-chains).
+A swap on Solana needs live liquidity too, so quote it first as on EVM. To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.aqua0.xyz/docs/developers/sdk-swaps#across-chains).
+
+## Retries
+
+Reads retry until the API answers, so a short outage does not stop your app. To give up sooner, set a limit:
+
+```ts
+const aqua0 = createAqua0Client({ wallet, retry: { maxAttempts: 8 } }); // Or pass a `signal` to stop every request
+```
+
+Sending never retries by itself.
 
 ## Learn more
 

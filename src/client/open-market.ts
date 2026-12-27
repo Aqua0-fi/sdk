@@ -1,8 +1,10 @@
 // Opening markets, and waiting until a new asset vault is listed.
-import { Aqua0ApiError, ExecutionError, InvalidApiResponseError, isAqua0ApiError, MarketNotOpenedError, NetworkError, PartialExecutionError, PreparedExpiredError, VerificationError, type ExecutedStep } from "../errors.js";
+import { isPast } from "../expiry.js";
+import { Aqua0ApiError, ExecutionError, InvalidApiResponseError, isAqua0ApiError, MarketNotOpenedError, NetworkError, PartialExecutionError, PreparedExpiredError, VerificationError } from "../errors.js";
 import type { EvmSigner, SolanaSigner } from "../signers.js";
-import type { CreateVaultIntent, EvmOpenMarketIntent, ExecutionResult, Hex, OpenMarketQuote, PreparedRequest, PreparedSolana } from "../types.js";
+import type { CreateVaultIntent, EvmOpenMarketIntent, ExecutedStep, ExecutionResult, Hex, OpenMarketQuote, PreparedRequest, PreparedSolana } from "../types.js";
 import type { Aqua0Client } from "./index.js";
+import type { Report } from "./progress.js";
 import { wait } from "./wait.js";
 
 const OPEN = "/api/vaults/markets/open";
@@ -28,6 +30,7 @@ const lostAnswer = (error: unknown) => error instanceof NetworkError || (error i
 interface Options {
   signal?: AbortSignal;
   pollIntervalMs: number;
+  report: Report;
 }
 
 /** Pays the network fee, then has Aqua0 open the market. */
@@ -39,11 +42,11 @@ export async function executeOpenMarket(prepared: PreparedRequest, intent: EvmOp
   const payments = [...(prepared.payments ?? [])];
   if (prepared.payment) {
     const { to, value } = prepared.payment;
-    if (prepared.expiresAt !== undefined && Date.now() >= Date.parse(prepared.expiresAt)) throw new PreparedExpiredError("payment", prepared.expiresAt);
+    if (prepared.expiresAt !== undefined && isPast(prepared.expiresAt)) throw new PreparedExpiredError("payment", prepared.expiresAt);
     const { executeEvm } = await import("./execute-evm.js");
     const call = { to, data: "0x" as Hex, value, description: "Pay the network fee" };
     try {
-      const paid = await executeEvm({ chainId: prepared.chainId, sender: intent.owner as Hex, steps: [call] }, await signer(), options.signal);
+      const paid = await executeEvm({ chainId: prepared.chainId, sender: intent.owner as Hex, steps: [call] }, await signer(), options.report, options.signal);
       steps.push(...paid.steps);
       payments.push(paid.steps[0]!.id as Hex);
     } catch (error) {
@@ -52,6 +55,7 @@ export async function executeOpenMarket(prepared: PreparedRequest, intent: EvmOp
     }
   }
   const body = { ...marketQuery(intent), payer: intent.owner, ...(payments.length > 0 ? { payments } : {}) };
+  options.report({ kind: "waiting", chainId: intent.chainId, description: "Opening the market" });
   try {
     const { data } = await client.raw.post<{ strategyId?: string; created?: boolean }>(OPEN, body, "submit", options.signal);
     if (data.strategyId !== strategyId) throw new InvalidApiResponseError(OPEN, `it names market ${data.strategyId}, not ${strategyId}`);
@@ -75,6 +79,9 @@ async function opensInTime(intent: EvmOpenMarketIntent, client: Aqua0Client, opt
   }
 }
 
+/** Numbers a round's transactions after the ones before it. */
+const from = (before: number, report: Report): Report => (s) => report(s.kind === "sent" || s.kind === "landed" ? { ...s, index: before + s.index } : s);
+
 /** Signs each round of an open and asks for the next one, until the market is set up. All rounds share one lamport cap. */
 export async function executeSolanaOpen(
   first: PreparedSolana,
@@ -90,10 +97,11 @@ export async function executeSolanaOpen(
   let created = false;
   try {
     for (let i = 0; i < MAX_SOLANA_ROUNDS; i++) {
+      if (i > 0) options.report({ kind: "waiting", chainId: first.chainId, description: "Preparing the next step" });
       const round = i === 0 ? first : await laterRound(rounds.next, options);
       if (round.steps.length > 0) {
         spent += await rounds.check(round, spent);
-        const { steps } = await executeSolana(round, signer, client, options);
+        const { steps } = await executeSolana(round, signer, client, { ...options, report: from(completed.length, options.report) });
         for (const s of steps) completed.push({ ...s, index: completed.length });
         created ||= round.steps.some((s) => s.setupStep === "strategy");
       }
@@ -132,6 +140,7 @@ export async function waitForVault(intent: CreateVaultIntent, sent: ExecutionRes
   const body = { chainId, token: asset, ...sentAs };
   const limit = AbortSignal.any([AbortSignal.timeout(LOST_ANSWER_WAIT_MS), ...(options.signal ? [options.signal] : [])]);
   const done: ExecutionResult = { ...sent, vault: { asset, transaction: sent.steps[0]!.id } };
+  options.report({ kind: "waiting", chainId, description: "Listing the vault" });
   for (;;) {
     try {
       await client.raw.post(CREATE, body, "prepare", limit);

@@ -1,4 +1,5 @@
 // Checks a request for Aqua0 to open a market on an EVM chain.
+import { expiryOf } from "../expiry.js";
 import { isAddress, zeroAddress } from "viem";
 import { getEvmChainAddresses } from "../addresses/index.js";
 import { checkEvmOpenMarketIntent } from "../client/mapping.js";
@@ -16,6 +17,7 @@ export function verifyRequest(prepared: PreparedRequest): VerificationReport {
   if (prepared.strategyId !== id) throw new VerificationError("strategyId", `The market you asked for is ${id}, not ${prepared.strategyId}.`);
   const checks = [`market ${id} is worked out from your pair, fee${intent.range ? ", range" : ""} and the pinned ${intent.venue} contract`];
   if (payment) {
+    expiryOf(prepared.expiresAt);
     if (!isAddress(payment.to) || payment.to === zeroAddress) throw new VerificationError("payment.to", "The payment names no account.");
     if (!/^[1-9][0-9]{0,77}$/.test(payment.value)) throw new UnexpectedValueError("payment.value", "The payment is not an amount.");
     if (BigInt(payment.value) > BigInt(intent.maxNetworkFee)) {

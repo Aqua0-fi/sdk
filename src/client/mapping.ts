@@ -223,7 +223,8 @@ export function solanaCommitBody(intent: CommitIntent) {
 }
 
 const HEX_32 = /^0x[0-9a-fA-F]{64}$/;
-const ZERO_ADDRESS = /^0x0{40}$/;
+/** The zero address, and Solana's own form of it, the system program. */
+const ZERO_ADDRESS = /^(0x0{40}|1{32})$/;
 const MAX_UINT128 = (1n << 128n) - 1n;
 
 /** What the swap takes at most and pays at least, whichever side is exact. */
@@ -241,7 +242,7 @@ export function checkSwapAmounts(a: SwapAmounts): void {
   }
 }
 
-/** Refuses a token or recipient no swap can use. */
+/** Refuses an account that nobody holds. */
 export function assertNotZero(field: string, value: string): void {
   if (ZERO_ADDRESS.test(value)) throw new InvalidInputError(field, "must not be the zero address.");
 }

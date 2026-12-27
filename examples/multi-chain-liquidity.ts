@@ -35,12 +35,14 @@ for (const chainId of CHAINS) {
 
 // 3. Sign once. `execute` waits until every chain has it.
 try {
-  await step(`Commit on ${CHAINS.length} chains`, () => aqua0.prepareMultiChainCommit({ commitments, ...(solanaOwner ? { solanaOwner } : {}) }));
+  await step(`Commit on ${CHAINS.length} chains`, () => aqua0.prepareCommit({ commitments, ...(solanaOwner ? { solanaOwner } : {}) }));
 } catch (error) {
   if (!(error instanceof CommitIncompleteError)) throw error;
   // The other chains keep the commit. Send each failed one again, with a new signature.
   for (const { chainId } of error.commit.chains.filter((c) => c.state === "failed")) {
-    const { chains } = await aqua0.retryMultiChainCommit(error.commit.approvalId, chainId);
-    console.log(`  chain ${chainId}: ${chains.find((c) => c.chainId === chainId)?.state}`);
+    await aqua0.retryCommit(error.commit.approvalId, chainId).then(
+      () => console.log(`  chain ${chainId} has it now`),
+      (again: unknown) => console.log(`  chain ${chainId} failed again: ${again instanceof Error ? again.message : String(again)}`),
+    );
   }
 }

@@ -2,7 +2,7 @@
 import { createKeyPairSignerFromBytes, createSolanaRpc } from "@solana/kit";
 import { createWalletClient, formatUnits, http, parseUnits, type Hex, type WalletClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { createAqua0Client, EVM_CHAIN_IDS, isAqua0ApiError, SOLANA_CHAIN_ID, type ExecutionResult, type Prepared, type TickRange } from "../src/index.js";
+import { createAqua0Client, EVM_CHAIN_IDS, isAqua0ApiError, SOLANA_CHAIN_ID, type ExecutionResult, type ExecutionStatus, type Prepared, type TickRange } from "../src/index.js";
 
 /** True unless DRY_RUN=0. A dry run prepares and checks everything, and sends nothing. */
 export const DRY_RUN = process.env.DRY_RUN !== "0";
@@ -29,6 +29,14 @@ export function needEnv(...names: string[]): void {
 /** The env vars that sign and read on a chain. */
 export const walletEnv = (chainId: number): string[] => (chainId === SOLANA_CHAIN_ID ? ["SOLANA_SECRET_KEY", "SOLANA_RPC"] : ["EVM_PRIVATE_KEY", `RPC_${chainId}`]);
 
+/** Prints each step while it runs: what your wallet is asked for, and each transaction as it is sent and lands. */
+function progress(status: ExecutionStatus): void {
+  if (status.kind === "signing" || status.kind === "waiting") console.log(`  ${status.kind}: ${status.description}`);
+  else if (status.kind === "sent" || status.kind === "landed") console.log(`  ${status.kind}: ${status.id} on chain ${status.chainId}`);
+  else if (status.kind === "trade") console.log(`  swap: ${status.trade.status}`);
+  else console.log(`  commit: ${status.commit.chains.map((c) => `${c.chainId} ${c.state}`).join(", ")}`);
+}
+
 /**
  * Prepares one write and prints what was checked. With DRY_RUN=0 it also executes it. In a dry run a refusal is printed
  * and the example goes on, because a later step often needs an earlier one to have landed.
@@ -50,7 +58,7 @@ export async function step(label: string, prepare: () => Promise<Prepared>): Pro
     console.log("  dry run, nothing sent");
     return undefined;
   }
-  const result = await aqua0.execute(prepared);
+  const result = await aqua0.execute(prepared, { onStatus: progress });
   console.log(`  ${result.status}: ${result.steps.map((s) => s.id).join(", ") || "nothing to sign"}`);
   return result;
 }

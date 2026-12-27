@@ -122,7 +122,7 @@ describe("a Solana step whose answer was lost", () => {
     // Two mains stand for two steps, which `verify` does not take, so the steps are run on their own.
     const { executeSolana } = await import("../src/client/execute-solana.js");
     const { toSolanaSigner } = await import("../src/solana/wallet.js");
-    const error = await failure(executeSolana(prepared, toSolanaSigner(kp), client, { pollIntervalMs: 1, signal }));
+    const error = await failure(executeSolana(prepared, toSolanaSigner(kp), client, { pollIntervalMs: 1, signal, report: () => undefined }));
     return { error, submits: requests.filter((r) => r.path.endsWith("/submit")) };
   }
   const isUnknown = (e: ExecutionError, stepIndex: number) => {
@@ -141,7 +141,7 @@ describe("a Solana step whose answer was lost", () => {
   it("is unknown on a later step, with the steps that landed", async () => {
     const { error } = await run({ [submit("r0")]: ok("r0", "confirmed"), [submit("r1")]: down, [at("r1")]: gone }, { steps: 2 });
     isUnknown(error, 1);
-    expect(error.completed).toEqual([{ index: 0, id: "sig-r0", requestId: "r0" }]);
+    expect(error.completed).toEqual([{ chainId: SOLANA_CHAIN_ID, index: 0, id: "sig-r0", requestId: "r0" }]);
   });
   it("is unknown when its time runs out after a lost submit", async () => {
     isUnknown((await run({ [submit("r0")]: down, [at("r0")]: ok("r0", "pending_signature") }, { livesMs: 150 })).error, 0);

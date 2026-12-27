@@ -1,13 +1,15 @@
-import { AbortedError, ExecutionError, MissingSignerError, PartialExecutionError, PreparedExpiredError, SignerMismatchError, TransactionReplacedError, TransactionRevertedError, WrongChainError, type ExecutedStep } from "../errors.js";
+import { isPast } from "../expiry.js";
+import { AbortedError, ExecutionError, MissingSignerError, PartialExecutionError, PreparedExpiredError, SignerMismatchError, TransactionReplacedError, TransactionRevertedError, WrongChainError } from "../errors.js";
 import { nothingWasSent } from "../send-outcome.js";
-import type { ExecutionResult, PreparedEvm } from "../types.js";
+import type { ExecutedStep, ExecutionResult, PreparedEvm } from "../types.js";
 import type { EvmSigner } from "../signers.js";
+import type { Report } from "./progress.js";
 
 /**
  * Sends each call in order from the prepared sender and waits for its receipt. Stops at the first failure. A signer that
  * can batch sends them all as one transaction instead.
  */
-export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender" | "steps" | "expiresAt">, signer: EvmSigner | undefined, signal?: AbortSignal): Promise<ExecutionResult> {
+export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender" | "steps" | "expiresAt">, signer: EvmSigner | undefined, report: Report = () => undefined, signal?: AbortSignal): Promise<ExecutionResult> {
   if (!signer || signer.kind !== "evm") throw new MissingSignerError("evm");
   const account = await signer.getAddress();
   if (account.toLowerCase() !== prepared.sender.toLowerCase()) throw new SignerMismatchError(prepared.sender, account);
@@ -21,11 +23,13 @@ export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender
       if (completed.length === 0) throw new WrongChainError(prepared.chainId, chainId);
       throw new PartialExecutionError(`Step ${index} was not sent: the wallet moved to chain ${chainId}.`, index, completed, { cause: new WrongChainError(prepared.chainId, chainId) });
     }
-    if (prepared.expiresAt !== undefined && index + count === calls.length && Date.now() >= Date.parse(prepared.expiresAt)) {
+    if (prepared.expiresAt !== undefined && index + count === calls.length && isPast(prepared.expiresAt)) {
       const expired = new PreparedExpiredError("swap", prepared.expiresAt);
       if (completed.length === 0) throw expired;
       throw new PartialExecutionError("The approvals landed, but the swap's deadline passed. Prepare the swap again. The approvals stay in place.", index, completed, { cause: expired });
     }
+    const { chainId: on } = prepared;
+    report({ kind: "signing", chainId: on, description: prepared.steps[index + count - 1]!.description || "Send the transaction" });
     let hash: `0x${string}`;
     try {
       hash = signer.sendBatch ? await signer.sendBatch(prepared.chainId, calls, { expiresAt: prepared.expiresAt }) : await signer.sendTransaction(prepared.chainId, calls[index]!);
@@ -41,9 +45,13 @@ export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender
       if (completed.length === 0) throw error;
       throw new PartialExecutionError(`Step ${index} was not sent. Steps before it landed.`, index, completed, { cause: error });
     }
+    report({ kind: "sent", chainId: on, index, id: hash });
     let status: "success" | "reverted";
     try {
-      status = await signer.waitForReceipt(prepared.chainId, hash, (landed) => void (hash = landed));
+      status = await signer.waitForReceipt(prepared.chainId, hash, (landed) => {
+        hash = landed;
+        report({ kind: "sent", chainId: on, index, id: hash });
+      });
     } catch (error) {
       if (error instanceof TransactionReplacedError) {
         const replaced = new TransactionReplacedError(error.hash, error.replacedBy, index, completed);
@@ -62,7 +70,8 @@ export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender
       if (completed.length === 0) throw reverted;
       throw new PartialExecutionError(`Step ${index} reverted (${hash}). Steps before it landed.`, index, completed, { cause: reverted });
     }
-    for (let i = index; i < index + count; i++) completed.push({ index: i, id: hash });
+    for (let i = index; i < index + count; i++) completed.push({ chainId: on, index: i, id: hash });
+    report({ kind: "landed", chainId: on, index, id: hash });
   }
-  return { kind: "evm", status: "completed", steps: completed.map((s) => ({ index: s.index, id: s.id })) };
+  return { kind: "evm", status: "completed", steps: completed };
 }

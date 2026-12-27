@@ -99,7 +99,9 @@ describe("safeWallet", () => {
   it("sends every step as one transaction and reports each as landed", async () => {
     const { signer: sender, sent } = signerOf(stranger);
     const evm = safeWallet({ safe: SAFE, reader: safeReader(), sender, owners: owners.slice(0, 2).map((o) => signerOf(o).signer) });
-    const result = await executeEvm(prepared(), evm);
+    const seen: unknown[] = [];
+    const result = await executeEvm(prepared(), evm, (s) => void seen.push("index" in s ? [s.kind, s.index] : s.kind));
+    expect(seen).toEqual(["signing", ["sent", 0], ["landed", 0]]);
     expect(sent).toHaveLength(1);
     expect(sent[0]!.to).toBe(SAFE);
     expect(result.steps.map((s) => s.index)).toEqual([0, 1]);

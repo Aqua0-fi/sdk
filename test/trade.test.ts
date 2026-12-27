@@ -289,8 +289,10 @@ describe("a cross-chain prepareSwap and execute from an EVM chain", () => {
     const prepared = await prepareTrade(client);
     expect(requests[0]!.body).toEqual({ srcChainId: 8453, dstChainId: 42161, tokenIn: input.tokenIn, tokenOut: input.tokenOut, tradeType: "exactIn", amountIn: "1000000", trader: f.trader, recipient: f.recipient });
     expect(prepared.approval).toBeTruthy();
+    const seen: string[] = [];
     const { signer, log } = signerOf();
-    const result = await signedBy(client, { wallet: signer }).execute(prepared, run);
+    const result = await signedBy(client, { wallet: signer }).execute(prepared, { ...run, onStatus: (u) => void seen.push(u.kind) });
+    expect(seen).toEqual(["signing", "sent", "landed", "signing"]);
     expect(log).toEqual(["send", "sign PermitWitnessTransferFrom"]);
     expect(result).toMatchObject({ kind: "trade", steps: [{ index: 0 }], trade: { status: "signing" } });
     expect(Object.keys(requests[1]!.body as object)).toEqual(["permitSignature"]);
@@ -314,6 +316,22 @@ describe("a cross-chain prepareSwap and execute from an EVM chain", () => {
     for (const approval of [{ ...prepared.approval!, to: f.recipient }, { ...prepared.approval!, value: "1" }, { ...prepared.approval!, data: prepared.approval!.data.replace(/.$/, "1") as Hex }]) {
       await expect(signedBy(client, { wallet: signerOf().signer }).execute({ ...prepared, approval })).rejects.toBeInstanceOf(VerificationError);
     }
+  });
+  it("refuses an expiry it cannot read, before anything is signed", async () => {
+    const { client, requests } = clientWith({});
+    const prepared = await prepareTrade(client);
+    const { signer, log } = signerOf();
+    for (const expiresAt of ["", "not a date", "2999-01-01T00:00:00"]) await expect(signedBy(client, { wallet: signer }).execute({ ...prepared, expiresAt }, run)).rejects.toMatchObject({ name: "VerificationError", field: "expiresAt" });
+    expect(log).toEqual([]);
+    expect(requests).toHaveLength(1);
+  });
+  it("names the account that is zero", async () => {
+    const { client, requests } = clientWith({});
+    const zero = `0x${"0".repeat(40)}` as Hex;
+    await expect(client.prepareSwap({ ...input, owner: zero, recipient: undefined })).rejects.toMatchObject({ name: "InvalidInputError", field: "owner" });
+    await expect(client.prepareSwap({ ...input, recipient: zero })).rejects.toMatchObject({ field: "recipient" });
+    await expect(client.prepareSwap({ ...input, dstChainId: SOLANA_CHAIN_ID, tokenOut: f.tokens.myrcSolana, recipient: "1".repeat(32) })).rejects.toMatchObject({ field: "recipient" });
+    expect(requests).toHaveLength(0);
   });
   it("refuses a Safe signer, another account, and a signer without typed data, before anything is sent", async () => {
     const { client } = clientWith({});

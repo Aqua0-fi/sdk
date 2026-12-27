@@ -1,5 +1,5 @@
 // Deposits and withdrawals through the public functions: what is asked for, what is checked, and what is sent.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { address, generateKeyPairSigner, type Instruction } from "@solana/kit";
 import { decodeFunctionData, encodeFunctionResult, hashTypedData, parseAbi, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -41,7 +41,11 @@ describe("prepareWithdraw on an EVM chain", () => {
     const prepared = (await aqua0.prepareWithdraw(input)) as PreparedEvm;
     expect(requests[0]!.body).toEqual(withdrawal.request);
     expect(prepared).toMatchObject({ kind: "evm", sender: owner, intent: { action: "withdraw", amount: "1000000", receiver: owner } });
-    await expect(aqua0.execute(prepared)).resolves.toMatchObject({ status: "completed", steps: [{ index: 0, id: hash(1) }] });
+    const onStatus = vi.fn(() => {
+      throw new Error("a bug in the caller's own code");
+    });
+    await expect(aqua0.execute(prepared, { onStatus })).resolves.toMatchObject({ status: "completed", steps: [{ chainId: 8453, index: 0, id: hash(1) }] });
+    expect(onStatus).toHaveBeenCalledTimes(3);
     expect(sent).toEqual([{ to: call.to, data: call.data, value: 0n }]);
   });
   it("pays another address only when you name it", async () => {
@@ -51,6 +55,18 @@ describe("prepareWithdraw on an EVM chain", () => {
     await expect(aqua0.prepareWithdraw({ ...input, receiver: OTHER })).resolves.toMatchObject({ intent: { receiver: OTHER } });
     expect(requests[0]!.body).toMatchObject({ receiver: OTHER });
     await expect(aqua0.prepareWithdraw(input)).rejects.toBeInstanceOf(VerificationError);
+  });
+  it("refuses the zero address as receiver or owner, also in a prepared value changed later", async () => {
+    const zero = `0x${"0".repeat(40)}` as Hex;
+    const { aqua0, requests, sent } = clientWith();
+    await expect(aqua0.prepareWithdraw({ ...input, receiver: zero })).rejects.toMatchObject({ name: "InvalidInputError", field: "receiver" });
+    await expect(aqua0.prepareWithdraw({ ...input, owner: zero })).rejects.toMatchObject({ field: "owner" });
+    await expect(aqua0.prepareDeposit({ ...input, owner: zero })).rejects.toMatchObject({ field: "owner" });
+    expect(requests).toHaveLength(0);
+    const prepared = (await aqua0.prepareWithdraw(input)) as PreparedEvm;
+    const toZero = { ...prepared, intent: { ...prepared.intent, receiver: zero }, steps: [{ ...prepared.steps[0]!, data: `${call.data.slice(0, 74)}${word(zero)}${call.data.slice(138)}` as Hex }] } as PreparedEvm;
+    await expect(aqua0.execute(toZero)).rejects.toMatchObject({ field: "receiver" });
+    expect(sent).toHaveLength(0);
   });
   it("refuses another amount, owner, vault, a value and an extra call", async () => {
     const forged: Calls[] = [

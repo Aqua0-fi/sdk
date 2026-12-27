@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { createWalletClient, custom, numberToHex, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { type ExecutionError, MarketNotOpenedError, PartialExecutionError, TransactionReplacedError, TransactionRevertedError, createAqua0Client } from "../src/index.js";
+import { type ExecutionError, type ExecutionStatus, MarketNotOpenedError, PartialExecutionError, TransactionReplacedError, TransactionRevertedError, createAqua0Client } from "../src/index.js";
 import { executeEvm } from "../src/client/execute-evm.js";
 import { safeWallet } from "../src/evm/index.js";
 import { toEvmSigner } from "../src/evm/wallet.js";
@@ -48,8 +48,13 @@ const failure = (run: Promise<unknown>) => run.then(() => expect.unreachable(), 
 describe("a step your wallet replaced", () => {
   it("counts as landed under its new hash when it is the same call sped up", async () => {
     const { client } = wallet(spedUp);
-    const result = await executeEvm(prepared, toEvmSigner(client));
-    expect(result.steps).toEqual([{ index: 0, id: hashOf(900) }, { index: 1, id: hashOf(101) }]);
+    const seen: ExecutionStatus[] = [];
+    const result = await executeEvm(prepared, toEvmSigner(client), (s) => void seen.push(s));
+    expect(result.steps).toEqual([{ chainId: 8453, index: 0, id: hashOf(900) }, { chainId: 8453, index: 1, id: hashOf(101) }]);
+    expect(seen.map((s) => ("id" in s ? [s.kind, s.index, s.id] : [s.kind]))).toEqual([
+      ["signing"], ["sent", 0, hashOf(100)], ["sent", 0, hashOf(900)], ["landed", 0, hashOf(900)],
+      ["signing"], ["sent", 1, hashOf(101)], ["landed", 1, hashOf(101)],
+    ]);
   });
   it("is reported under the new hash when the sped up call reverts", async () => {
     const e = await failure(executeEvm(prepared, toEvmSigner(wallet(spedUp, { status: "0x0" }).client)));
