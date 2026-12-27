@@ -415,7 +415,7 @@ export class Aqua0Client {
     return this.get("/api/vaults/pools", { chainId }, signal);
   }
 
-  /** Every strategy on one chain, Solana included, or on every EVM chain when `chainId` is omitted. It also lists the 1inch Aqua ranges that `markets` leaves out. */
+  /** Every strategy on one chain, or on every chain, Solana included, when `chainId` is omitted. It also lists the 1inch Aqua ranges that `markets` leaves out. */
   strategies(chainId: number, signal?: AbortSignal): Promise<StrategiesResponse>;
   strategies(chainId?: undefined, signal?: AbortSignal): Promise<AllStrategiesResponse>;
   strategies(chainId?: number, signal?: AbortSignal): Promise<StrategiesResponse | AllStrategiesResponse> {

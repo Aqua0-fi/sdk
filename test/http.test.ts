@@ -35,6 +35,21 @@ describe("request building", () => {
     expect(calls[0]!.init.body).toBe('{"x":1}');
   });
 
+  it("calls fetch on its own, because a browser refuses it as a method of another object", async () => {
+    const strict = function (this: unknown) {
+      if (this !== undefined && this !== globalThis) return Promise.reject(new TypeError("Illegal invocation"));
+      return Promise.resolve(ok({ a: 1 }));
+    } as typeof globalThis.fetch;
+    const request = (t: Transport) => t.request({ method: "GET", path: "/x", policy: "read" });
+    expect((await request(new Transport({ fetch: strict, retry: { maxAttempts: 1 } }))).data).toEqual({ a: 1 });
+    vi.stubGlobal("fetch", strict);
+    try {
+      expect((await request(new Transport({ retry: { maxAttempts: 1 } }))).data).toEqual({ a: 1 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("reports stale data headers", async () => {
     const { fetch } = seq(ok({}, { "x-data-stale": "true", "x-data-as-of": "2026-12-22T00:00:00Z", "x-request-id": "r1" }));
     const res = await new Transport({ fetch }).request({ method: "GET", path: "/x", policy: "read" });

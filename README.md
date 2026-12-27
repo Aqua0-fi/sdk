@@ -153,6 +153,7 @@ const market = await aqua0.prepareOpenMarket({
   venue: "v4", // Uniswap V4, or "aqua" for 1inch Aqua
   pair: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"], // USDC, EURC
   fee: 3000, // 0.3%
+  maxNetworkFee: 1_000_000_000_000_000n, // The most you pay, here 0.001 ETH
 });
 const { market: opened } = await aqua0.execute(market);
 // Commit liquidity to opened.strategyId
