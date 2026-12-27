@@ -1,6 +1,6 @@
 {
   "name": "@aqua0/sdk",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "TypeScript SDK for Aqua0 stablecoin liquidity on EVM chains and Solana. Typed reads, verified prepared transactions and signer-agnostic execution.",
   "license": "MIT",
   "author": "Aqua0",
@@ -29,6 +29,7 @@
   "files": [
     "lib",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "main": "./lib/cjs/index.js",
@@ -130,7 +131,8 @@
     }
   },
   "scripts": {
-    "build": "rm -rf lib && tsc -p tsconfig.build.esm.json && tsc -p tsconfig.build.cjs.json && echo '{\"type\":\"module\"}' > lib/esm/package.json && echo '{\"type\":\"commonjs\"}' > lib/cjs/package.json",
+    "build": "rm -rf lib && tsc -p tsconfig.build.esm.json && tsc -p tsconfig.build.cjs.json && echo '{\"type\":\"module\"}' > lib/esm/package.json && echo '{\"type\":\"commonjs\"}' > lib/cjs/package.json && node scripts/share-api-types.js",
+    "check:package": "mkdir -p package && rm -f package/*.tgz && npm pack --ignore-scripts --pack-destination package && publint --strict package/*.tgz && attw package/*.tgz",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
@@ -150,11 +152,13 @@
     }
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.6",
     "@eslint/js": "10",
     "@solana/kit": "8.6.0",
     "@types/node": "22",
     "eslint": "10",
     "fast-check": "5.0.1",
+    "publint": "0.3.25",
     "typescript": "6.0.3",
     "typescript-eslint": "8",
     "viem": "2.58.11",

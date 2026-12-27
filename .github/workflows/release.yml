@@ -1,7 +1,8 @@
 name: Release
 
 # Publishing a GitHub release puts that version on npm. npm trusts this workflow, so no token is stored. The `npm`
-# environment holds the publish until it is approved.
+# environment holds the publish until it is approved. A pre-release such as v0.5.0-rc.0 goes out under npm's `next` tag,
+# so `npm install @aqua0/sdk` never picks it up.
 on:
   release:
     types: [published]
@@ -18,6 +19,8 @@ jobs:
     if: github.repository == 'Aqua0-fi/sdk'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      npm-tag: ${{ steps.npm-tag.outputs.npm-tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -29,6 +32,18 @@ jobs:
         run: |
           [ "$TAG" = "v$(jq -r .version package.json)" ] || { echo "::error::$TAG is not the version in package.json"; exit 1; }
           git merge-base --is-ancestor HEAD origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+      - name: A test version is a pre-release, and nothing else is
+        id: npm-tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          case "$TAG $PRERELEASE" in
+            *-*" true") echo "npm-tag=next" >> "$GITHUB_OUTPUT" ;;
+            *-*) echo "::error::$TAG is a test version, so mark the release as a pre-release"; exit 1 ;;
+            *" false") echo "npm-tag=latest" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::$TAG is not a test version, so do not mark the release as a pre-release"; exit 1 ;;
+          esac
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
@@ -38,15 +53,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run typecheck
-      - run: bun run test
       - run: bun run build
-      - run: |
-          mkdir -p "$RUNNER_TEMP/package"
-          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/package"
+      - run: bun run test
+      - run: bun run check:package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
-          path: ${{ runner.temp }}/package/*.tgz
+          path: package/*.tgz
           if-no-files-found: error
 
   # Only this job can publish, and it runs none of the code above: it sends the checked package as it is.
@@ -67,14 +80,17 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
-      - run: npm publish ./package/*.tgz --access public
+      - run: npm publish ./package/*.tgz --access public --tag "${NPM_TAG:?}"
+        env:
+          NPM_TAG: ${{ needs.check.outputs.npm-tag }}
       - name: npm shows it, README included
         env:
           TAG: ${{ github.event.release.tag_name }}
+          NPM_TAG: ${{ needs.check.outputs.npm-tag }}
         run: |
           for _ in $(seq 1 40); do
             curl -fsS https://registry.npmjs.org/@aqua0%2fsdk > npm.json || true
-            if jq -e --arg v "${TAG#v}" '.versions[$v] and ((.readme // "") | length > 100)' npm.json > /dev/null 2>&1; then exit 0; fi
+            if jq -e --arg v "${TAG#v}" --arg tag "$NPM_TAG" '.versions[$v] and .["dist-tags"][$tag] == $v and ((.readme // "") | length > 100)' npm.json > /dev/null 2>&1; then exit 0; fi
             sleep 15
           done
           echo "::warning::npm accepted ${TAG#v} but does not show it yet"
