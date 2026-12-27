@@ -173,6 +173,26 @@ describe("the refund of a trade from Solana", () => {
     await expect(at({ side: 2 })).rejects.toBeInstanceOf(VerificationError);
     await expect(at({ id: `0x${"55".repeat(32)}` })).rejects.toBeInstanceOf(VerificationError);
   });
+  it("by id, tells a swap that never started from one that ended", async () => {
+    const refund = async (status: string, accounts: Parameters<typeof fakeSolanaRpc>[0] = {}) => {
+      const { fetch } = fakeFetch({ [`GET /api/swap/trades/${mine.tradeId}`]: { status: 200, body: { status, srcChainId: SOLANA_CHAIN_ID, tokenIn: USDC } } });
+      return createAqua0Client({ fetch, solanaRpc: fakeSolanaRpc(accounts) }).prepareRefund({ tradeId: mine.tradeId, owner: wallet.address });
+    };
+    for (const status of ["signing", "expired", "moving"]) await expect(refund(status), status).rejects.toMatchObject({ reason: "not-found" });
+    for (const status of ["paid", "refunded"]) await expect(refund(status), status).rejects.toMatchObject({ reason: "settled" });
+    await expect(refund("moving", await refundAccounts(mine))).resolves.toMatchObject({ kind: "solana" });
+  });
+  it("is expired only when the chain answers that it has no such transaction", async () => {
+    const outcome = async (answer: () => Promise<{ value: unknown[] }>) => {
+      const rpc = { ...fakeSolanaRpc(await refundAccounts(mine)), getSignatureStatuses: () => ({ send: () => (vi.setSystemTime(Date.now() + 130_000), answer()) }) } as never;
+      const client = clientOf(rpc);
+      return signedBy(client, { solanaWallet: wallet }).execute(await client.prepareRefund({ prepared: mine }), { pollIntervalMs: 1 }).catch((e: unknown) => e);
+    };
+    expect(await outcome(async () => ({ value: [null] }))).toMatchObject({ name: "SolanaTransactionFailedError", status: "expired" });
+    const unknown = { name: "ExecutionError", outcomeUnknown: true, sent: expect.stringMatching(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/) };
+    expect(await outcome(() => Promise.reject(new Error("rpc down")))).toMatchObject(unknown);
+    expect(await outcome(async () => ({ value: [{ confirmationStatus: "processed", err: null }] }))).toMatchObject(unknown);
+  });
   it("refuses a changed byte anywhere but the blockhash and the account flags", async () => {
     const client = clientOf(fakeSolanaRpc(await refundAccounts(mine)));
     const p = (await client.prepareRefund({ prepared: mine })) as PreparedSolana;

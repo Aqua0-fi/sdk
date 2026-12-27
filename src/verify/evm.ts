@@ -2,28 +2,31 @@
 // lib/vault-deposit-calldata-guard.ts, lib/eip712-guard.ts (assertPositionCommitmentCalls) and the deposit and
 // withdraw hooks. Every expected value comes from the caller's intent, the pinned root addresses, or a read of the
 // pinned vault registry through the caller's own RPC.
-import { decodeFunctionResult, encodeFunctionData, getAddress, isAddress, pad, zeroAddress, type Hex } from "viem";
+import { decodeFunctionData, decodeFunctionResult, encodeFunctionData, getAddress, isAddress, pad, zeroAddress, type Hex } from "viem";
 import { getEvmChainAddresses } from "../addresses/index.js";
 import type { EvmReader } from "../context.js";
 import {
   InvalidInputError,
   MissingEvmReaderError,
   UnexpectedCallCountError,
+  UnexpectedTargetError,
   UnexpectedValueError,
   UnknownVaultError,
   VerificationError,
 } from "../errors.js";
-import { checkCommitIntent, evmCommitmentGroups } from "../client/mapping.js";
+import { checkCommitIntent, checkCreateVaultIntent, evmCommitmentGroups, solanaKeyHex } from "../client/mapping.js";
 import type { PreparedEvm, VerificationReport } from "../types.js";
 import {
+  ASSET_VAULT_ASSET_ABI,
   ASSET_VAULT_DEPOSIT_ABI,
   ASSET_VAULT_SET_COMMITMENTS_ABI,
   ASSET_VAULT_WITHDRAW_ABI,
   ERC20_APPROVE_ABI,
+  VAULT_FACTORY_CREATE_VAULT_ABI,
   VAULT_REGISTRY_VAULT_FOR_ASSET_ABI,
 } from "./abis.js";
 import { assertCalldata, assertTarget } from "./evm-calldata.js";
-import { verifyEvmSwap } from "./evm-swap.js";
+import { read, verifyEvmSwap } from "./evm-swap.js";
 import { verifyTradeRefund } from "./trade.js";
 
 const ZERO_BYTES32 = pad("0x", { size: 32 });
@@ -40,8 +43,26 @@ export async function readEvmVault(chainId: number, asset: string, reader: EvmRe
   return getAddress(vault);
 }
 
+/** `address` when the pinned vault registry holds it as the vault of its own asset. */
+async function readKnownVault(chainId: number, address: Hex, reader: EvmReader | undefined, field: string): Promise<Hex> {
+  if (!reader) throw new MissingEvmReaderError(chainId);
+  const asset = await read<Hex>(reader, chainId, address, ASSET_VAULT_ASSET_ABI, "asset", [], field);
+  const vault = await readEvmVault(chainId, asset, reader);
+  if (!addrEq(vault, address)) throw new UnexpectedTargetError(field, `${address} is not an asset vault of the vault registry.`);
+  return vault;
+}
+
 function addrEq(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
+}
+
+/** The name a vault creation gives the vault. The factory refuses any that is not the token's symbol. */
+function vaultNameIn(data: Hex): string {
+  try {
+    return decodeFunctionData({ abi: VAULT_FACTORY_CREATE_VAULT_ABI, data }).args[1];
+  } catch {
+    throw new UnexpectedValueError("steps[0].data", "The call does not create a vault.");
+  }
 }
 
 /**
@@ -113,16 +134,29 @@ export async function verifyEvmPrepared(
       label: "withdraw",
     });
     checks.push(`withdraw(${amount}, ${intent.receiver}, ${intent.owner}) on ${vault}`);
+  } else if (intent.action === "create-vault") {
+    checkCreateVaultIntent(intent);
+    if (steps.length !== 1) throw new UnexpectedCallCountError("steps", `Creating a vault is one call, but the API returned ${steps.length}.`);
+    const { to, data } = steps[0]!;
+    assertTarget(to, getEvmChainAddresses(chainId).vaultFactory, "create-vault");
+    const assetId = vaultNameIn(data);
+    assertCalldata({ data, abi: VAULT_FACTORY_CREATE_VAULT_ABI, functionName: "createVault", args: [intent.asset, assetId], label: "create-vault" });
+    checks.push(`createVault(${intent.asset}, ${assetId}) on the pinned vault factory, which takes no other name than the token's own symbol`);
   } else if (intent.action === "swap") {
     checks.push(...(await verifyEvmSwap(prepared, intent, reader)));
   } else if (intent.action === "refund") {
     checks.push(...verifyTradeRefund(intent, steps));
+  } else if (intent.action !== "commit") {
+    throw new VerificationError("action", `${intent.action} has no EVM calls.`);
   } else {
     checkCommitIntent(intent);
     const groups = evmCommitmentGroups(intent);
-    if (steps.length !== groups.length) {
+    // With a Solana wallet to name, the LP's other vaults get a call that names it and changes nothing else.
+    if (intent.solanaOwner === undefined ? steps.length !== groups.length : steps.length < groups.length) {
       throw new UnexpectedCallCountError("steps", `Set-commitments needs one call per asset vault (${groups.length}), but the API returned ${steps.length}.`);
     }
+    const solanaOwner = intent.solanaOwner === undefined ? ZERO_BYTES32 : solanaKeyHex(intent.solanaOwner);
+    const named = new Set<string>();
     for (const [i, group] of groups.entries()) {
       const vault = await vaultOf(group.asset);
       const label = `set-commitments[${i}]`;
@@ -140,12 +174,22 @@ export async function verifyEvmPrepared(
             tickLower: u.tickLower,
             tickUpper: u.tickUpper,
           })),
-          ZERO_BYTES32,
+          solanaOwner,
           "0x",
         ],
         label,
       });
-      checks.push(`setCommitments on ${vault} for ${group.asset} with ${group.updates.length} update(s), no Solana owner, no signed approval`);
+      checks.push(`setCommitments on ${vault} for ${group.asset} with ${group.updates.length} update(s), ${intent.solanaOwner === undefined ? "no Solana owner" : `Solana owner ${intent.solanaOwner}`}, no signed approval`);
+      named.add(vault.toLowerCase());
+    }
+    for (const [i, step] of steps.entries()) {
+      if (i < groups.length) continue;
+      const label = `set-commitments[${i}]`;
+      const vault = await readKnownVault(chainId, step.to, reader, label);
+      if (named.has(vault.toLowerCase())) throw new UnexpectedTargetError(label, `The API names asset vault ${vault} twice.`);
+      named.add(vault.toLowerCase());
+      assertCalldata({ data: step.data, abi: ASSET_VAULT_SET_COMMITMENTS_ABI, functionName: "setCommitments", args: [intent.owner, [], solanaOwner, "0x"], label });
+      checks.push(`names Solana owner ${intent.solanaOwner} on ${vault} and changes no commitment there`);
     }
   }
   return { kind: "evm", checks };

@@ -4,14 +4,17 @@
 // and token program are not derived: the program refuses any but the vault's own.
 import {
   address,
+  createAddressWithSeed,
   decompileTransactionConfig,
   getAddressDecoder,
   getAddressEncoder,
   getBase64Encoder,
   getCompiledTransactionMessageDecoder,
+  getF64Decoder,
   getI32Decoder,
   getProgramDerivedAddress,
   getTransactionDecoder,
+  getU128Decoder,
   getU16Decoder,
   getU64Decoder,
   type Address,
@@ -27,8 +30,8 @@ import {
   UnexpectedInstructionError,
   VerificationError,
 } from "../errors.js";
-import { checkCommitIntent, checkSwapIntent, mintIsLower, solanaBackingChanges, swapBounds, type SolanaBackingChange } from "../client/mapping.js";
-import type { PreparedSolana, SolanaStep, SwapIntent, VerificationReport } from "../types.js";
+import { checkCommitIntent, checkCreateVaultIntent, checkSolanaOpenMarketIntent, checkSwapIntent, linkPair, mintIsLower, solanaBackingChanges, swapBounds, type SolanaBackingChange } from "../client/mapping.js";
+import type { PreparedSolana, SolanaOpenMarketIntent, SolanaStep, SwapIntent, VerificationReport } from "../types.js";
 
 export const SPL_TOKEN_PROGRAM = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 export const TOKEN_2022_PROGRAM = address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
@@ -56,8 +59,15 @@ const U64_BYTES = 8;
 const LAMPORTS_PER_SIGNATURE = 5_000n;
 const DEFAULT_UNITS_PER_INSTRUCTION = 200_000n;
 const MAX_UNITS = 1_400_000n;
-/** Rent per byte at the highest rate the cluster has charged (3,480 lamports a byte-year, two years). An upper bound. */
-const RENT_PER_BYTE = 6_960n;
+/** The rent a byte costs. `live` when your RPC gave the rate, else it is the highest one the cluster has charged. */
+export interface Rent {
+  perByte: bigint;
+  live: boolean;
+}
+const RENT_BOUND: Rent = { perByte: 6_960n, live: false };
+const RENT_SYSVAR = address("SysvarRent111111111111111111111111111111111");
+const SYSVAR_OWNER = "Sysvar1111111111111111111111111111111111111";
+const RENT_READ_MS = 5_000;
 const ACCOUNT_OVERHEAD = 128n;
 const BACKING_POSITION_SIZE = 144;
 const LEDGER_SLOT_SIZE = 56;
@@ -77,13 +87,13 @@ const SETUP_DISCRIMINATORS = {
   raydiumOpenPosition: [77, 255, 174, 82, 125, 29, 201, 46],
   raydiumClosePosition: [123, 134, 81, 0, 49, 68, 98, 98],
 } as const;
+/** What Orca's program takes for a dynamic tick array. It is fixed in the program, whatever the rent rate. */
 const ORCA_DYNAMIC_TICK_ARRAY_LAMPORTS = 1_920_960n;
 const SETUP_SIZES = { whirlpool: 653, raydiumPool: 1_544, raydiumObservation: 4_483, raydiumBitmap: 1_832, raydiumTickArray: 10_240, strategy: 312, poolGuard: 42 };
 
 /** Backers sit after direction, two amounts, the price limit, two ticks, liquidity, start price, tolerance, nonce and deadline. */
 const FILL_BACKERS_OFFSET = DISCRIMINATOR_BYTES + 91;
-/** A classic token account's rent. The program's own prefund of a wrapped SOL account never holds more than this on top. */
-const WRAPPED_SOL_RENT = 2_039_280n;
+const WRAPPED_SOL_SIZE = 165;
 
 export const fail = (field: string, message: string): never => {
   throw new UnexpectedInstructionError(field, message);
@@ -170,9 +180,29 @@ const isLayout = (data: ReadonlyUint8Array, layout: SolanaInstructionLayout) =>
   data.length >= DISCRIMINATOR_BYTES && bytesEqual(data.subarray(0, DISCRIMINATOR_BYTES), layout.discriminator);
 const tokenAccountSize = (tokenProgram: Address | undefined) => (tokenProgram === SPL_TOKEN_PROGRAM ? 165 : 300);
 
-/** The rent-exempt minimum of an account of `size` bytes, at the highest rate the cluster has charged. */
-export function rentFor(size: number): bigint {
-  return (ACCOUNT_OVERHEAD + BigInt(size)) * RENT_PER_BYTE;
+/** The rent-exempt minimum of an account of `size` bytes. */
+export function rentFor(size: number, { perByte }: Rent = RENT_BOUND): bigint {
+  return (ACCOUNT_OVERHEAD + BigInt(size)) * perByte;
+}
+
+/** The cluster's rent rate from your RPC, or the upper bound when there is no RPC or it does not answer. */
+export async function readRent(rpc: SolanaRpcLike | undefined): Promise<Rent> {
+  if (!rpc) return RENT_BOUND;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("The rent read took too long.")), RENT_READ_MS)));
+    const { value } = await Promise.race([rpc.getMultipleAccounts([RENT_SYSVAR] as never, { encoding: "base64" }).send(), late]);
+    const account = value[0];
+    if (account?.owner !== SYSVAR_OWNER) return RENT_BOUND;
+    const bytes = getBase64Encoder().encode(account.data[0]);
+    // Lamports per byte and year, then the years an account must hold.
+    const perByte = Number(getU64Decoder().decode(bytes)) * getF64Decoder().decode(bytes, U64_BYTES);
+    return Number.isSafeInteger(perByte) && perByte > 0 ? { perByte: BigInt(perByte), live: true } : RENT_BOUND;
+  } catch {
+    return RENT_BOUND;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function programPda(seeds: (string | ReadonlyUint8Array)[]): Promise<Address> {
@@ -222,15 +252,15 @@ function feeOf(message: DecodedMessage): bigint {
 }
 
 /** What the owner pays: the fee, since it is the fee payer, and every account it funds. Throws above `cap`. */
-export function costOf(message: DecodedMessage, funded: readonly Funded[], cap: bigint): bigint {
+export function costOf(message: DecodedMessage, funded: readonly Funded[], cap: bigint, rent: Rent = RENT_BOUND): bigint {
   let cost = feeOf(message);
   for (const f of funded) {
-    if (typeof f === "number") cost += rentFor(f);
+    if (typeof f === "number") cost += rentFor(f, rent);
     else if ("lamports" in f) cost += f.lamports;
-    else if ("growth" in f) cost += rentFor(f.growth) - rentFor(0);
-    else cost += rentFor(tokenAccountSize(f.tokenProgram));
+    else if ("growth" in f) cost += BigInt(f.growth) * rent.perByte;
+    else cost += rentFor(tokenAccountSize(f.tokenProgram), rent);
   }
-  if (cost > cap) throw new SolanaCostAboveCapError(cost, cap);
+  if (cost > cap) throw new SolanaCostAboveCapError(cost, cap, !rent.live);
   return cost;
 }
 
@@ -292,7 +322,7 @@ const MAX_SWAP_CREATES = 2;
  * SOL, the quote signature check, then the one pool fill, and for SOL a close of the wrapped account to the owner.
  * The owner is the only signer and pays. Returns the lamport cost.
  */
-export async function assertSolanaSwapTransaction(transaction: string, intent: SwapIntent, cap: bigint, rpc: SolanaRpcLike | undefined): Promise<bigint> {
+export async function assertSolanaSwapTransaction(transaction: string, intent: SwapIntent, cap: bigint, rpc: SolanaRpcLike | undefined, rent: Rent = RENT_BOUND): Promise<bigint> {
   const { message } = decodeWire(transaction);
   const owner = address(intent.owner);
   const mintIn = address(intent.tokenIn);
@@ -360,6 +390,7 @@ export async function assertSolanaSwapTransaction(transaction: string, intent: S
     fail("unwrap", "The Solana swap closes an account other than your own wrapped SOL account.");
   }
   const funded: Funded[] = [];
+  const prefund: Funded[] = [];
   const isWrappedCreate = (ix: { program: Address | undefined; accounts: readonly Address[]; data: ReadonlyUint8Array } | undefined) =>
     ix?.program === ASSOCIATED_TOKEN_PROGRAM && ix.accounts[1] === wrapped && isOwnAccountCreate(ix.accounts, ix.data, owner, NATIVE_MINT);
   let moved = false;
@@ -382,7 +413,11 @@ export async function assertSolanaSwapTransaction(transaction: string, intent: S
       const lamports = getU64Decoder().decode(ix.data, 4);
       const next = instructions[i + 1];
       if (await isWrappedCreate(next)) {
-        if (lamports > maxIn + WRAPPED_SOL_RENT) fail("wrap", "The Solana swap wraps more SOL than you agreed to.");
+        // Rent may come ahead of the create. At most the bound is let through, and any part above the rent counts as cost.
+        const bound = rent.perByte > RENT_BOUND.perByte ? rent : RENT_BOUND;
+        if (lamports > maxIn + rentFor(WRAPPED_SOL_SIZE, bound)) fail("wrap", "The Solana swap wraps more SOL than you agreed to.");
+        const above = lamports - maxIn - rentFor(WRAPPED_SOL_SIZE, rent);
+        if (above > 0n) prefund.push({ lamports: above });
         continue;
       }
       if (lamports > maxIn) fail("wrap", "The Solana swap wraps more SOL than you agreed to.");
@@ -394,7 +429,7 @@ export async function assertSolanaSwapTransaction(transaction: string, intent: S
       fail("program", `The Solana swap calls an unexpected program ${ix.program}.`);
     }
   }
-  return costOf(message, funded, cap);
+  return costOf(message, [...funded, ...prefund], cap, rent);
 }
 
 export interface SolanaVaultCheck {
@@ -409,7 +444,7 @@ export interface SolanaVaultCheck {
  * SOL account of a SOL deposit), for SOL a wrap of at most the amount, an optional ledger slot before a deposit, then
  * the vault instructions, and for SOL a close of the wrapped account back to the owner. Returns the lamport cost.
  */
-export async function assertSolanaVaultTransaction(transaction: string, intent: SolanaVaultCheck, cap: bigint): Promise<bigint> {
+export async function assertSolanaVaultTransaction(transaction: string, intent: SolanaVaultCheck, cap: bigint, rent: Rent = RENT_BOUND): Promise<bigint> {
   const { message } = decodeWire(transaction);
   const owner = address(intent.owner);
   const mint = address(intent.asset);
@@ -522,7 +557,7 @@ export async function assertSolanaVaultTransaction(transaction: string, intent: 
     fail("instruction", `The Solana vault transaction must hold ${intent.action === "deposit" ? "exactly one deposit" : "a withdraw"} instruction.`);
   }
   if (total !== intent.amount) fail("amount", "The Solana vault transaction amount does not match what you asked for.");
-  return costOf(message, funded, cap);
+  return costOf(message, funded, cap, rent);
 }
 
 /**
@@ -536,6 +571,7 @@ export async function assertSolanaCommitTransaction(
   changes: readonly SolanaBackingChange[],
   cap: bigint,
   rpc: SolanaRpcLike | undefined,
+  rent: Rent = RENT_BOUND,
 ): Promise<bigint> {
   if (changes.length === 0 || changes.length > MAX_BACKINGS_PER_TRANSACTION) fail("instruction", "The Solana transaction changes more backings than one transaction holds.");
   const ownerAddress = address(owner);
@@ -614,7 +650,7 @@ export async function assertSolanaCommitTransaction(
   const opened = new Set<string>(changes.flatMap((c, i) => (c.action === "commit" ? [pdas[i]!] : [])));
   if (new Set(placed).size !== placed.length || placed.some((a) => !opened.has(a))) fail("tablePlace", "A Solana table place adds an address other than a position you open here.");
   if ((coSigner !== undefined) !== extensions > 0) fail("signers", "A Solana backing transaction has a co-signer only to add a table place.");
-  return costOf(message, funded, cap);
+  return costOf(message, funded, cap, rent);
 }
 
 /**
@@ -628,6 +664,7 @@ export async function assertSolanaSetupTransaction(
   step: NonNullable<SolanaStep["setupStep"]>,
   strategies: readonly string[],
   cap: bigint,
+  rent: Rent = RENT_BOUND,
 ): Promise<bigint> {
   const { message } = decodeWire(transaction);
   const ownerAddress = address(owner);
@@ -727,7 +764,175 @@ export async function assertSolanaSetupTransaction(
   }
   if (steps === 0) fail("instruction", "The Solana setup transaction sets nothing up.");
   if (signers.some((s) => !made.has(s))) fail("signers", "The Solana setup transaction asks for a signer it creates no account with.");
-  return costOf(message, funded, cap);
+  return costOf(message, funded, cap, rent);
+}
+
+/** The pool and strategy an open is for, derived from the pair and the pool configuration you chose. */
+export async function solanaMarketOf(intent: Pick<SolanaOpenMarketIntent, "pair" | "pool">): Promise<{ pool: Address; strategy: Address }> {
+  const enc = getAddressEncoder();
+  const [a, b] = mintIsLower(intent.pair[0], intent.pair[1]) ? intent.pair : [intent.pair[1], intent.pair[0]];
+  const { venue, config, tickSpacing, feeTierIndex = tickSpacing } = intent.pool;
+  const keys = [config, a, b].map((key) => enc.encode(address(key)));
+  const orca = venue === "orca";
+  const [pool] = await getProgramDerivedAddress({
+    programAddress: orca ? ORCA_WHIRLPOOL_PROGRAM : RAYDIUM_CLMM_PROGRAM,
+    seeds: [utf8(orca ? "whirlpool" : "pool"), ...keys, ...(orca ? [new Uint8Array([feeTierIndex & 0xff, feeTierIndex >> 8])] : [])],
+  });
+  return { pool, strategy: await programPda([SOLANA_SEEDS.strategy, enc.encode(pool)]) };
+}
+
+/** The Q64.64 square root price a pool creation starts its pool at. */
+export function poolStartPrice(transaction: string): string {
+  const { message } = decodeWire(transaction);
+  for (const ix of message.instructions) {
+    const data = ix.data ?? new Uint8Array();
+    const program = message.staticAccounts[ix.programAddressIndex];
+    // Orca puts the tick spacing before the price.
+    if (program === ORCA_WHIRLPOOL_PROGRAM && startsWithBytes(data, SETUP_DISCRIMINATORS.orcaInitializePoolV2) && data.length === 26) return getU128Decoder().decode(data, 10).toString();
+    if (program === RAYDIUM_CLMM_PROGRAM && startsWithBytes(data, SETUP_DISCRIMINATORS.raydiumCreatePool) && data.length === 32) return getU128Decoder().decode(data, 8).toString();
+  }
+  return fail("instruction", "The Solana pool creation states no start price.");
+}
+
+const CREATE_ACCOUNT_WITH_SEED = 3;
+const VAULT_SIZE = 168;
+const LINK_SIZE = 96;
+const EVM_ADDRESS_SIZE = 20;
+/** Above the 488 bytes a new ledger takes, and far below what would lock up real rent. */
+const MAX_LEDGER_SIZE = 1024n;
+
+/** The seed of a mint's ledger under a wallet: the first 32 hex digits of the mint's sha256. */
+async function ledgerSeed(mint: Address): Promise<string> {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(getAddressEncoder().encode(mint))));
+  return Array.from(hash.subarray(0, 16), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * The creation of one mint's asset vault: compute budget, an optional memo, the vault's ledger under your wallet, the
+ * vault itself, and at most one token account of the mint. Returns the lamport cost.
+ */
+export async function assertSolanaCreateVaultTransaction(transaction: string, owner: string, asset: string, cap: bigint, rent: Rent = RENT_BOUND): Promise<bigint> {
+  const { message } = decodeWire(transaction);
+  const ownerAddress = address(owner);
+  const mint = address(asset);
+  const accounts = message.staticAccounts;
+  if (message.addressTableLookups.length > 0) fail("addressTableLookups", "A Solana vault creation must name every account inline.");
+  assertOwnerPays(message, ownerAddress);
+  if (message.header.numSignerAccounts !== 1) fail("signers", "A Solana vault creation is signed by your wallet alone.");
+  const { vault, tokenAccount } = await solanaVaultAccounts(mint);
+  const funded: Funded[] = [];
+  let ledger: Address | undefined;
+  let created = false;
+  let tokenAccounts = 0;
+  for (const ix of message.instructions) {
+    const program = accounts[ix.programAddressIndex];
+    const ixAccounts = (ix.accountIndices ?? []).map((i) => accounts[i]!);
+    const data = ix.data ?? new Uint8Array();
+    if (program === COMPUTE_BUDGET_PROGRAM) assertComputeBudget(ixAccounts, data);
+    else if (program === MEMO_PROGRAM) {
+      if (ixAccounts.some((a) => a !== ownerAddress) || data.length > 64) fail("instruction", "A Solana setup memo must be signed by your wallet alone.");
+    } else if (program === SYSTEM_PROGRAM && !ledger && data.length >= 92 && getU32At(data, 0) === CREATE_ACCOUNT_WITH_SEED) {
+      const seedLength = Number(getU64Decoder().decode(data, 36));
+      if (seedLength > 32 || data.length !== 92 + seedLength) fail("instruction", "The Solana ledger creation does not decode.");
+      const at = 44 + seedLength;
+      const key = (offset: number) => getAddressDecoder().decode(data, offset);
+      if (ixAccounts[0] !== ownerAddress || key(4) !== ownerAddress) fail("payer", "The Solana ledger must be created by your wallet.");
+      if (key(at + 16) !== PROGRAM) fail("program", "The Solana ledger must belong to the Aqua0 program.");
+      if (getU64Decoder().decode(data, at + 8) > MAX_LEDGER_SIZE) fail("ledger", "The Solana ledger is larger than a new vault needs.");
+      const seed = await ledgerSeed(mint);
+      if (new TextDecoder().decode(data.subarray(44, at)) !== seed) fail("ledger", "The Solana ledger is not the one of this token.");
+      ledger = await createAddressWithSeed({ baseAddress: ownerAddress, programAddress: PROGRAM, seed });
+      if (ixAccounts[1] !== ledger) fail("ledger", "The Solana ledger is not at its own address.");
+      funded.push({ lamports: getU64Decoder().decode(data, at) });
+    } else if (program === PROGRAM && !created && isLayout(data, LAYOUTS.create_vault)) {
+      if (data.length !== LAYOUTS.create_vault.dataLength || ixAccounts.length !== LAYOUTS.create_vault.accounts.length) fail("instruction", "The Solana vault creation does not decode.");
+      const at = (name: string) => ixAccounts[LAYOUTS.create_vault.accounts.indexOf(name)]!;
+      if (at("creator") !== ownerAddress) fail("payer", "The Solana vault must be created by your wallet.");
+      if (at("mint") !== mint || at("vault") !== vault || at("vault_token_account") !== tokenAccount) fail("vault", "The Solana transaction creates another token's vault.");
+      if (at("config") !== SOLANA_ADDRESSES.config || at("program") !== PROGRAM) fail("config", "The Solana vault creation does not use the program's own accounts.");
+      if (!ledger || at("ledger") !== ledger) fail("ledger", "The Solana vault uses a ledger this transaction does not create.");
+      if (!TOKEN_PROGRAMS.has(at("token_program"))) fail("tokenProgram", "The Solana vault creation names an unknown token program.");
+      created = true;
+      funded.push(VAULT_SIZE, { tokenProgram: at("token_program") });
+    } else if (program === ASSOCIATED_TOKEN_PROGRAM && tokenAccounts++ === 0) {
+      const [payer, account, accountOwner, accountMint, system, tokenProgram] = ixAccounts;
+      if (!(data.length === 1 && data[0] === 1 && ixAccounts.length === 6 && system === SYSTEM_PROGRAM)) fail("instruction", "A Solana setup may create token accounts only idempotently.");
+      if (payer !== ownerAddress) fail("payer", "A Solana token account must be paid by your wallet.");
+      if (accountMint !== mint || !tokenProgram || !TOKEN_PROGRAMS.has(tokenProgram)) fail("instruction", "The Solana vault creation makes a token account of another mint.");
+      if (account !== (await associatedTokenAccount(accountOwner!, tokenProgram!, mint))) fail("instruction", "A Solana setup creates a token account at an address that is not its own.");
+      funded.push({ tokenProgram: tokenProgram! });
+    } else fail("program", `The Solana vault creation calls an unexpected instruction of ${program}.`);
+  }
+  if (!created) fail("instruction", "The Solana transaction creates no vault.");
+  return costOf(message, funded, cap, rent);
+}
+
+/** The transaction that links a Solana wallet to one EVM account: compute budget and one `link_remote`. Returns the lamport cost. */
+export async function assertSolanaLinkTransaction(transaction: string, owner: string, pair: { remote: string; approver: string }, cap: bigint, rent: Rent = RENT_BOUND): Promise<bigint> {
+  const { message } = decodeWire(transaction);
+  const ownerAddress = address(owner);
+  const accounts = message.staticAccounts;
+  if (message.addressTableLookups.length > 0) fail("addressTableLookups", "A Solana link must name every account inline.");
+  assertOwnerPays(message, ownerAddress);
+  if (message.header.numSignerAccounts !== 1) fail("signers", "A Solana link is signed by your wallet alone.");
+  const layout = LAYOUTS.link_remote;
+  const expected: Record<string, Address> = {
+    owner: ownerAddress,
+    link: await programPda([SOLANA_SEEDS.link, getAddressEncoder().encode(ownerAddress)]),
+    system_program: SYSTEM_PROGRAM,
+    payer: ownerAddress,
+    event_authority: await programPda([SOLANA_SEEDS.eventAuthority]),
+    program: PROGRAM,
+  };
+  let linked = false;
+  for (const ix of message.instructions) {
+    const program = accounts[ix.programAddressIndex];
+    const ixAccounts = (ix.accountIndices ?? []).map((i) => accounts[i]!);
+    const data = ix.data ?? new Uint8Array();
+    if (program === COMPUTE_BUDGET_PROGRAM) assertComputeBudget(ixAccounts, data);
+    else if (program === PROGRAM && !linked && isLayout(data, layout)) {
+      if (data.length !== layout.dataLength || ixAccounts.length !== layout.accounts.length) fail("instruction", "The Solana link does not decode.");
+      layout.accounts.forEach((name, i) => {
+        if (ixAccounts[i] !== expected[name]) fail(name, `The Solana link names another ${name} account.`);
+      });
+      const key = (offset: number) => `0x${Array.from(data.subarray(offset, offset + EVM_ADDRESS_SIZE), (b) => b.toString(16).padStart(2, "0")).join("")}`;
+      if (key(DISCRIMINATOR_BYTES) !== pair.remote.toLowerCase()) fail("remote", "The Solana link names another EVM account.");
+      if (key(DISCRIMINATOR_BYTES + EVM_ADDRESS_SIZE) !== pair.approver.toLowerCase()) fail("approver", "The Solana link lets another EVM wallet sign for it.");
+      linked = true;
+    } else fail("program", `The Solana link calls an unexpected instruction of ${program}.`);
+  }
+  if (!linked) fail("instruction", "The Solana transaction makes no link.");
+  return costOf(message, [LINK_SIZE], cap, rent);
+}
+
+/** Says what a step costs. Without the live rent rate it names your cap only, because the upper bound is not the cost. */
+const costLine = (cost: bigint, cap: bigint, { live }: Rent) =>
+  live ? `costs your wallet at most ${cost} lamports` : `costs your wallet no more than the cap of ${cap} lamports. The cost itself needs the rent rate from your solanaRpc`;
+
+const solanaReport = (checks: string[], maxLamports: string[], { live }: Rent): VerificationReport => ({ kind: "solana", checks, ...(live ? { lamports: maxLamports } : {}), maxLamports });
+
+/** Checks a round of an open: every step sets up the one pool you chose. */
+async function verifySolanaOpenMarket(prepared: PreparedSolana, intent: SolanaOpenMarketIntent, cap: bigint, rent: Rent): Promise<VerificationReport> {
+  checkSolanaOpenMarketIntent(intent);
+  const { pool, strategy } = await solanaMarketOf(intent);
+  const { market, steps, owner } = prepared;
+  if (market?.strategyId !== strategy || market.pool !== pool) throw new VerificationError("market", `The market you asked for is ${strategy} on pool ${pool}, not ${market?.strategyId} on ${market?.pool}.`);
+  const checks = [`owner is ${owner} and pays every fee`, `market ${strategy} on pool ${pool} is derived from your pair and pool choice`];
+  const lamports: string[] = [];
+  let total = 0n;
+  let start: string | undefined;
+  for (const [i, step] of steps.entries()) {
+    if (step.role !== "setup" || !step.setupStep) throw new UnexpectedInstructionError(`steps[${i}]`, "Opening a Solana market takes setup transactions only.");
+    const cost = await assertSolanaSetupTransaction(step.transaction, owner, step.setupStep, [strategy], cap, rent);
+    total += cost;
+    if (total > cap) throw new SolanaCostAboveCapError(total, cap, !rent.live);
+    if (step.setupStep === "pool") start = poolStartPrice(step.transaction);
+    lamports.push(cost.toString());
+    checks.push(`setup (${step.setupStep}) ${costLine(cost, cap, rent)}`);
+  }
+  if (market.startSqrtPrice !== start) throw new VerificationError("startSqrtPrice", `The pool starts at ${start ?? "its current price"}, not ${market.startSqrtPrice}.`);
+  if (start) checks.push(`the new pool starts at square root price ${start}`);
+  return solanaReport(checks, lamports, rent);
 }
 
 /** Checks every step of a prepared Solana value against its intent. */
@@ -738,7 +943,10 @@ export async function verifySolanaPrepared(prepared: PreparedSolana, rpc: Solana
   if (prepared.kind !== "solana" || prepared.version !== 1) throw new VerificationError("kind", "Not a version 1 Solana prepared value.");
   if (prepared.chainId !== SOLANA_ADDRESSES.chainId || intent.chainId !== prepared.chainId) throw new VerificationError("chainId", "The prepared value is not for Solana.");
   if (owner !== intent.owner) throw new VerificationError("owner", `The transactions must be signed by ${intent.owner}, not ${owner}.`);
-  if (!Array.isArray(steps) || steps.length === 0) throw new UnexpectedCallCountError("steps", "The prepared value has no transactions.");
+  if (!Array.isArray(steps)) throw new UnexpectedCallCountError("steps", "The prepared value has no transactions.");
+  const rent = await readRent(rpc);
+  if (intent.action === "open-market") return verifySolanaOpenMarket(prepared, intent, setupCap, rent);
+  if (steps.length === 0) throw new UnexpectedCallCountError("steps", "The prepared value has no transactions.");
   const checks: string[] = [`owner is ${owner} and pays every fee`];
   const lamports: string[] = [];
 
@@ -747,32 +955,49 @@ export async function verifySolanaPrepared(prepared: PreparedSolana, rpc: Solana
     if (steps.length !== 1 || steps[0]!.role !== "main") {
       throw new UnexpectedCallCountError("steps", `A Solana ${intent.action} is one transaction, but the API returned ${steps.length}.`);
     }
-    const cost = await assertSolanaVaultTransaction(steps[0]!.transaction, { action: intent.action, owner, asset: intent.asset, amount: BigInt(intent.amount) }, mainCap);
+    const cost = await assertSolanaVaultTransaction(steps[0]!.transaction, { action: intent.action, owner, asset: intent.asset, amount: BigInt(intent.amount) }, mainCap, rent);
     lamports.push(cost.toString());
     const { vault } = await solanaVaultAccounts(intent.asset);
-    checks.push(`${intent.action} of ${intent.amount} through asset vault ${vault}, derived from the program id`, `costs your wallet at most ${cost} lamports`);
-    return { kind: "solana", checks, lamports };
+    checks.push(`${intent.action} of ${intent.amount} through asset vault ${vault}, derived from the program id`, costLine(cost, mainCap, rent));
+    return solanaReport(checks, lamports, rent);
   }
 
   if (intent.action === "swap") {
     checkSwapIntent(intent);
     if (steps.length !== 1 || steps[0]!.role !== "main") throw new UnexpectedCallCountError("steps", `A Solana swap is one transaction, but the API returned ${steps.length}.`);
-    const cost = await assertSolanaSwapTransaction(steps[0]!.transaction, intent, mainCap, rpc);
+    const cost = await assertSolanaSwapTransaction(steps[0]!.transaction, intent, mainCap, rpc, rent);
     const { maxIn, minOut } = swapBounds(intent);
     lamports.push(cost.toString());
     checks.push(
       `${intent.tradeType === "exactIn" ? "pays exactly" : "pays at most"} ${maxIn} of ${intent.tokenIn}, sends ${intent.tradeType === "exactIn" ? "at least" : "exactly"} ${minOut} of ${intent.tokenOut} to your own token account`,
-      `costs your wallet at most ${cost} lamports`,
+      costLine(cost, mainCap, rent),
     );
-    return { kind: "solana", checks, lamports };
+    return solanaReport(checks, lamports, rent);
   }
 
   if (intent.action === "refund") {
     if (steps.length !== 1) throw new UnexpectedCallCountError("steps", `A refund is one transaction, not ${steps.length}.`);
     const { assertSolanaRefund } = await import("./solana-trade.js");
-    const cost = await assertSolanaRefund(steps[0]!.transaction, intent.owner, intent.tokenIn, intent.tradeId, mainCap, rpc);
-    checks.push(`refunds trade ${intent.tradeId} to your own token account`, `costs your wallet at most ${cost} lamports`);
-    return { kind: "solana", checks, lamports: [cost.toString()] };
+    const cost = await assertSolanaRefund(steps[0]!.transaction, intent.owner, intent.tokenIn, intent.tradeId, mainCap, rpc, rent);
+    checks.push(`refunds trade ${intent.tradeId} to your own token account`, costLine(cost, mainCap, rent));
+    return solanaReport(checks, [cost.toString()], rent);
+  }
+
+  if (intent.action === "link") {
+    const pair = linkPair(intent);
+    if (steps.length !== 1) throw new UnexpectedCallCountError("steps", `A link is one transaction, not ${steps.length}.`);
+    const cost = await assertSolanaLinkTransaction(steps[0]!.transaction, owner, pair, mainCap, rent);
+    const what = intent.safeChainId === undefined ? "which can then commit its deposits and never withdraw them" : "a Safe, so their deposits count together. Only this wallet commits or withdraws its own";
+    checks.push(intent.evmOwner === null ? "removes this wallet's link" : `links this wallet to ${intent.evmOwner}, ${what}`, costLine(cost, mainCap, rent));
+    return solanaReport(checks, [cost.toString()], rent);
+  }
+
+  if (intent.action === "create-vault") {
+    checkCreateVaultIntent(intent);
+    if (steps.length !== 1) throw new UnexpectedCallCountError("steps", `Creating a vault is one transaction, not ${steps.length}.`);
+    const cost = await assertSolanaCreateVaultTransaction(steps[0]!.transaction, owner, intent.asset, setupCap, rent);
+    checks.push(`creates the asset vault of ${intent.asset}, derived from the program id`, costLine(cost, setupCap, rent));
+    return solanaReport(checks, [cost.toString()], rent);
   }
 
   checkCommitIntent(intent);
@@ -803,22 +1028,22 @@ export async function verifySolanaPrepared(prepared: PreparedSolana, rpc: Solana
     for (const setup of pendingSetup) {
       if (!setup.setupStep) throw new UnexpectedInstructionError(`steps[${i}].setup`, "A Solana setup transaction does not say what it sets up.");
       const strategies = changes.map((c) => c.strategy);
-      const cost = await assertSolanaSetupTransaction(setup.transaction, owner, setup.setupStep, strategies, setupCap);
+      const cost = await assertSolanaSetupTransaction(setup.transaction, owner, setup.setupStep, strategies, setupCap, rent);
       setupTotal += cost;
       // The setup cap holds for every setup step together, so a long list of cheap steps cannot add up past it.
-      if (setupTotal > setupCap) throw new SolanaCostAboveCapError(setupTotal, setupCap);
+      if (setupTotal > setupCap) throw new SolanaCostAboveCapError(setupTotal, setupCap, !rent.live);
       lamports.push(cost.toString());
-      checks.push(`setup (${setup.setupStep}) for ${strategies.join(", ")} costs your wallet at most ${cost} lamports`);
+      checks.push(`setup (${setup.setupStep}) for ${strategies.join(", ")} ${costLine(cost, setupCap, rent)}`);
     }
     pendingSetup = [];
-    const cost = await assertSolanaCommitTransaction(step.transaction, owner, changes, mainCap, rpc);
+    const cost = await assertSolanaCommitTransaction(step.transaction, owner, changes, mainCap, rpc, rent);
     lamports.push(cost.toString());
-    checks.push(`${changes.map((c) => `${c.action} ${c.strategy} index ${c.index}`).join(", ")} match your amounts and range, cost at most ${cost} lamports`);
+    checks.push(`${changes.map((c) => `${c.action} ${c.strategy} index ${c.index}`).join(", ")} match your amounts and range`, costLine(cost, mainCap, rent));
   }
   if (pendingSetup.length > 0) throw new UnexpectedCallCountError("steps", "A Solana setup transaction comes after the last backing transaction.");
   if (covered.size !== expected.length) {
     const missing = expected.filter((c) => !covered.has(`${c.strategy}:${c.index}`)).map((c) => `${c.strategy}:${c.index}`);
     throw new UnexpectedCallCountError("steps", `The API left out backing ${missing.join(", ")}.`);
   }
-  return { kind: "solana", checks, lamports };
+  return solanaReport(checks, lamports, rent);
 }

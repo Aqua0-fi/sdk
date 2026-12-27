@@ -52,6 +52,7 @@ describe("reads", () => {
     expect(requests.map((r) => r.path)).toEqual([
       "/api/vaults/markets?chainId=8453",
       "/api/solana/strategies",
+      `/api/tokens?chainId=${SOLANA_CHAIN_ID}`,
       "/api/solana/prices",
       "/api/vaults/fee-yield?chainId=8453",
       "/api/solana/strategies/fee-yield",

@@ -8,6 +8,7 @@ import { ChainNotSupportedError } from "../errors.js";
 
 export type { EvmReader } from "../context.js";
 export type { EvmSigner, EvmTypedData, EvmWallet, EvmWalletClient } from "../signers.js";
+export { commitRetryTypedData, commitTypedData } from "../verify/commit.js";
 export { tradeTypedData } from "../verify/trade.js";
 export { buildSafeTransaction, encodeSafeExecution, safeWallet, SAFE_MULTISEND_CALL_ONLY, type SafeCall, type SafeWalletOptions, type SafeTransaction } from "./safe.js";
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as fc from "fast-check";
 import {
   address,
@@ -25,7 +25,8 @@ import {
 import { MissingSolanaRpcError, SolanaCostAboveCapError, UnexpectedCallCountError, UnexpectedInstructionError, VerificationError } from "../src/errors.js";
 import { SOLANA_CHAIN_ID } from "../src/chains.js";
 import type { PreparedSolana } from "../src/types.js";
-import { ataCreate, backingIx, build, computeLimit, computePrice, orcaTickArray, randomAddress, strategyOf, tablePlace, vaultIx, type BackingSpec } from "./solana-builders.js";
+import type { SolanaRpcLike } from "../src/context.js";
+import { ataCreate, backingIx, build, computeLimit, computePrice, fakeSolanaRpc, orcaTickArray, randomAddress, strategyOf, tablePlace, vaultIx, type BackingSpec } from "./solana-builders.js";
 import { fixture } from "./helpers.js";
 
 const USDC = address("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
@@ -221,5 +222,63 @@ describe("cost", () => {
     const m = decodeWire(build([computeLimit()], OWNER)).message;
     expect(costOf(m, [165], 10n ** 9n)).toBe(5_000n + rentFor(165));
     expect(() => costOf(m, [165], 1n)).toThrow(SolanaCostAboveCapError);
+  });
+
+  const RENT = "SysvarRent111111111111111111111111111111111";
+  const sysvar = (lamports: bigint, years = 1, size = 17) => {
+    const bytes = Buffer.alloc(17);
+    bytes.writeBigUInt64LE(lamports, 0);
+    bytes.writeDoubleLE(years, 8);
+    return { [RENT]: { owner: "Sysvar1111111111111111111111111111111111111", data: [bytes.subarray(0, size).toString("base64"), "base64"] as [string, string] } };
+  };
+  const [d] = wires;
+  const deposit = (): PreparedSolana => ({ kind: "solana", version: 1, chainId: SOLANA_CHAIN_ID, owner: d!.owner, intent: { action: "deposit", chainId: SOLANA_CHAIN_ID, asset: NATIVE_MINT, owner: d!.owner, amount: d!.amount }, steps: [{ role: "main", requestId: "r", transaction: d!.transaction, expiresAt: new Date(Date.now() + 60_000).toISOString() }], expiresAt: new Date(Date.now() + 60_000).toISOString() }) as PreparedSolana;
+  const bound = async () => (await verifySolanaPrepared(deposit(), undefined)).maxLamports![0]!;
+
+  it("shows what the wallet pays at the rate the RPC gives, whatever its two parts", async () => {
+    const most = BigInt(await bound());
+    for (const [rent, perByte] of [[sysvar(2_575n), 2_575n], [sysvar(1_287n, 2), 2_574n]] as const) {
+      const { lamports, maxLamports, checks } = await verifySolanaPrepared(deposit(), fakeSolanaRpc(rent));
+      expect(lamports).toEqual(maxLamports);
+      expect(checks.at(-1)).toBe(`costs your wallet at most ${lamports![0]} lamports`);
+      const m = decodeWire(d!.transaction).message;
+      const fee = costOf(m, [], CAP);
+      expect((BigInt(lamports![0]!) - fee) * 6_960n).toBe((most - fee) * perByte);
+    }
+  });
+  const unread: [string, SolanaRpcLike | undefined][] = [
+    ["there is no RPC", undefined],
+    ["the RPC has no such account", fakeSolanaRpc({})],
+    ["the RPC fails", { getMultipleAccounts: () => ({ send: () => Promise.reject(new Error("fetch failed")) }) }],
+    ["the rate is zero", fakeSolanaRpc(sysvar(0n))],
+    ["the rate is not whole", fakeSolanaRpc(sysvar(3n, 0.5))],
+    ["the account is cut short", fakeSolanaRpc(sysvar(2_575n, 1, 9))],
+    ["another program owns the account", fakeSolanaRpc({ [RENT]: { ...sysvar(1n)[RENT]!, owner: OWNER } })],
+  ];
+  it.each(unread)("keeps the upper bound for the cap, and never calls it the cost, when %s", async (_name, rpc) => {
+    const { lamports, maxLamports, checks } = await verifySolanaPrepared(deposit(), rpc);
+    expect(lamports).toBeUndefined();
+    expect(maxLamports).toEqual([await bound()]);
+    expect(checks.join()).not.toContain(maxLamports![0]!);
+    const e = await verifySolanaPrepared(deposit(), rpc, { main: BigInt(maxLamports![0]!) - 1n }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ name: "SolanaCostAboveCapError", upperBound: true });
+    expect((e as Error).message).toContain("upper bound");
+  });
+  it("does not wait long for an RPC that never answers", async () => {
+    vi.useFakeTimers();
+    try {
+      const report = verifySolanaPrepared(deposit(), { getMultipleAccounts: () => ({ send: () => new Promise<never>(() => {}) }) });
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect((await report).lamports).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("holds the live cost under the cap, and a rate above the bound too", async () => {
+    const { lamports } = await verifySolanaPrepared(deposit(), fakeSolanaRpc(sysvar(2_575n)));
+    const e = await verifySolanaPrepared(deposit(), fakeSolanaRpc(sysvar(2_575n)), { main: BigInt(lamports![0]!) - 1n }).catch((x: unknown) => x);
+    expect(e).toMatchObject({ name: "SolanaCostAboveCapError", upperBound: false, lamports: BigInt(lamports![0]!) });
+    const high = await verifySolanaPrepared(deposit(), fakeSolanaRpc(sysvar(10_000n)), { main: CAP * 100n });
+    expect(BigInt(high.lamports![0]!)).toBeGreaterThan(BigInt(await bound()));
   });
 });

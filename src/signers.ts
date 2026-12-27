@@ -12,7 +12,11 @@ export interface EvmSigner {
   /** The chain the signer sends on when asked for `chainId`. A browser wallet answers with its current chain. */
   getChainId(chainId: number): Promise<number>;
   sendTransaction(chainId: number, tx: { to: Hex; data: Hex; value: bigint }): Promise<Hex>;
-  waitForReceipt(chainId: number, hash: Hex): Promise<"success" | "reverted">;
+  /**
+   * Waits until the transaction is mined. When the wallet sped it up, call `onSpedUp` with the hash that landed instead.
+   * When a cancel or another call took its place, throw `TransactionReplacedError`.
+   */
+  waitForReceipt(chainId: number, hash: Hex, onSpedUp?: (hash: Hex) => void): Promise<"success" | "reverted">;
   /** Sends several calls as one transaction that lands in full or not at all. `execute` uses it when it is there. */
   sendBatch?(chainId: number, calls: readonly { to: Hex; data: Hex; value: bigint }[], options?: { expiresAt?: string }): Promise<Hex>;
   /** Signs EIP-712 typed data. Only cross-chain and waiting swaps and Safe owners need it. */

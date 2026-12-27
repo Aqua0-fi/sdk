@@ -1,4 +1,5 @@
-import { AbortedError, ExecutionError, MissingSignerError, PartialExecutionError, PreparedExpiredError, SignerMismatchError, TransactionRevertedError, WrongChainError, type ExecutedStep } from "../errors.js";
+import { AbortedError, ExecutionError, MissingSignerError, PartialExecutionError, PreparedExpiredError, SignerMismatchError, TransactionReplacedError, TransactionRevertedError, WrongChainError, type ExecutedStep } from "../errors.js";
+import { nothingWasSent } from "../send-outcome.js";
 import type { ExecutionResult, PreparedEvm } from "../types.js";
 import type { EvmSigner } from "../signers.js";
 
@@ -29,18 +30,31 @@ export async function executeEvm(prepared: Pick<PreparedEvm, "chainId" | "sender
     try {
       hash = signer.sendBatch ? await signer.sendBatch(prepared.chainId, calls, { expiresAt: prepared.expiresAt }) : await signer.sendTransaction(prepared.chainId, calls[index]!);
     } catch (error) {
+      if (!nothingWasSent(error)) {
+        throw new ExecutionError(
+          `No answer came back for step ${index}, so it may have been sent. Its outcome is unknown. Look at your wallet's activity before preparing again.`,
+          index,
+          completed,
+          { cause: error, outcomeUnknown: true },
+        );
+      }
       if (completed.length === 0) throw error;
       throw new PartialExecutionError(`Step ${index} was not sent. Steps before it landed.`, index, completed, { cause: error });
     }
     let status: "success" | "reverted";
     try {
-      status = await signer.waitForReceipt(prepared.chainId, hash);
+      status = await signer.waitForReceipt(prepared.chainId, hash, (landed) => void (hash = landed));
     } catch (error) {
+      if (error instanceof TransactionReplacedError) {
+        const replaced = new TransactionReplacedError(error.hash, error.replacedBy, index, completed);
+        if (completed.length === 0) throw replaced;
+        throw new PartialExecutionError(`${replaced.message} Steps before it landed.`, index, completed, { cause: replaced });
+      }
       throw new ExecutionError(
         `Step ${index} was sent as ${hash} but its receipt could not be read. Its outcome is unknown. Check the hash before preparing again.`,
         index,
         completed,
-        { cause: error },
+        { cause: error, sent: hash, outcomeUnknown: true },
       );
     }
     if (status !== "success") {

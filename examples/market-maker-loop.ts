@@ -3,36 +3,12 @@
 //
 // Run: EVM_PRIVATE_KEY=0x... RPC_8453=https://... SOLANA_SECRET_KEY='[...]' SOLANA_RPC=https://... bun examples/market-maker-loop.ts
 // Set only the chains you use. Without DRY_RUN=0 it prints the plan and sends nothing.
-import { createKeyPairSignerFromBytes, createSolanaRpc } from "@solana/kit";
-import { createWalletClient, http, type Hex, type WalletClient } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
-import { createAqua0Client, EVM_CHAIN_IDS, SOLANA_CHAIN_ID, isAqua0ApiError, type CommitInput, type CommitmentsResponse } from "../src/index.js";
-
-/** Half the range width, in ticks, on each side of the current tick. */
-const HALF_WIDTH = 200;
-const DRY_RUN = process.env.DRY_RUN !== "0";
-
-const account = process.env.EVM_PRIVATE_KEY ? privateKeyToAccount(process.env.EVM_PRIVATE_KEY as Hex) : undefined;
-const wallet: Record<number, WalletClient> = {};
-for (const id of EVM_CHAIN_IDS) if (account && process.env[`RPC_${id}`]) wallet[id] = createWalletClient({ account, transport: http(process.env[`RPC_${id}`]) });
-const solanaWallet = process.env.SOLANA_SECRET_KEY ? await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(process.env.SOLANA_SECRET_KEY))) : undefined;
-
-const aqua0 = createAqua0Client({
-  wallet,
-  ...(solanaWallet ? { solanaWallet } : {}),
-  ...(process.env.SOLANA_RPC ? { solanaRpc: createSolanaRpc(process.env.SOLANA_RPC) } : {}),
-});
-
-/** A range of the same width as before, centred on `tick` and aligned to the pool's spacing. */
-function recentre(tick: number, spacing: number): { tickLower: number; tickUpper: number } {
-  const base = Math.floor(tick / spacing) * spacing;
-  const half = Math.max(spacing, Math.round(HALF_WIDTH / spacing) * spacing);
-  return { tickLower: base - half, tickUpper: base + half };
-}
+import { SOLANA_CHAIN_ID, isAqua0ApiError, type CommitInput, type CommitmentsResponse } from "../src/index.js";
+import { account, aqua0, DRY_RUN, rangeAround, solanaWallet, wallet } from "./setup.js";
 
 type Position = CommitmentsResponse["positions"][number];
 
-/** Each strategy and position the LP backs, with its amount per asset. */
+/** Each strategy and position the LP committed to, with its amount per asset. */
 function byStrategy(positions: Position[]): Map<string, Position[]> {
   const out = new Map<string, Position[]>();
   for (const p of positions) {
@@ -55,7 +31,7 @@ async function rebalance(chainId: number, positions: Position[], currentTick: (s
       chainId,
       pair: pool.pair,
       amounts: [amountOf(pool.pair[0]), amountOf(pool.pair[1])],
-      range: recentre(pool.tick, pool.spacing),
+      range: rangeAround(pool.tick, pool.spacing),
       strategies: [{ strategyId: first.strategyId, position: first.position }],
     };
     console.log(`chain ${chainId} strategy ${first.strategyId} position ${first.position}: ${first.tickLower}..${first.tickUpper} -> ${input.range!.tickLower}..${input.range!.tickUpper}`);

@@ -6,7 +6,9 @@
 import type { VerifyContext } from "../context.js";
 import { MissingPeerDependencyError, VerificationError } from "../errors.js";
 import type { Prepared, VerificationReport } from "../types.js";
+import type * as CommitModule from "./commit.js";
 import type * as EvmModule from "./evm.js";
+import type * as RequestModule from "./request.js";
 import type * as SolanaModule from "./solana.js";
 import type * as TradeModule from "./trade.js";
 
@@ -41,5 +43,23 @@ export async function verify(prepared: Prepared, context: VerifyContext = {}): P
     }
     return mod.verifyTradePrepared(prepared, context.evmReader);
   }
-  throw new VerificationError("kind", "A prepared value is evm, solana or trade.");
+  if (prepared.kind === "request") {
+    let mod: typeof RequestModule;
+    try {
+      mod = await import("./request.js");
+    } catch (error) {
+      throw new MissingPeerDependencyError("viem", error);
+    }
+    return mod.verifyRequest(prepared);
+  }
+  if (prepared.kind === "multi-chain-commit") {
+    let mod: typeof CommitModule;
+    try {
+      mod = await import("./commit.js");
+    } catch (error) {
+      throw new MissingPeerDependencyError("viem", error);
+    }
+    return mod.verifyMultiChainCommit(prepared, context.evmReader);
+  }
+  throw new VerificationError("kind", "A prepared value is evm, solana, trade, request or multi-chain-commit.");
 }

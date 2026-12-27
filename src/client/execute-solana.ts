@@ -1,6 +1,9 @@
 import { address, getBase58Decoder, getBase64Decoder, getBase64Encoder, getPublicKeyFromAddress, getTransactionEncoder, signatureBytes, verifySignature, type SignatureBytes } from "@solana/kit";
 import {
+  AbortedError,
   Aqua0ApiError,
+  ExecutionError,
+  InvalidApiResponseError,
   isAqua0ApiError,
   MissingSignerError,
   MissingSolanaRpcError,
@@ -57,7 +60,7 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
   const submit = (id: string, signed: string) => (prepared.intent.action === "swap" ? client.advanced.submitSolanaSwap(id, signed, options.signal) : client.advanced.submitSolanaTransaction(id, signed, options.signal));
   const completed: ExecutedStep[] = [];
   const partial = (index: number, error: unknown): never => {
-    if (completed.length === 0) throw error;
+    if (completed.length === 0 || error instanceof AbortedError || (error instanceof ExecutionError && error.outcomeUnknown)) throw error;
     throw new PartialExecutionError(`Step ${index} did not land. Steps before it did.`, index, completed, { cause: error });
   };
   for (const [index, step] of prepared.steps.entries()) {
@@ -70,9 +73,11 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
       return partial(index, error);
     }
     if (expired()) partial(index, new PreparedExpiredError(step.requestId, step.expiresAt));
+    const id = getBase58Decoder().decode(decodeWire(signed).signatures[address(prepared.owner)]!);
+    const unknown = (error: unknown): never => throwUnknown(error, id, index, completed);
     let status: SolanaTransactionStatus;
     try {
-      status = await submitOnce(client, submit, step, signed, expired, pause, options.signal);
+      status = await submitOnce(client, submit, step, signed, expired, pause, unknown, options.signal);
     } catch (error) {
       return partial(index, error);
     }
@@ -81,7 +86,7 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
         return partial(index, new SolanaTransactionFailedError({ requestId: step.requestId, status: "expired", stepIndex: index, completed }));
       }
       await wait(options.pollIntervalMs, options.signal);
-      status = await client.advanced.solanaTransactionStatus(step.requestId, options.signal);
+      status = await client.advanced.solanaTransactionStatus(step.requestId, options.signal).catch(unknown);
     }
     if (status.status !== "confirmed") {
       const failure = new SolanaTransactionFailedError({
@@ -99,24 +104,32 @@ export async function executeSolana(prepared: PreparedSolana, signer: SolanaSign
   return { kind: "solana", status: "completed", steps: completed.map((s) => ({ index: s.index, id: s.id, requestId: s.requestId })) };
 }
 
+/** Stops at a step that was submitted and whose outcome could not be read. An abort stays an abort. */
+function throwUnknown(error: unknown, id: string, index: number, completed: readonly ExecutedStep[]): never {
+  if (error instanceof AbortedError) throw error;
+  throw new ExecutionError(`Step ${index} was submitted as ${id}, but what became of it could not be read. Its outcome is unknown. Look up the signature before preparing again.`, index, completed, { cause: error, sent: id, outcomeUnknown: true });
+}
+
 /**
- * One submit. When the answer is lost (a network error, 502, 503 or 504) the status is read instead of sending again. Only a
- * status that shows the API never received it (`pending_signature`) leads to another submit of the same bytes.
+ * One submit. When the answer is lost (a network error, a 5xx or a malformed answer) the status is read instead of sending
+ * again. Only a status that shows the API did not receive it (`pending_signature`) leads to another submit of the same bytes.
  */
-async function submitOnce(client: Aqua0Client, submit: (id: string, signed: string) => Promise<SolanaTransactionStatus>, step: SolanaStep, signed: string, expired: () => boolean, pause: () => Promise<void>, signal?: AbortSignal): Promise<SolanaTransactionStatus> {
+async function submitOnce(client: Aqua0Client, submit: (id: string, signed: string) => Promise<SolanaTransactionStatus>, step: SolanaStep, signed: string, expired: () => boolean, pause: () => Promise<void>, unknown: (error: unknown) => never, signal?: AbortSignal): Promise<SolanaTransactionStatus> {
   for (;;) {
+    let lost: unknown;
     try {
       return await submit(step.requestId, signed);
     } catch (error) {
-      if (isAqua0ApiError(error) && error.status === 409) return client.advanced.solanaTransactionStatus(step.requestId, signal);
+      if (isAqua0ApiError(error) && error.status === 409) return client.advanced.solanaTransactionStatus(step.requestId, signal).catch(unknown);
       if (isAqua0ApiError(error) && error.status === 410) throw new PreparedExpiredError(step.requestId, step.expiresAt);
-      const lost = error instanceof NetworkError || (error instanceof Aqua0ApiError && [502, 503, 504].includes(error.status));
-      if (!lost) throw error;
+      if (!(error instanceof NetworkError || error instanceof InvalidApiResponseError || (error instanceof Aqua0ApiError && error.status >= 500))) throw error;
+      lost = error;
     }
     await pause();
-    const status = await client.advanced.solanaTransactionStatus(step.requestId, signal);
+    const status = await client.advanced.solanaTransactionStatus(step.requestId, signal).catch(unknown);
     if (status.status !== "pending_signature") return status;
-    if (expired()) throw new PreparedExpiredError(step.requestId, step.expiresAt);
+    // The lost submit may still be on its way, so its time running out does not show that nothing was sent.
+    if (expired()) unknown(lost);
   }
 }
 
@@ -145,9 +158,12 @@ export async function executeSolanaRefund(prepared: PreparedSolana, signer: Sola
   }
   const until = Date.now() + REFUND_WAIT_MS;
   for (;;) {
-    const status = await rpc.getSignatureStatuses([signature] as never).send().then((r) => r.value[0], () => undefined);
+    // No status at all is null. A read that failed, or a status not confirmed yet, does not show that it expired.
+    let unread: unknown;
+    const status = await rpc.getSignatureStatuses([signature] as never).send().then((r) => r.value[0] ?? null, (error: unknown) => void (unread = error));
     if (status?.err) throw failed("failed", JSON.stringify(status.err, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
     if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) return { kind: "solana", status: "completed", steps: [{ index: 0, id: signature }] };
+    if (Date.now() >= until && status !== null) throwUnknown(unread ?? refused, signature, 0, []);
     if (Date.now() >= until) throw failed("expired", refused instanceof Error ? refused.message : undefined);
     await wait(options.pollIntervalMs, options.signal);
   }

@@ -38,7 +38,10 @@ export type CommitmentsResponse = GetResponse<"/api/vaults/commitments/{chainId}
 export type AllCommitmentsResponse = GetResponse<"/api/vaults/commitments/all/{lp}">;
 type AnySwapQuote = PostResponse<"/api/swap/quote">;
 /** A same-chain quote: every route of the pair, and the best one, or null when no market can fill it now. */
-export type PairQuote = Extract<AnySwapQuote, { routes: unknown }>;
+export type PairQuote = Extract<AnySwapQuote, { routes: unknown }> & {
+  /** On Solana, why nothing fills now. There only when `best` is null. */
+  refusal?: { code: string; message: string; details?: Record<string, unknown> };
+};
 /** A cross-chain or waiting swap's quote. */
 export type CrossChainQuote = Extract<AnySwapQuote, { srcChainId: number }>;
 export type SolanaTransactionStatus = GetResponse<"/api/solana/vaults/transactions/{requestId}">;
@@ -55,11 +58,42 @@ export type TradesResponse = GetResponse<"/api/swap/trades">;
 export type TradePaymentResponse = PostResponse<"/api/swap/trades/{tradeId}/solana-transaction">;
 export type SwapCapacity = GetResponse<"/api/swap/trades/capacity">;
 
-export type PrepareDepositResponse = PostResponse<"/api/vaults/{chainId}/{asset}/prepare-deposit">;
-export type PrepareWithdrawResponse = PostResponse<"/api/vaults/{chainId}/{asset}/prepare-withdraw">;
-export type PrepareSetCommitmentsResponse = PostResponse<"/api/vaults/{chainId}/prepare-set-commitments">;
+export type SolanaLinkTransactionResponse = PostResponse<"/api/solana/vaults/link-remote/transactions">;
+export type ApprovalPreparedResponse = PostResponse<"/api/vaults/approvals/prepare">;
+export type ApprovalStatusResponse = GetResponse<"/api/vaults/approvals/{id}">;
+/** The answer on an EVM chain. These paths answer for Solana too, with a transaction instead of calls. */
+type EvmBuild<T> = Extract<T, { calls: unknown }>;
+export type PrepareDepositResponse = EvmBuild<PostResponse<"/api/vaults/{chainId}/{asset}/prepare-deposit">>;
+export type PrepareWithdrawResponse = EvmBuild<PostResponse<"/api/vaults/{chainId}/{asset}/prepare-withdraw">>;
+export type PrepareSetCommitmentsResponse = EvmBuild<PostResponse<"/api/vaults/{chainId}/prepare-set-commitments">>;
 export type PrepareSolanaVaultResponse = PostResponse<"/api/solana/vaults/transactions">;
 export type PrepareSolanaSetCommitmentsResponse = PostResponse<"/api/solana/vaults/prepare-set-commitments">;
+
+export type SolanaPoolsResponse = GetResponse<"/api/solana/strategies/pools">;
+export type LaunchPriceResponse = GetResponse<"/api/tokens/launch-price">;
+export type OpenMarketQuote = GetResponse<"/api/vaults/markets/open-quote">;
+export type SetupSolanaPoolResponse = PostResponse<"/api/solana/strategies/pools/setup">;
+export type LpRangesResponse = GetResponse<"/api/vaults/lp/ranges">;
+export type LpEarningsResponse = GetResponse<"/api/vaults/lp/earnings/{chainId}">;
+export type AllLpEarningsResponse = GetResponse<"/api/vaults/lp/earnings/all">;
+export type LpActivityResponse = GetResponse<"/api/vaults/lp/activity">;
+export type EvmMarketTradesResponse = GetResponse<"/api/vaults/strategies/{chainId}/{strategyId}/trades">;
+export type SolanaMarketTradesResponse = GetResponse<"/api/solana/strategies/{strategy}/trades">;
+export type MarketLiquidityResponse = GetResponse<"/api/vaults/markets/liquidity">;
+export type PriceHistoryResponse = GetResponse<"/api/vaults/markets/price-history">;
+export type VolumeHistoryResponse = GetResponse<"/api/vaults/markets/volume-history">;
+export type LanesResponse = GetResponse<"/api/vaults/lanes">;
+export type SolanaBalancesResponse = GetResponse<"/api/solana/vaults/wallet-balances">;
+export type SolanaNetworkCostsResponse = GetResponse<"/api/solana/network-costs">;
+export type SolanaLinksResponse = GetResponse<"/api/solana/links">;
+export type CommitSetupCostResponse = GetResponse<"/api/solana/vaults/backings/setup-cost">;
+export type MarketSetupCostResponse = GetResponse<"/api/solana/strategies/pools/setup-cost">;
+export type VaultCreationCostResponse = GetResponse<"/api/vaults/create/cost">;
+export type PriceChangesResponse = GetResponse<"/api/vaults/markets/price-changes">;
+export type LpMarketHistoryResponse = GetResponse<"/api/vaults/lp/market-history">;
+export type LpRangeFillsResponse = GetResponse<"/api/vaults/lp/earnings/{chainId}/activity">;
+export type MarketWaitingTradesResponse = GetResponse<"/api/vaults/strategies/{chainId}/{strategyId}/waiting-trades">;
+export type DepositEligibilityResponse = GetResponse<"/api/vaults/{chainId}/{asset}/deposit-eligibility/{lp}">;
 
 /** A tick range in pool order: token0 is the lower EVM address, or the lower Solana mint by its 32 key bytes. */
 export interface TickRange {
@@ -111,6 +145,8 @@ export interface CommitIntent {
   amounts: [string, string];
   range: TickRange | null;
   strategies: StrategyCommitment[];
+  /** EVM only: the linked Solana wallet to name on each of the LP's asset vaults on this chain. */
+  solanaOwner?: string;
 }
 
 /** Which way a swap is bounded. Amounts are decimal strings of each token's smallest unit. */
@@ -188,7 +224,79 @@ export interface TradeOrder {
   payout: { recipient: Hex; token: Hex; minAmount: string; claimBy: string; refundAfter: string };
 }
 
-export type Intent = DepositIntent | WithdrawIntent | CommitIntent | SwapIntent | RefundIntent;
+/** Open a Uniswap V4 or 1inch Aqua market on an EVM chain. */
+export interface EvmOpenMarketIntent {
+  action: "open-market";
+  chainId: number;
+  /** The account that pays the network fee, when it has to be paid. */
+  owner: string;
+  venue: "v4" | "aqua";
+  pair: [string, string];
+  /** In hundredths of a basis point: 500 is 0.05%. */
+  fee: number;
+  /** 1inch Aqua only, where the range is part of the market. Null on Uniswap V4. */
+  range: TickRange | null;
+  launchPriceUsd?: number;
+  /** The most native token you pay for the open, in its smallest unit. */
+  maxNetworkFee: string;
+}
+
+/** A pool configuration on Orca or Raydium, as `solanaPools` lists it. */
+export interface SolanaPoolChoice {
+  venue: "orca" | "raydium";
+  config: string;
+  tickSpacing: number;
+  feeTierIndex?: number;
+}
+
+/** Open an Orca or Raydium market on Solana. */
+export interface SolanaOpenMarketIntent {
+  action: "open-market";
+  chainId: number;
+  /** The wallet that signs and pays. */
+  owner: string;
+  pair: [string, string];
+  pool: SolanaPoolChoice;
+  /** The range to set the pool up for. */
+  range: TickRange;
+  launchPriceUsd?: number;
+}
+
+/** Create the asset vault of a token. */
+export interface CreateVaultIntent {
+  action: "create-vault";
+  chainId: number;
+  /** The wallet that signs and pays. */
+  owner: string;
+  asset: string;
+}
+
+/** Link a Solana wallet to the EVM account that provides the liquidity, so both sides' deposits count together. */
+export interface LinkIntent {
+  action: "link";
+  chainId: number;
+  /** The Solana wallet. It signs and pays. */
+  owner: string;
+  /** The EVM account the link names. Null removes the link. */
+  evmOwner: string | null;
+  /** Only when `evmOwner` is a Safe: a chain it is on. */
+  safeChainId?: number;
+}
+
+/** What one market on one chain gets from a commit across chains. */
+export type ChainCommitment = Omit<CommitIntent, "action" | "owner" | "solanaOwner">;
+
+/** Commit on several chains with one signature. */
+export interface MultiChainCommitIntent {
+  action: "multi-chain-commit";
+  /** The EVM account that provides the liquidity and signs. */
+  owner: string;
+  /** The Solana wallet linked to `owner`. Its deposits count together with the EVM ones. */
+  solanaOwner?: string;
+  commitments: ChainCommitment[];
+}
+
+export type Intent = LinkIntent | DepositIntent | WithdrawIntent | CommitIntent | SwapIntent | RefundIntent | SolanaOpenMarketIntent | CreateVaultIntent;
 
 /** One EVM call, as the API returned it. `value` is a decimal string and is always "0". */
 export interface EvmCall {
@@ -239,7 +347,45 @@ export interface PreparedSolana {
   chainId: number;
   owner: string;
   intent: Intent;
+  /** For a market that is already open, none. */
   steps: SolanaStep[];
+  /** Opening a market only. */
+  market?: SolanaMarketRef;
+}
+
+/** The market a Solana open is for, worked out from the pool you chose. */
+export interface SolanaMarketRef {
+  /** What `prepareCommit` takes. */
+  strategyId: string;
+  pool: string;
+  /**
+   * For a new pool: the square root of the price it starts at, in Q64.64, read from the transaction. It is token1 per
+   * token0 in smallest units, with the lower mint as token0. Aqua0 opens a pool at the market price. Check it before you sign.
+   */
+  startSqrtPrice?: string;
+  /** True when more transactions follow once these land. `execute` asks for them, checks them and signs them too. */
+  more: boolean;
+}
+
+/**
+ * Opening a market on an EVM chain. Your wallet signs one plain payment of the network fee, and Aqua0 then opens the
+ * market. A market that is already open takes no payment.
+ */
+export interface PreparedRequest {
+  kind: "request";
+  version: 1;
+  chainId: number;
+  intent: EvmOpenMarketIntent;
+  /** The market's id, worked out on your side. `prepareCommit` takes it. */
+  strategyId: string;
+  /** True when the market is already open, so `execute` has nothing to do. */
+  open?: boolean;
+  /** The network fee to pay first. The API names the address, and no chain read can confirm it. */
+  payment?: { to: Hex; value: string };
+  /** Payments already made for this market. */
+  payments?: Hex[];
+  /** With a payment: the last time to send it. */
+  expiresAt?: string;
 }
 
 /** A trade ready to sign. The typed data is built from these fields on your side, never taken from the API. */
@@ -263,23 +409,85 @@ export interface PreparedTrade {
   expiresAt: string;
 }
 
+/** One asset vault's part of a commit across chains, as it is signed. Numbers are decimal strings, times are unix seconds. */
+export interface EvmCommitEntry {
+  chainId: string;
+  vault: Hex;
+  lp: Hex;
+  /** The linked Solana wallet as 32 bytes. Zero leaves it as it is. */
+  solanaOwner: Hex;
+  seq: string;
+  deadline: string;
+  updates: { strategyId: string; position: number; amount: string; tickLower: number; tickUpper: number }[];
+}
+
+/** One Solana position's part of a commit across chains, as it is signed. */
+export interface SolanaCommitEntry {
+  program: Hex;
+  owner: Hex;
+  strategy: Hex;
+  index: number;
+  amount0: string;
+  amount1: string;
+  tickLower: number;
+  tickUpper: number;
+  seq: string;
+  deadline: string;
+}
+
+/**
+ * A commit across chains, ready to sign once. The typed data is built from these fields on your side. Nothing is sent
+ * from your wallet: Aqua0 sends it on every chain and pays the network fees.
+ */
+export interface PreparedMultiChainCommit {
+  kind: "multi-chain-commit";
+  version: 1;
+  /** The hash you sign. `multiChainCommitStatus` takes it. */
+  approvalId: Hex;
+  intent: MultiChainCommitIntent;
+  entries: { evm: EvmCommitEntry[]; solana: SolanaCommitEntry[] };
+  /** ISO time after which no chain takes it. */
+  expiresAt: string;
+}
+
+/** How a commit across chains stands on each chain. */
+export interface MultiChainCommitStatus {
+  approvalId: Hex;
+  owner: string;
+  /** ISO time after which no chain takes it. */
+  expiresAt: string;
+  chains: {
+    chainId: number;
+    /** `applied` is done. A `failed` chain can be sent again with `retryMultiChainCommit` until `expiresAt`. */
+    state: "pending" | "submitting" | "applied" | "failed" | "expired";
+    transaction?: string;
+    /** Why it failed. */
+    error?: string;
+  }[];
+}
+
 /** Transactions ready to sign, on an EVM chain or Solana. */
 export type PreparedTransactions = PreparedEvm | PreparedSolana;
 
-export type Prepared = PreparedTransactions | PreparedTrade;
+export type Prepared = PreparedTransactions | PreparedTrade | PreparedRequest | PreparedMultiChainCommit;
 
 /** What `verify` checked. */
 export interface VerificationReport {
-  kind: "evm" | "solana" | "trade";
+  kind: Prepared["kind"];
   /** One line per check that passed, in order. */
   checks: string[];
-  /** Solana only: what each step costs the owner in lamports, fee and rent, as decimal strings. */
+  /**
+   * Solana only: what each step costs the owner in lamports, fee and rent, as decimal strings. It is there only when your
+   * `solanaRpc` gave the rent rate. A Token-2022 account is counted at the largest size, so it can cost a little less.
+   */
   lamports?: string[];
+  /** Solana only: the figure held against your cost cap for each step. Without the live rent rate it is an upper bound, not the cost. */
+  maxLamports?: string[];
 }
 
 /** What `execute` did. */
 export interface ExecutionResult {
-  kind: "evm" | "solana" | "trade";
+  kind: Prepared["kind"];
   /**
    * `completed`: it landed, and a cross-chain or waiting swap was paid. The others are for those swaps only. `refunded`:
    * not paid, and your input came back. `expired`: it never took your input. `started`: still running, because
@@ -290,4 +498,10 @@ export interface ExecutionResult {
   steps: { index: number; id: string; requestId?: string }[];
   /** Cross-chain and waiting swaps only: the swap as last read. */
   trade?: Trade;
+  /** A commit across chains only: how it stands on each chain. */
+  commit?: MultiChainCommitStatus;
+  /** Opening a market only. `created` is false when it was open already. */
+  market?: { strategyId: string; created: boolean };
+  /** Creating an asset vault only. */
+  vault?: { asset: string; transaction: string };
 }

@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, expectTypeOf } from "vitest";
 import { Transport, parseRetryAfter } from "../src/client/http.js";
-import { AbortedError, Aqua0ApiError, NetworkError, RetriesExhaustedError, InvalidApiResponseError, isAqua0ApiError } from "../src/errors.js";
+import { AbortedError, Aqua0ApiError, NetworkError, RetriesExhaustedError, InvalidApiResponseError, isAqua0ApiError, type KnownApiErrorCode } from "../src/errors.js";
+import type { components } from "../src/generated/api.js";
 import { fixture, type Recorded } from "./helpers.js";
 
 const ok = (body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { status: 200, headers });
@@ -70,6 +71,15 @@ describe("error mapping", () => {
     const { fetch } = seq(new Response("oops", { status: 500, statusText: "Internal" }));
     const e = await new Transport({ fetch }).request({ method: "GET", path: "/x", policy: "submit" }).catch((x) => x);
     expect(e).toMatchObject({ code: "HTTP_500", status: 500 });
+  });
+});
+
+describe("the known error codes", () => {
+  it("are the ones the API's spec names, so a new spec brings its new codes", () => {
+    expectTypeOf<components["schemas"]["ErrorCode"]>().toExtend<KnownApiErrorCode>();
+    // Codes the API answers with that a hand-kept list had missed.
+    expectTypeOf<"CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" | "NO_BACKING" | "SWAP_TOO_LARGE" | "VAULT_CREATE_PENDING">().toExtend<KnownApiErrorCode>();
+    expectTypeOf<"NOT_A_CODE">().not.toExtend<KnownApiErrorCode>();
   });
 });
 

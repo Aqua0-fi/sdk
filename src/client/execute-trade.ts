@@ -1,9 +1,7 @@
 import {
-  Aqua0ApiError,
-  InvalidApiResponseError,
+  AbortedError,
   isAqua0ApiError,
   MissingSignerError,
-  NetworkError,
   PartialExecutionError,
   PreparedExpiredError,
   SafeTradeNotAllowedError,
@@ -19,7 +17,7 @@ import type { ExecutionResult, PreparedTrade, Trade } from "../types.js";
 import { checkTradeSignature, isSafeAccount, tradeTypedData } from "../verify/trade.js";
 import { executeEvm } from "./execute-evm.js";
 import type { Aqua0Client } from "./index.js";
-import { wait } from "./wait.js";
+import { follow, submitOnce } from "./submit.js";
 
 interface Options {
   evm?: EvmSigner;
@@ -71,7 +69,9 @@ export async function executeTrade(prepared: PreparedTrade, client: Aqua0Client,
   try {
     trade = await startOnce(context, () => client.advanced.submitTradeSignatures(tradeId, signatures, signal), () => true);
   } catch (error) {
-    return error instanceof TradeOutcomeUnknownError ? Promise.reject(error) : stop(error);
+    // The signatures may have arrived, so neither of these says that the swap was not started.
+    if (error instanceof TradeOutcomeUnknownError || error instanceof AbortedError) throw error;
+    return stop(error);
   }
   if (!fromSolana) return { kind: "trade", status: "started", steps, trade };
 
@@ -83,65 +83,40 @@ export async function executeTrade(prepared: PreparedTrade, client: Aqua0Client,
   return { kind: "trade", status: "started", steps: [{ index: 0, id: solanaTransactionId(signed) }], trade };
 }
 
-/**
- * One submit. When the answer is lost the trade is read instead of sending again. Only a read that shows the API never
- * took it leads to another submit, of the same signed bytes, so a trade can never start twice.
- */
-async function startOnce(
+/** One submit of a trade's signatures or payment. */
+function startOnce(
   context: { client: Aqua0Client; tradeId: string; expiresAt: string; options: Options },
   submit: () => Promise<Trade>,
   started: (trade: Trade) => boolean,
 ): Promise<Trade> {
   const { client, tradeId, expiresAt, options } = context;
-  for (;;) {
-    let lost: unknown;
-    try {
-      return await submit();
-    } catch (error) {
-      if (isAqua0ApiError(error, "CROSSCHAIN_TRADE_EXPIRED")) throw new PreparedExpiredError(tradeId, expiresAt);
-      const taken = isAqua0ApiError(error, "CROSSCHAIN_TRADE_SIGNED");
-      const unanswered = error instanceof NetworkError || error instanceof InvalidApiResponseError || (error instanceof Aqua0ApiError && [502, 503, 504].includes(error.status));
-      if (!taken && !unanswered) throw error;
-      lost = error;
-    }
-    await wait(options.pollIntervalMs, options.signal);
-    try {
-      const trade = await client.swapStatus({ tradeId }, options.signal);
-      if (started(trade)) return trade;
-    } catch (error) {
-      if (!isAqua0ApiError(error, "CROSSCHAIN_TRADE_NOT_FOUND")) throw new TradeOutcomeUnknownError(tradeId, { cause: error });
-    }
-    if (Date.now() >= Date.parse(expiresAt)) throw new TradeOutcomeUnknownError(tradeId, { cause: lost });
-  }
+  return submitOnce({
+    submit,
+    read: () => client.swapStatus({ tradeId }, options.signal),
+    started,
+    notFound: "CROSSCHAIN_TRADE_NOT_FOUND",
+    refused: (error) => (isAqua0ApiError(error, "CROSSCHAIN_TRADE_EXPIRED") ? new PreparedExpiredError(tradeId, expiresAt) : isAqua0ApiError(error, "CROSSCHAIN_TRADE_SIGNED") ? "taken" : undefined),
+    unknown: (cause) => new TradeOutcomeUnknownError(tradeId, { cause }),
+    expiresAt,
+    signal: options.signal,
+    pollIntervalMs: options.pollIntervalMs,
+  });
 }
 
 /** How long after its refund time an automatic refund may take before waiting ends. */
 const LATE_REFUND_SECONDS = 15 * 60;
-/** One status read, retries included, ends after this long, so an API that is down cannot hold the wait past the refund time. */
-const READ_LIMIT_MS = 60_000;
-/** Reads that may fail in a row while a swap runs. */
-const FAILED_READS = 10;
+const ENDED = new Set<Trade["status"]>(["paid", "refunded", "expired"]);
 
 /** Reads a started swap until it is paid, refunded or expired, or its refund is late. */
 export async function waitForPayout(started: ExecutionResult, refundAfter: number, client: Aqua0Client, options: { signal?: AbortSignal; pollIntervalMs: number; onStatus?: (trade: Trade) => void }): Promise<ExecutionResult> {
-  let trade = started.trade!;
-  let failed = 0;
-  for (;;) {
-    if (failed === 0) options.onStatus?.(trade);
-    if (trade.status === "paid") return { ...started, status: "completed", trade };
-    if (trade.status === "refunded" || trade.status === "expired") return { ...started, status: trade.status, trade };
-    if (Date.now() / 1000 > refundAfter + LATE_REFUND_SECONDS) return { ...started, trade };
-    await wait(options.pollIntervalMs, options.signal);
-    try {
-      const limit = AbortSignal.timeout(READ_LIMIT_MS);
-      trade = await client.swapStatus({ tradeId: trade.tradeId }, options.signal ? AbortSignal.any([options.signal, limit]) : limit);
-      failed = 0;
-    } catch (error) {
-      if (options.signal?.aborted) throw error;
-      // It is running, so failed reads must not look like a failed swap.
-      if (++failed === FAILED_READS) throw new TradeOutcomeUnknownError(trade.tradeId, { cause: error });
-    }
-  }
+  const trade = await follow(started.trade!, {
+    read: (signal) => client.swapStatus({ tradeId: started.trade!.tradeId }, signal),
+    done: (t) => ENDED.has(t.status) || Date.now() / 1000 > refundAfter + LATE_REFUND_SECONDS,
+    unknown: (cause) => new TradeOutcomeUnknownError(started.trade!.tradeId, { cause }),
+    ...options,
+  });
+  const { status } = trade;
+  return { ...started, ...(status === "paid" ? { status: "completed" } : status === "refunded" || status === "expired" ? { status } : {}), trade };
 }
 
 /** True when the paying account is a Safe, asked before a trade is prepared for it. */

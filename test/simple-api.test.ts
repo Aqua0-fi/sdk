@@ -146,19 +146,25 @@ describe("one prepareSwap", () => {
   it("never waits on a refusal that more liquidity would not lift", async () => {
     const refusal = (code?: string) => ok({ best: null, routes: code ? [{ error: { code, message: "No." } }] : [] });
     const pair = { srcChainId: 8453, dstChainId: 8453, tokenIn: USDC, tokenOut: same.tokenOut, amountIn: 1n, allowWaiting: true };
-    for (const code of ["PRICE_IMPACT_ABOVE_MAX", "MIN_TRADE_SIZE", "STRATEGY_PAUSED", undefined]) {
+    for (const code of ["PRICE_IMPACT_ABOVE_MAX", "POOL_OFF_MARKET", "RANGE_REFILLING", "MIN_TRADE_SIZE", "STRATEGY_PAUSED", undefined]) {
       const { aqua0, requests } = clientWith({ [QUOTE]: refusal(code) });
       await expect(aqua0.prepareSwap({ ...same, allowWaiting: true }), code).rejects.toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: false });
       await expect(aqua0.swapQuote(pair), code).resolves.toMatchObject({ kind: "instant" });
       expect(requests.map((r) => r.path)).toEqual(["/api/swap/quote", "/api/swap/quote"]);
     }
-    for (const code of ["NOT_ENOUGH_BACKING", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]) {
+    for (const code of ["NOT_ENOUGH_BACKING", "AQUA_ONE_WAY", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]) {
       const { aqua0, requests } = clientWith({ [QUOTE]: refusal(code), [PREPARE]: ok(f.cases.evmToEvm.response) });
       await expect(aqua0.prepareSwap({ ...same, allowWaiting: true }), code).rejects.toBeTruthy();
-      expect(requests[1]!.body, code).toMatchObject({ srcChainId: 8453, dstChainId: 8453 });
+      expect(requests[1]?.body, code).toMatchObject({ srcChainId: 8453, dstChainId: 8453 });
+      const quoted = clientWith({ [QUOTE]: [refusal(code), ok({ waits: true })] });
+      await expect(quoted.aqua0.swapQuote(pair), code).resolves.toMatchObject({ kind: "trade", data: { waits: true } });
+      const off = clientWith({ [QUOTE]: refusal(code) });
+      await expect(off.aqua0.prepareSwap(same), code).rejects.toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: true });
+      await expect(off.aqua0.swapQuote({ ...pair, allowWaiting: false }), code).resolves.toMatchObject({ kind: "instant" });
+      expect(off.requests, code).toHaveLength(2);
     }
   });
-  it("waits on Solana too, where a quote with no route is an API error", async () => {
+  it("waits on Solana too, where the API refuses a quote with no route", async () => {
     const refusal = (details: object) => ok({ code: "SWAP_TOO_LARGE", message: "Too large.", details }, 409);
     const solanaWallet = await generateKeyPairSigner();
     const pair = { srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.myrcSolana!, tokenOut: f.tokens.usdcSolana!, amountIn: 200_000_000n };
@@ -170,19 +176,41 @@ describe("one prepareSwap", () => {
     const short = client({ [QUOTE]: [refusal({ backingShort: true }), ok({ waits: true }), refusal({ backingShort: true }), refusal({ backingShort: true }), refusal({ backingShort: true })], [PREPARE]: ok({}) });
     await expect(short.aqua0.swapQuote({ ...pair, allowWaiting: true })).resolves.toMatchObject({ kind: "trade", data: { waits: true } });
     expect(short.requests[1]!.body).toMatchObject({ srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID });
-    await expect(short.aqua0.swapQuote(pair)).rejects.toMatchObject({ code: "SWAP_TOO_LARGE" });
+    await expect(short.aqua0.swapQuote(pair)).resolves.toMatchObject({ kind: "instant", data: { best: null, refusal: { code: "SWAP_TOO_LARGE" } } });
     await expect(short.aqua0.prepareSwap(swap)).rejects.toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: true, cause: { code: "SWAP_TOO_LARGE" } });
     await expect(short.aqua0.prepareSwap({ ...swap, allowWaiting: true })).rejects.toBeTruthy();
     expect(short.requests.at(-1)!.body).toMatchObject({ srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, trader: trader.address, solanaOwner: solanaWallet.address });
     const other = client({ [QUOTE]: [refusal({}), refusal({})] });
-    await expect(other.aqua0.swapQuote({ ...pair, allowWaiting: true })).rejects.toMatchObject({ code: "SWAP_TOO_LARGE" });
+    await expect(other.aqua0.swapQuote({ ...pair, allowWaiting: true })).resolves.toMatchObject({ kind: "instant", data: { best: null } });
     await expect(other.aqua0.prepareSwap({ ...swap, allowWaiting: true })).rejects.toMatchObject({ name: "Aqua0ApiError", code: "SWAP_TOO_LARGE" });
     expect(other.requests.map((r) => r.path)).toEqual(["/api/swap/quote", "/api/swap/quote"]);
+  });
+  it("answers a null best with the reason on Solana, in either form the API refuses in", async () => {
+    const pair = { srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.myrcSolana!, tokenOut: f.tokens.usdcSolana!, amountIn: 5n };
+    const quote = (answer: FakeRoute | FakeRoute[], over: object = {}) => clientWith({ [QUOTE]: answer }).aqua0.swapQuote({ ...pair, ...over });
+    const refusal = { code: "NO_BACKING", message: "No quote right now.", details: { backingShort: true } };
+    const filled = { chainId: SOLANA_CHAIN_ID, tokenIn: pair.tokenIn, tokenOut: pair.tokenOut, tradeType: "exactIn", slippageBps: 50, maxPriceImpactBps: 500, best: null, routes: [], refusal };
+    const documented = ok(filled);
+    const thrown = ok(refusal, 409);
+    for (const answer of [thrown, documented]) {
+      await expect(quote(answer)).resolves.toMatchObject({ kind: "instant", data: filled });
+      await expect(quote([answer, ok({ waits: true })], { allowWaiting: true })).resolves.toMatchObject({ kind: "trade", data: { waits: true } });
+      const nothing = ok({ code: "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY", message: "None.", details: { reason: "fills-here" } }, 422);
+      await expect(quote([answer, nothing], { allowWaiting: true })).resolves.toMatchObject({ kind: "instant", data: { best: null, refusal } });
+    }
+    await expect(quote(thrown, { slippageBps: 10 })).resolves.toMatchObject({ data: { slippageBps: 10, maxPriceImpactBps: 500 } });
+    for (const code of ["MIN_TRADE_SIZE", "PRICE_IMPACT_ABOVE_MAX"]) await expect(quote(ok({ code, message: "No." }, 400))).resolves.toMatchObject({ data: { best: null, refusal: { code } } });
+    // A request the API could not judge is still an error.
+    for (const [status, code] of [[400, "VALIDATION_ERROR"], [404, "NOT_FOUND"], [422, "NOT_CONFIGURED"]] as const) await expect(quote(ok({ code, message: "No." }, status)), code).rejects.toMatchObject({ code });
+  });
+  it("still passes on an EVM quote the API refuses as a whole", async () => {
+    const { aqua0 } = clientWith({ [QUOTE]: ok({ code: "NO_BACKING", message: "No." }, 409) });
+    await expect(aqua0.swapQuote({ srcChainId: 8453, dstChainId: 8453, tokenIn: USDC, tokenOut: same.tokenOut, amountIn: 1n })).rejects.toMatchObject({ code: "NO_BACKING" });
   });
   it("refuses an option that would do nothing, before any request", async () => {
     const { aqua0, requests } = clientWith({});
     const refused: [object, string][] = [
-      [{ ...cross, slippageBps: 50 }, "slippageBps"], [{ ...cross, maxPriceImpactBps: 50 }, "maxPriceImpactBps"], [{ ...cross, route: { venue: "v4", poolId: "0x" } }, "route"], [{ ...cross, trader: f.recipient }, "trader"],
+      [{ ...cross, slippageBps: 50 }, "slippageBps"], [{ ...cross, route: { venue: "v4", poolId: "0x" } }, "route"], [{ ...cross, trader: f.recipient }, "trader"],
       [{ ...same, venue: "v4" }, "venue"], [{ ...same, fee: 100 }, "fee"], [{ ...same, maxRefundSeconds: 600 }, "maxRefundSeconds"], [{ ...same, trader: f.recipient }, "trader"],
       [{ ...same, allowWaiting: true, route: { venue: "v4", poolId: "0x" } }, "route"], [{ ...same, allowWaiting: true, trader: f.recipient }, "trader"],
       [{ ...cross, dstChainId: undefined }, "dstChainId"], [{ ...cross, srcChainId: undefined }, "srcChainId"],
@@ -203,6 +231,21 @@ describe("one prepareSwap", () => {
     expect(made.requests[0]!.body).toMatchObject({ trader: trader.address, recipient: solanaWallet.address });
     await expect(both.prepareSwap({ ...cross, srcChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.usdcSolana, recipient: undefined })).rejects.toBeTruthy();
     expect(made.requests[1]!.body).toMatchObject({ trader: trader.address, recipient: trader.address, solanaOwner: solanaWallet.address });
+  });
+  it("sends your price impact limit with a cross-chain or waiting swap, and none when you set none", async () => {
+    const { aqua0, requests } = clientWith({ [QUOTE]: SHORT, [PREPARE]: ok({}) });
+    const limits = async (run: () => Promise<unknown>) => {
+      requests.length = 0;
+      await run().catch(() => undefined);
+      return requests.map((r) => (r.body as { maxPriceImpactBps?: number }).maxPriceImpactBps);
+    };
+    expect(await limits(() => aqua0.prepareSwap({ ...cross, maxPriceImpactBps: 300 }))).toEqual([300]);
+    expect(await limits(() => aqua0.prepareSwap(cross))).toEqual([undefined]);
+    expect(await limits(() => aqua0.prepareSwap({ ...same, allowWaiting: true, maxPriceImpactBps: 300 }))).toEqual([300, 300]);
+    expect(await limits(() => aqua0.prepareSwap({ ...same, allowWaiting: true }))).toEqual([undefined, undefined]);
+    const pair = { tokenIn: USDC, tokenOut: same.tokenOut, srcChainId: 8453, dstChainId: 42161, amountIn: 1n };
+    expect(await limits(() => aqua0.swapQuote({ ...pair, maxPriceImpactBps: 300 }))).toEqual([300]);
+    expect(await limits(() => aqua0.swapQuote(pair))).toEqual([undefined]);
   });
   it("quotes both kinds the same way", async () => {
     const pair = { tokenIn: USDC, tokenOut: same.tokenOut, srcChainId: 8453, dstChainId: 8453, amountIn: 1n };
@@ -283,7 +326,38 @@ describe("reads", () => {
     await expect(aqua0.markets()).resolves.toEqual({ evm: { markets: [] }, solana: { strategies: [] } });
     await aqua0.feeYield();
     expect(requests).toHaveLength(4);
-    expect(() => aqua0.positions("11111111111111111111111111111111")).toThrow("SOLANA_CHAIN_ID");
+  });
+  it("keep Solana out of the EVM part, which its own read answers", async () => {
+    const chains = [{ chainId: 8453, markets: [] }, { chainId: SOLANA_CHAIN_ID, markets: [] }];
+    const { fetch } = fakeFetch({
+      "GET /api/vaults/markets/all": ok({ chains, failedChainIds: [], pendingChainIds: [SOLANA_CHAIN_ID] }),
+      "GET /api/solana/strategies": ok({ strategies: [] }),
+      "GET /api/vaults/fee-yield/all": ok({ chains, failedChainIds: [137, SOLANA_CHAIN_ID] }),
+      "GET /api/solana/strategies/fee-yield": ok({}),
+    });
+    const aqua0 = createAqua0Client({ fetch });
+    expect((await aqua0.markets()).evm).toEqual({ chains: [chains[0]], failedChainIds: [] });
+    expect((await aqua0.feeYield()).evm).toEqual({ chains: [chains[0]], failedChainIds: [137] });
+  });
+  it("answer for Solana where they answer for an EVM chain", async () => {
+    const owner = "11111111111111111111111111111111";
+    const { fetch, requests } = fakeFetch({
+      "GET /api/tokens": ok({ tokens: [{ symbol: "USDC", decimals: 6 }] }),
+      "GET /api/solana/prices": ok({ prices: [{ mint: owner, priceUsd: 1 }] }),
+      "GET /api/vaults/pools": ok({ pools: [] }),
+      "GET /api/vaults/strategies/marketplace": ok({ strategies: [] }),
+      [`GET /api/vaults/positions/all/${owner}`]: ok({ chains: [] }),
+      [`GET /api/vaults/commitments/all/${owner}`]: ok({ chains: [] }),
+    });
+    const aqua0 = createAqua0Client({ fetch });
+    expect((await aqua0.tokens(SOLANA_CHAIN_ID)).data).toEqual({ tokens: [{ symbol: "USDC", decimals: 6 }], prices: [{ mint: owner, priceUsd: 1 }] });
+    await aqua0.pools(SOLANA_CHAIN_ID);
+    await aqua0.strategies(SOLANA_CHAIN_ID);
+    await aqua0.positions(owner);
+    await aqua0.commitments(owner);
+    expect(requests.map((r) => r.path)).toContain(`/api/vaults/pools?chainId=${SOLANA_CHAIN_ID}`);
+    expect(requests.map((r) => r.path)).toContain(`/api/vaults/strategies/marketplace?chainId=${SOLANA_CHAIN_ID}`);
+    expect(() => aqua0.positions("not an address")).toThrow();
   });
   it("look up one swap by transaction or trade id, and a wallet's history", async () => {
     const { fetch, requests } = fakeFetch({ [READ]: ok({ status: "paid" }), "GET /api/swap/status/8453/0xab": ok({ status: "SETTLED" }), [`GET /api/swap/history/${f.trader}`]: ok({ swaps: [], nextCursor: null }) });

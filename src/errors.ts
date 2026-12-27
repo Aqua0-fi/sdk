@@ -2,6 +2,8 @@
  * Every error the SDK throws. Each failure mode has its own class, so you can branch with `instanceof`.
  * API refusals are one class, `Aqua0ApiError`, keyed on the API's `code`.
  */
+import type { components } from "./generated/api.js";
+import type { MultiChainCommitStatus } from "./types.js";
 
 /** Base class for every SDK error. */
 export class Aqua0Error extends Error {
@@ -11,56 +13,19 @@ export class Aqua0Error extends Error {
   }
 }
 
-/** Codes the API documents for the flows this SDK covers. Any other string can still arrive. */
-export type KnownApiErrorCode =
-  | "VALIDATION_ERROR"
-  | "NOT_FOUND"
-  | "VAULT_PAUSED"
-  | "VAULT_MISMATCH"
-  | "MAINTENANCE"
-  | "ONE_SIDED_COMMITMENT"
-  | "INVALID_RANGE"
-  | "RANGE_EXCLUDES_PRICE"
-  | "ASSET_NOT_IN_PAIR"
-  | "UNKNOWN_STRATEGY"
-  | "NO_PRINCIPAL"
-  | "CONCENTRATED_ONLY"
-  | "BACKING_BELOW_MINIMUM"
-  | "BACKING_UNPRICED"
-  | "REQUEST_EXPIRED"
-  | "SIGNED_TRANSACTION_REJECTED"
-  | "SUBMIT_REFUSED"
-  | "TOKEN_ACCOUNT_BLOCKED"
-  | "FEE_SHORTFALL"
-  | "PRINCIPAL_BELOW_MINIMUM"
-  | "VAULT_FULL"
-  | "PRICE_IMPACT_ABOVE_MAX"
-  | "PRICE_MOVED"
-  | "BOUND_TOO_LOOSE"
-  | "ROUTE_UNAVAILABLE"
-  | "NOT_ENOUGH_BACKING"
-  | "RANGE_REFILLING"
-  | "POOL_OFF_MARKET"
-  | "MIN_TRADE_SIZE"
-  | "BACKING_RESERVATION_CONFLICT"
-  | "REQUEST_CONFLICT"
-  | "CROSSCHAIN_ABOVE_MAX_IN"
-  | "CROSSCHAIN_NO_MARKET"
-  | "CROSSCHAIN_BALANCE"
-  | "CROSSCHAIN_PERMIT2_ALLOWANCE"
-  | "CROSSCHAIN_BAD_SIGNATURE"
-  | "CROSSCHAIN_BAD_TRANSACTION"
-  | "CROSSCHAIN_TRADE_SIGNED"
-  | "CROSSCHAIN_TRADE_EXPIRED"
-  | "CROSSCHAIN_TRADE_NOT_FOUND"
-  | "CROSSCHAIN_UNAVAILABLE"
-  | "RATE_LIMITED";
+/**
+ * The codes the API's own spec lists. Any other string can still arrive. `RATE_LIMITED` and `VAULT_FULL` are not in the
+ * spec, and stay here so code that names them compiles.
+ */
+export type KnownApiErrorCode = components["schemas"]["ErrorCode"] | "RATE_LIMITED" | "VAULT_FULL";
 
 /** The API refused a request. Branch on `code`, never on `message`. */
 export class Aqua0ApiError extends Aqua0Error {
   override readonly name: string = "Aqua0ApiError";
   readonly status: number;
   readonly code: KnownApiErrorCode | (string & {});
+  /** The API's own message, without the request in front of it. */
+  readonly apiMessage: string;
   readonly details: Record<string, unknown> | undefined;
   readonly requestId: string | undefined;
   readonly retryAfterSeconds: number | undefined;
@@ -79,6 +44,7 @@ export class Aqua0ApiError extends Aqua0Error {
     super(`${init.method} ${init.path} failed with ${init.status} ${init.code}: ${init.message}`);
     this.status = init.status;
     this.code = init.code;
+    this.apiMessage = init.message;
     this.details = init.details;
     this.requestId = init.requestId;
     this.retryAfterSeconds = init.retryAfterSeconds;
@@ -102,7 +68,7 @@ export class NetworkError extends Aqua0Error {
   }
 }
 
-/** Your AbortSignal fired. Nothing more is sent after this. */
+/** Your AbortSignal fired. Nothing more is sent after this, but a step that was already sent can still land. */
 export class AbortedError extends Aqua0Error {
   override readonly name: string = "AbortedError";
   constructor(options?: { cause?: unknown }) {
@@ -115,7 +81,7 @@ export class RetriesExhaustedError extends Aqua0Error {
   override readonly name: string = "RetriesExhaustedError";
   readonly attempts: number;
   constructor(attempts: number, cause: unknown) {
-    super(`Gave up after ${attempts} attempts. The last failure is in cause.`, { cause });
+    super(`Gave up after ${attempts} attempt${attempts === 1 ? "" : "s"}. The last one failed with: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
     this.attempts = attempts;
   }
 }
@@ -274,15 +240,23 @@ export class UnexpectedInstructionError extends VerificationError {
   override readonly name: string = "UnexpectedInstructionError";
 }
 
-/** A Solana transaction would cost the owner more lamports than the cap you set. */
+/** A Solana transaction would cost the owner more lamports than the cap you set, or could when `upperBound` is true. */
 export class SolanaCostAboveCapError extends VerificationError {
   override readonly name: string = "SolanaCostAboveCapError";
   readonly lamports: bigint;
   readonly maxLamports: bigint;
-  constructor(lamports: bigint, maxLamports: bigint) {
-    super("lamports", `The transaction costs your wallet ${lamports} lamports, above the cap of ${maxLamports}.`);
+  /** True when the rent rate could not be read, so `lamports` is an upper bound and not the cost. */
+  readonly upperBound: boolean;
+  constructor(lamports: bigint, maxLamports: bigint, upperBound = false) {
+    super(
+      "lamports",
+      upperBound
+        ? `The transaction could cost your wallet up to ${lamports} lamports, above the cap of ${maxLamports}. This is an upper bound, because the rent rate was not read. Pass solanaRpc to createAqua0Client, or check that it answers.`
+        : `The transaction costs your wallet ${lamports} lamports, above the cap of ${maxLamports}.`,
+    );
     this.lamports = lamports;
     this.maxLamports = maxLamports;
+    this.upperBound = upperBound;
   }
 }
 
@@ -291,15 +265,24 @@ export class SolanaTransactionModifiedError extends VerificationError {
   override readonly name: string = "SolanaTransactionModifiedError";
 }
 
-/** One step of an execution failed. `completed` lists the steps that already landed. */
+/**
+ * One step of an execution failed. `completed` lists the steps that already landed. When `outcomeUnknown` is true the
+ * step may have landed too, so look it up before you prepare again.
+ */
 export class ExecutionError extends Aqua0Error {
   override readonly name: string = "ExecutionError";
   readonly stepIndex: number;
   readonly completed: readonly ExecutedStep[];
-  constructor(message: string, stepIndex: number, completed: readonly ExecutedStep[], options?: { cause?: unknown }) {
+  /** The step's own transaction, when its id is known but its outcome could not be read. */
+  readonly sent: string | undefined;
+  /** True when the step was sent or may have been, and how it ended could not be read. */
+  readonly outcomeUnknown: boolean;
+  constructor(message: string, stepIndex: number, completed: readonly ExecutedStep[], options?: { cause?: unknown; sent?: string; outcomeUnknown?: boolean }) {
     super(message, options);
     this.stepIndex = stepIndex;
     this.completed = completed;
+    this.sent = options?.sent;
+    this.outcomeUnknown = options?.outcomeUnknown ?? false;
   }
 }
 
@@ -310,6 +293,21 @@ export class TransactionRevertedError extends ExecutionError {
   constructor(hash: string, stepIndex: number, completed: readonly ExecutedStep[]) {
     super(`Step ${stepIndex} reverted on chain (${hash}). Later steps were not sent.`, stepIndex, completed);
     this.hash = hash;
+  }
+}
+
+/**
+ * The wallet cancelled the transaction or sent another call in its place, so this step did not land and never will.
+ * Later steps were not sent. `replacedBy` is the transaction that landed instead.
+ */
+export class TransactionReplacedError extends ExecutionError {
+  override readonly name: string = "TransactionReplacedError";
+  readonly hash: string;
+  readonly replacedBy: string;
+  constructor(hash: string, replacedBy: string, stepIndex = 0, completed: readonly ExecutedStep[] = []) {
+    super(`Step ${stepIndex} did not land: your wallet cancelled ${hash} or replaced it with another call, which landed as ${replacedBy}. Later steps were not sent.`, stepIndex, completed);
+    this.hash = hash;
+    this.replacedBy = replacedBy;
   }
 }
 
@@ -342,7 +340,7 @@ export class PartialExecutionError extends ExecutionError {
 }
 
 /** Refusals more liquidity would lift. */
-const SHORT_OF_LIQUIDITY = new Set(["NOT_ENOUGH_BACKING", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]);
+const SHORT_OF_LIQUIDITY = new Set(["NOT_ENOUGH_BACKING", "AQUA_ONE_WAY", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]);
 
 /** No market can fill this swap now. `reasons` holds the API's refusal for each market, and `shortOfLiquidity` says more liquidity would lift one. */
 export class NoSwapRouteError extends Aqua0Error {
@@ -353,6 +351,37 @@ export class NoSwapRouteError extends Aqua0Error {
     super(`No market can fill this swap now${reasons[0] ? `: ${reasons[0].message}` : "."}${short ? " Try a smaller amount, or set allowWaiting: true to let it wait for liquidity from other chains." : ""}`, options);
     this.reasons = reasons;
     this.shortOfLiquidity = short;
+  }
+}
+
+/** Opening this market costs a network fee above your `maxNetworkFee`. Nothing was sent. */
+export class NetworkFeeAboveMaxError extends Aqua0Error {
+  override readonly name: string = "NetworkFeeAboveMaxError";
+  /** In the native token's smallest unit. */
+  readonly amount: string;
+  readonly maxNetworkFee: string;
+  constructor(amount: string, maxNetworkFee: string, symbol = "native token") {
+    super(`Opening this market takes a payment of ${amount} in the smallest unit of ${symbol}, above your maxNetworkFee of ${maxNetworkFee}. Raise it to accept. Nothing was sent.`);
+    this.amount = amount;
+    this.maxNetworkFee = maxNetworkFee;
+  }
+}
+
+/**
+ * The market is not known to be open. Payments already sent still count toward it for 24 hours: prepare the same market
+ * again with `payments` and nothing is paid twice. `cause` is the failure.
+ */
+export class MarketNotOpenedError extends Aqua0Error {
+  override readonly name: string = "MarketNotOpenedError";
+  readonly strategyId: string;
+  readonly payments: readonly `0x${string}`[];
+  constructor(strategyId: string, payments: readonly `0x${string}`[], options?: { cause?: unknown }) {
+    const { cause } = options ?? {};
+    const why = cause instanceof Error ? ` ${cause.message}` : "";
+    const lost = cause instanceof ExecutionError && cause.outcomeUnknown && cause.sent === undefined ? " If your wallet shows the payment, prepare again with its hash in payments, so you do not pay twice." : "";
+    super(`Market ${strategyId} is not open yet.${payments.length > 0 ? ` You paid with ${payments.join(", ")}. Prepare it again with these as payments, so you do not pay twice.` : ""}${why}${lost}`, options);
+    this.strategyId = strategyId;
+    this.payments = payments;
   }
 }
 
@@ -414,7 +443,31 @@ export class TradeOutcomeUnknownError extends Aqua0Error {
   }
 }
 
-/** A swap's refund cannot be claimed now. `reason` says why. */
+/** A commit across chains was sent, but how it ended could not be read. Read `multiChainCommitStatus(approvalId)` before you prepare another. `cause` is the lost answer. */
+export class CommitOutcomeUnknownError extends Aqua0Error {
+  override readonly name: string = "CommitOutcomeUnknownError";
+  readonly approvalId: string;
+  constructor(approvalId: string, options?: { cause?: unknown }) {
+    super(`Commit ${approvalId} was sent, but its outcome could not be read. It may be running. Read multiChainCommitStatus("${approvalId}") before preparing another.`, options);
+    this.approvalId = approvalId;
+  }
+}
+
+/** A commit across chains did not land on every chain. The chains that are `applied` keep it. `commit` says how each one stands. */
+export class CommitIncompleteError extends Aqua0Error {
+  override readonly name: string = "CommitIncompleteError";
+  readonly commit: MultiChainCommitStatus;
+  constructor(commit: MultiChainCommitStatus) {
+    const missed = commit.chains.filter((c) => c.state !== "applied").map((c) => `chain ${c.chainId} ${c.state}${c.error ? ` (${c.error})` : ""}`);
+    super(`The commit did not land everywhere: ${missed.join(", ")}. Send a failed chain again with retryMultiChainCommit until ${commit.expiresAt}, or prepare a new commit.`);
+    this.commit = commit;
+  }
+}
+
+/**
+ * A swap's refund cannot be claimed now. `reason` says why: its refund time has not come, it already paid out or was
+ * refunded (`settled`), or the chain holds no tokens for it (`not-found`), because it never started or already ended.
+ */
 export class RefundNotAvailableError extends Aqua0Error {
   override readonly name: string = "RefundNotAvailableError";
   readonly tradeId: string;
@@ -422,7 +475,7 @@ export class RefundNotAvailableError extends Aqua0Error {
   /** Unix seconds from which the refund opens, when it is too early. */
   readonly refundAfter: number | undefined;
   constructor(tradeId: string, reason: "too-early" | "settled" | "not-found", refundAfter?: number) {
-    const why = { "too-early": `it opens at ${refundAfter ? new Date(refundAfter * 1000).toISOString() : "its refund time"}`, settled: "the swap already paid out or was refunded", "not-found": "the chain holds no open input for it" };
+    const why = { "too-early": `a refund opens at ${refundAfter ? new Date(refundAfter * 1000).toISOString() : "its refund time"}, if the swap still holds your tokens then`, settled: "the swap already paid out or was refunded", "not-found": "the chain holds none of your tokens for it, so it never started or it already ended" };
     super(`Swap ${tradeId} cannot be refunded now: ${why[reason]}. Nothing was signed.`);
     this.tradeId = tradeId;
     this.reason = reason;

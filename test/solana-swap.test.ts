@@ -6,7 +6,7 @@ import { InvalidInputError, SolanaCostAboveCapError, UnexpectedCallCountError, V
 import { createAqua0Client } from "../src/index.js";
 import type { PreparedSolana, SwapIntent } from "../src/types.js";
 import { associatedTokenAccount, SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM, verifySolanaPrepared } from "../src/verify/solana.js";
-import { FILLER, ataCreate, build, closeIx, computeLimit, computePrice, fillIx, quoteCheckIx, randomAddress, strategyOf, syncNativeIx, transferSolIx, type FillSpec } from "./solana-builders.js";
+import { FILLER, ataCreate, build, closeIx, computeLimit, computePrice, fakeSolanaRpc, fillIx, quoteCheckIx, randomAddress, strategyOf, syncNativeIx, transferSolIx, type FillSpec } from "./solana-builders.js";
 import { generateKeyPairSigner } from "@solana/kit";
 import { fakeFetch, signedBy } from "./helpers.js";
 
@@ -63,6 +63,22 @@ describe("a Solana swap passes as the API builds it", () => {
     await refuse([await ataCreate(owner, owner, SOL), transferSolIx(owner, wsol, 5n), syncNativeIx(wsol), ...fillBuy], buy);
     // A token swap closes nothing.
     await refuse([...(await plain()), closeIx(await associatedTokenAccount(owner, SPL_TOKEN_PROGRAM, MYRC), owner, owner)]);
+  });
+  it("counts rent sent ahead of a wrapped SOL account once, and any part above the live rent as cost", async () => {
+    const wsol = await associatedTokenAccount(owner, SPL_TOKEN_PROGRAM, SOL);
+    const bytes = Buffer.alloc(17);
+    bytes.writeBigUInt64LE(2_575n, 0);
+    bytes.writeDoubleLE(1, 8);
+    const rpc = fakeSolanaRpc({ SysvarRent111111111111111111111111111111111: { owner: "Sysvar1111111111111111111111111111111111111", data: [bytes.toString("base64"), "base64"] } });
+    const cost = async (ahead: bigint) => {
+      const ixs = [transferSolIx(owner, wsol, 1_000_000n + ahead), await ataCreate(owner, owner, SOL), quoteCheckIx(), await fillIx({ ...spec, mintIn: SOL, mintOut: USDC }), closeIx(wsol, owner, owner)];
+      return BigInt((await verifySolanaPrepared(prepared(build(ixs, owner), intent({ tokenIn: SOL, tokenOut: USDC })), rpc)).lamports![0]!);
+    };
+    const rent = 293n * 2_575n;
+    const least = await cost(rent);
+    expect(least).toBe(await cost(0n));
+    expect((await cost(2_039_280n)) - least).toBe(2_039_280n - rent);
+    await expect(cost(2_039_281n)).rejects.toBeInstanceOf(VerificationError);
   });
   it("paying out a Token-2022 token", async () => {
     await check([await ataCreate(owner, owner, MYRC, TOKEN_2022_PROGRAM), quoteCheckIx(), await fillIx({ ...spec, tokenProgramOut: TOKEN_2022_PROGRAM })]);

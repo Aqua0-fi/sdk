@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Deposit with your browser wallet</title>
+  </head>
+  <body>
+    <button id="connect">Connect wallet</button>
+    <label>USDC on Base <input id="amount" value="25" inputmode="decimal" /></label>
+    <button id="check" disabled>Check deposit</button>
+    <button id="send" disabled>Send deposit</button>
+    <pre id="log"></pre>
+    <script type="module" src="./browser-wallet.ts"></script>
+  </body>
+</html>

@@ -209,6 +209,27 @@ export const ADDRESS_SNAPSHOT = {
           "program"
         ]
       },
+      "link_remote": {
+        "discriminator": [
+          220,
+          220,
+          3,
+          128,
+          16,
+          71,
+          255,
+          54
+        ],
+        "dataLength": 48,
+        "accounts": [
+          "owner",
+          "link",
+          "system_program",
+          "payer",
+          "event_authority",
+          "program"
+        ]
+      },
       "extend_ledger": {
         "discriminator": [
           234,
@@ -249,6 +270,31 @@ export const ADDRESS_SNAPSHOT = {
           "pool",
           "guard",
           "strategy",
+          "system_program",
+          "event_authority",
+          "program"
+        ]
+      },
+      "create_vault": {
+        "discriminator": [
+          29,
+          237,
+          247,
+          208,
+          193,
+          82,
+          54,
+          135
+        ],
+        "dataLength": 8,
+        "accounts": [
+          "creator",
+          "config",
+          "mint",
+          "token_program",
+          "vault",
+          "vault_token_account",
+          "ledger",
           "system_program",
           "event_authority",
           "program"

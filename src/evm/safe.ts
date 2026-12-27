@@ -4,6 +4,7 @@ import { concatHex, decodeFunctionResult, encodeFunctionData, encodePacked, getA
 import { getEvmChainAddresses } from "../addresses/index.js";
 import type { EvmReader } from "../context.js";
 import { BadSignatureError, InvalidInputError, PreparedExpiredError, SafeSignaturesMissingError, TypedDataNotSupportedError, VerificationError } from "../errors.js";
+import { beforeSending } from "../send-outcome.js";
 import type { EvmSigner, EvmTypedData, EvmWallet } from "../signers.js";
 import { toEvmSigner } from "./wallet.js";
 
@@ -157,9 +158,12 @@ export function safeWallet(options: SafeWalletOptions): EvmSigner {
       return signatures;
     });
   const sendBatch: EvmSigner["sendBatch"] = async (chainId, calls, { expiresAt } = {}) => {
-    const tx = await buildSafeTransaction(chainId, safe, calls, reader);
-    const call = await encodeSafeExecution(tx, await collect(tx));
-    if (expiresAt !== undefined && Date.now() >= Date.parse(expiresAt)) throw new PreparedExpiredError("swap", expiresAt);
+    const call = await beforeSending(async () => {
+      const tx = await buildSafeTransaction(chainId, safe, calls, reader);
+      const signed = await encodeSafeExecution(tx, await collect(tx));
+      if (expiresAt !== undefined && Date.now() >= Date.parse(expiresAt)) throw new PreparedExpiredError("swap", expiresAt);
+      return signed;
+    });
     return sender.sendTransaction(chainId, call);
   };
   return {
@@ -169,7 +173,7 @@ export function safeWallet(options: SafeWalletOptions): EvmSigner {
     getChainId: (chainId) => sender.getChainId(chainId),
     sendTransaction: (chainId, tx) => sendBatch(chainId, [tx], {}),
     sendBatch,
-    waitForReceipt: (chainId, hash) => sender.waitForReceipt(chainId, hash),
+    waitForReceipt: (chainId, hash, onSpedUp) => sender.waitForReceipt(chainId, hash, onSpedUp),
     read: reader,
   };
 }

@@ -3,9 +3,12 @@
  * The range and backing rules live in the backend. These checks only refuse what can never be right.
  */
 import { InvalidInputError } from "../errors.js";
-import { isSolanaChain } from "../chains.js";
-import type { CommitIntent, StrategyCommitment, SwapAmounts, SwapIntent, TickRange, TradeIntent } from "../types.js";
+import { isSolanaChain, SOLANA_CHAIN_ID } from "../chains.js";
+import type { CommitIntent, CreateVaultIntent, EvmOpenMarketIntent, LinkIntent, MultiChainCommitIntent, SolanaOpenMarketIntent, StrategyCommitment, SwapAmounts, SwapIntent, TickRange, TradeIntent } from "../types.js";
 
+/** Any EVM chain: an account is the same on all of them. */
+export const EVM_ACCOUNT = 1;
+const ZERO_EVM = `0x${"0".repeat(40)}`;
 const MAX_TICK = 887272;
 const DECIMAL = /^(0|[1-9][0-9]{0,77})$/;
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
@@ -28,6 +31,9 @@ export function base58ToBytes(value: string): Uint8Array {
   if (n !== 0n) throw new InvalidInputError("address", `${value} is longer than 32 bytes.`);
   return out;
 }
+
+/** A Solana address as 32 bytes of hex, the way EVM contracts and typed data name it. */
+export const solanaKeyHex = (value: string) => `0x${Array.from(base58ToBytes(value), (b) => b.toString(16).padStart(2, "0")).join("")}` as const;
 
 /** True when Solana mint `a` sorts before `b` by key bytes, the order strategies keep their sides in. */
 export function mintIsLower(a: string, b: string): boolean {
@@ -67,6 +73,10 @@ function amountsOf(intent: CommitIntent, s: StrategyCommitment): [string, string
 export function checkCommitIntent(intent: CommitIntent): void {
   const solana = isSolanaChain(intent.chainId);
   assertAccount("owner", intent.chainId, intent.owner);
+  if (intent.solanaOwner !== undefined) {
+    if (solana) throw new InvalidInputError("solanaOwner", "is for an EVM chain only. On Solana the owner is the Solana wallet.");
+    assertAccount("solanaOwner", SOLANA_CHAIN_ID, intent.solanaOwner);
+  }
   if (!Array.isArray(intent.pair) || intent.pair.length !== 2) throw new InvalidInputError("pair", "must hold two tokens.");
   intent.pair.forEach((t, i) => assertAccount(`pair[${i}]`, intent.chainId, t));
   if (intent.pair[0].toLowerCase() === intent.pair[1].toLowerCase()) throw new InvalidInputError("pair", "must hold two different tokens.");
@@ -100,6 +110,43 @@ export function checkCommitIntent(intent: CommitIntent): void {
       throw new InvalidInputError(`${at}.range`, `must run low to high within ${-MAX_TICK} and ${MAX_TICK}.`);
     }
   });
+}
+
+/** The most Solana positions one signature may change. */
+const MAX_SOLANA_COMMITS = 8;
+
+/** Throws `InvalidInputError` for a commit across chains nothing would accept. */
+export function checkMultiChainCommitIntent(intent: MultiChainCommitIntent): void {
+  assertAccount("owner", EVM_ACCOUNT, intent.owner);
+  assertNotZero("owner", intent.owner);
+  if (intent.solanaOwner !== undefined) assertAccount("solanaOwner", SOLANA_CHAIN_ID, intent.solanaOwner);
+  if (!Array.isArray(intent.commitments) || intent.commitments.length === 0) throw new InvalidInputError("commitments", "must name at least one commitment.");
+  const seen = new Set<string>();
+  let solana = 0;
+  intent.commitments.forEach((c, i) => {
+    const onSolana = isSolanaChain(c.chainId);
+    if (onSolana && intent.solanaOwner === undefined) throw new InvalidInputError("solanaOwner", "is required to commit on Solana.");
+    checkCommitIntent({ ...c, action: "commit", owner: onSolana ? intent.solanaOwner! : intent.owner });
+    if (onSolana) solana += c.strategies.length;
+    for (const s of c.strategies) {
+      const key = `${c.chainId}:${onSolana ? s.strategyId : BigInt(s.strategyId)}:${s.position}`;
+      if (seen.has(key)) throw new InvalidInputError(`commitments[${i}]`, "names the same strategy and position twice.");
+      seen.add(key);
+    }
+  });
+  if (solana > MAX_SOLANA_COMMITS) throw new InvalidInputError("commitments", `may change at most ${MAX_SOLANA_COMMITS} Solana positions at once.`);
+}
+
+/** The two EVM accounts a link names: the one that provides liquidity, and the one that signs for it. A Safe signs none. */
+export function linkPair(intent: LinkIntent): { remote: string; approver: string } {
+  assertAccount("owner", SOLANA_CHAIN_ID, intent.owner);
+  if (intent.evmOwner === null) {
+    if (intent.safeChainId !== undefined) throw new InvalidInputError("safeChainId", "is not used to remove a link.");
+    return { remote: ZERO_EVM, approver: ZERO_EVM };
+  }
+  assertAccount("evmOwner", EVM_ACCOUNT, intent.evmOwner);
+  assertNotZero("evmOwner", intent.evmOwner);
+  return { remote: intent.evmOwner, approver: intent.safeChainId === undefined ? intent.evmOwner : ZERO_EVM };
 }
 
 export interface EvmCommitmentUpdate {
@@ -243,4 +290,63 @@ export function checkTradeIntent(intent: TradeIntent): void {
   if (from === to && (isSolanaChain(from) ? intent.tokenIn === intent.tokenOut : intent.tokenIn.toLowerCase() === intent.tokenOut.toLowerCase())) throw new InvalidInputError("tokenOut", "must differ from tokenIn.");
   checkSwapAmounts(intent);
   if (!Number.isSafeInteger(intent.maxRefundSeconds) || intent.maxRefundSeconds <= 0) throw new InvalidInputError("maxRefundSeconds", "must be a whole number of seconds above 0.");
+}
+
+function checkPair(chainId: number, pair: [string, string]): void {
+  if (!Array.isArray(pair) || pair.length !== 2) throw new InvalidInputError("pair", "must hold two tokens.");
+  pair.forEach((t, i) => assertAccount(`pair[${i}]`, chainId, t));
+  const [a, b] = isSolanaChain(chainId) ? pair : pair.map((t) => t.toLowerCase());
+  if (a === b) throw new InvalidInputError("pair", "must hold two different tokens.");
+}
+
+function checkRange(range: TickRange): void {
+  const { tickLower, tickUpper } = range;
+  if (!Number.isInteger(tickLower) || !Number.isInteger(tickUpper) || tickLower >= tickUpper || tickLower < -MAX_TICK || tickUpper > MAX_TICK) {
+    throw new InvalidInputError("range", "must be whole ticks with tickLower below tickUpper.");
+  }
+}
+
+function checkLaunchPrice(price: number | undefined): void {
+  if (price !== undefined && !(Number.isFinite(price) && price > 0)) throw new InvalidInputError("launchPriceUsd", "must be a positive number of US dollars.");
+}
+
+const AQUA_FEE_STEP = 100;
+const AQUA_MAX_FEE = 1_000_000;
+
+/** Throws `InvalidInputError` for an EVM market no backend would open. */
+export function checkEvmOpenMarketIntent(intent: EvmOpenMarketIntent): void {
+  assertAccount("owner", intent.chainId, intent.owner);
+  checkPair(intent.chainId, intent.pair);
+  checkLaunchPrice(intent.launchPriceUsd);
+  assertAmount("maxNetworkFee", intent.maxNetworkFee);
+  if (intent.venue === "v4") {
+    if (intent.range !== null) throw new InvalidInputError("range", "is chosen when you commit on Uniswap V4, not when the market opens.");
+  } else if (intent.venue === "aqua") {
+    if (!intent.range) throw new InvalidInputError("range", "is required on 1inch Aqua, where it is part of the market.");
+    checkRange(intent.range);
+    if (!Number.isInteger(intent.fee) || intent.fee < AQUA_FEE_STEP || intent.fee > AQUA_MAX_FEE || intent.fee % AQUA_FEE_STEP !== 0) {
+      throw new InvalidInputError("fee", `must be a multiple of ${AQUA_FEE_STEP}, up to ${AQUA_MAX_FEE}.`);
+    }
+  } else throw new InvalidInputError("venue", "must be v4 or aqua.");
+}
+
+/** Throws `InvalidInputError` for a Solana market no backend would open. */
+export function checkSolanaOpenMarketIntent(intent: SolanaOpenMarketIntent): void {
+  assertAccount("owner", intent.chainId, intent.owner);
+  checkPair(intent.chainId, intent.pair);
+  checkLaunchPrice(intent.launchPriceUsd);
+  if (!intent.range) throw new InvalidInputError("range", "is required on Solana.");
+  checkRange(intent.range);
+  const { pool } = intent;
+  if (!pool || (pool.venue !== "orca" && pool.venue !== "raydium")) throw new InvalidInputError("pool", "must be one that solanaPools lists.");
+  assertAccount("pool.config", intent.chainId, pool.config);
+  for (const [field, value] of Object.entries({ tickSpacing: pool.tickSpacing, feeTierIndex: pool.feeTierIndex })) {
+    if (value === undefined && field === "feeTierIndex") continue;
+    if (!Number.isInteger(value) || value! < 1 || value! > 65535) throw new InvalidInputError(`pool.${field}`, "must be a whole number from 1 to 65535.");
+  }
+}
+
+export function checkCreateVaultIntent(intent: CreateVaultIntent): void {
+  assertAccount("asset", intent.chainId, intent.asset);
+  assertAccount("owner", intent.chainId, intent.owner);
 }

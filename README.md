@@ -7,6 +7,7 @@ TypeScript SDK for liquidity and swaps on Aqua0, on eight EVM chains and Solana.
 
 - **Read** markets, vaults, fee yield, positions and swap quotes. No API key.
 - **Deposit, withdraw and commit** liquidity to a price range.
+- **Open a market** for a pair that has none yet.
 - **Swap** on one chain or across chains.
 - **Bring your wallet:** any viem wallet, a browser wallet, Privy, a Safe or a Solana wallet.
 - **Checked before you sign.** Every transaction is compared with what you asked for. A mismatch throws and nothing is signed.
@@ -28,6 +29,15 @@ const base = await aqua0.markets(8453); // Base
 const solana = await aqua0.markets(SOLANA_CHAIN_ID); // Solana
 ```
 
+| To read | Functions |
+|---|---|
+| Chains, tokens and vaults | `chains`, `tokens`, `vaults`, `launchPrice` |
+| Markets | `markets`, `market`, `strategies`, `pools`, `solanaPools`, `marketLiquidity`, `lanes` |
+| Market history | `marketTrades`, `marketWaitingTrades`, `volumeHistory`, `priceHistory`, `priceChanges`, `feeYield` |
+| A wallet's liquidity | `positions`, `commitments`, `solanaLinks`, `multiChainCommitStatus`, `lpRanges`, `lpEarnings`, `lpRangeFills`, `lpMarketHistory`, `lpActivity` |
+| Before a deposit or a commit | `depositEligibility`, `solanaBalances`, `solanaNetworkCosts`, `commitSetupCost`, `marketSetupCost`, `vaultCreationCost` |
+| Swaps | `swapQuote`, `swapCapacity`, `minTradeSize`, `swapStatus`, `swapHistory`, `crossChainHistory` |
+
 ## Write
 
 Every write works the same way on every chain: prepare, then execute.
@@ -36,9 +46,15 @@ Every write works the same way on every chain: prepare, then execute.
 |---|---|
 | `prepareDeposit` | Add liquidity |
 | `prepareCommit` | Put it to work in a market, at the range you choose |
+| `prepareMultiChainCommit` | Put one balance to work on several chains with one signature, so it also fills cross-chain swaps |
+| `prepareLinkSolana` | Link your Solana wallet, so its deposits count together with your EVM ones |
 | `prepareWithdraw` | Take it out |
+| `prepareOpenMarket` | Open a new market for a pair |
+| `prepareCreateVault` | Create the vault of a token that has none |
 | `prepareSwap` | Swap on one chain or across chains |
+| `prepareRefund` | Claim back the input of a cross-chain or waiting swap that was not paid in time |
 | `execute` | Sign, send and wait for the result |
+| `retryMultiChainCommit` | Send one failed chain of a commit again |
 
 ## EVM
 
@@ -81,6 +97,19 @@ const { status } = await aqua0.execute(swap); // "completed", or "refunded" if i
 
 For a same-chain swap, give both chain ids the same value.
 
+Open a market:
+
+```ts
+const market = await aqua0.prepareOpenMarket({
+  chainId: 8453,
+  venue: "v4", // Uniswap V4, or "aqua" for 1inch Aqua
+  pair: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42"], // USDC, EURC
+  fee: 3000, // 0.3%
+});
+const { market: opened } = await aqua0.execute(market);
+// Commit liquidity to opened.strategyId
+```
+
 ## Solana
 
 Deposit:
@@ -117,6 +146,22 @@ const swap = await aqua0.prepareSwap({
 await aqua0.execute(swap);
 ```
 
+Open a market:
+
+```ts
+const pair: [string, string] = ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv"]; // USDC, MYRC
+const { options } = await aqua0.solanaPools(pair); // Orca and Raydium
+const pool = options.find((o) => o.venue === "orca" && o.tickSpacing === 8 && o.usable)!;
+const market = await aqua0.prepareOpenMarket({
+  chainId: SOLANA_CHAIN_ID,
+  pair,
+  pool,
+  range: { tickLower: -15200, tickUpper: -13200 }, // The range you will commit
+});
+console.log(market.market?.startSqrtPrice); // The start price of a new pool. Check it first.
+await aqua0.execute(market); // Your wallet pays for the new accounts
+```
+
 To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.aqua0.xyz/docs/developers/sdk-swaps#across-chains).
 
 ## Learn more
@@ -125,7 +170,7 @@ To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.a
 - [Swaps](https://docs.aqua0.xyz/docs/developers/sdk-swaps): your price limit, waiting and refunds
 - [Wallets](https://docs.aqua0.xyz/docs/developers/sdk-wallets): keys, browser wallets, Privy, Safe, custody and Solana
 - [Errors and safety](https://docs.aqua0.xyz/docs/developers/sdk-errors): what is checked before you sign, and how to handle each error
-- [Example](./examples/market-maker-loop.ts): a market maker's loop
+- [Examples](./examples/README.md): a runnable file for each task, from reading markets to a market maker's loop
 
 ## Terms
 

@@ -279,7 +279,7 @@ export async function checkTradeSignature(typedData: EvmTypedData, signature: He
     });
     if (raw.length === 66 && eq(raw.slice(0, 10), "0x1626ba7e")) return signature;
   }
-  throw new BadSignatureError(field, `The signature is not ${trader}'s over this trade.`);
+  throw new BadSignatureError(field, `The signature is not ${trader}'s over what you prepared.`);
 }
 
 /** The one call that refunds an order's input. Anyone may send it, and it pays only the order's trader. */

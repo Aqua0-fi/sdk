@@ -97,7 +97,7 @@ export function isRevert(error: unknown): boolean {
 type ReadAbi = Parameters<typeof encodeFunctionData>[0]["abi"];
 
 /** One contract read through the caller's own RPC. A revert or an empty answer is a refusal, an RPC failure is thrown as is. */
-async function read<T>(reader: EvmReader, chainId: number, to: string, abi: ReadAbi, functionName: string, args: readonly unknown[], what: string): Promise<T> {
+export async function read<T>(reader: EvmReader, chainId: number, to: string, abi: ReadAbi, functionName: string, args: readonly unknown[], what: string): Promise<T> {
   let raw: Hex;
   try {
     raw = await reader(chainId, { to: to as Hex, data: encodeFunctionData({ abi, functionName, args }) });

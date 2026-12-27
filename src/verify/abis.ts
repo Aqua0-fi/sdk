@@ -1,5 +1,5 @@
 // Single-function ABIs copied from the Aqua0 contracts (AssetVaultFunctionsAbi, CrosschainAssetVaultAbi,
-// VaultRegistryFunctionsAbi, ERC20Abi). A guard decodes against exactly one function, so any other call fails to decode.
+// VaultRegistryFunctionsAbi, VaultFactoryFunctionsAbi, ERC20Abi). A guard decodes against exactly one function, so any other call fails to decode.
 
 export const ERC20_APPROVE_ABI = [
   {
@@ -10,6 +10,19 @@ export const ERC20_APPROVE_ABI = [
       { name: "amount", type: "uint256" },
     ],
     outputs: [{ name: "", type: "bool" }],
+    stateMutability: "nonpayable",
+  },
+] as const;
+
+export const VAULT_FACTORY_CREATE_VAULT_ABI = [
+  {
+    type: "function",
+    name: "createVault",
+    inputs: [
+      { name: "token", type: "address" },
+      { name: "assetId", type: "string" },
+    ],
+    outputs: [{ name: "vault", type: "address" }],
     stateMutability: "nonpayable",
   },
 ] as const;
@@ -63,6 +76,16 @@ export const ASSET_VAULT_SET_COMMITMENTS_ABI = [
     ],
     outputs: [],
     stateMutability: "nonpayable",
+  },
+] as const;
+
+export const ASSET_VAULT_ASSET_ABI = [
+  {
+    type: "function",
+    name: "asset",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }],
+    stateMutability: "view",
   },
 ] as const;
 

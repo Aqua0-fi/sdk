@@ -32,6 +32,7 @@ import {
   bytesEqual,
   COMPUTE_BUDGET_PROGRAM,
   costOf,
+  readRent,
   decodeWire,
   DEFAULT_MAIN_CAP,
   DISCRIMINATOR_BYTES,
@@ -46,6 +47,7 @@ import {
   SYSTEM_PROGRAM,
   TOKEN_PROGRAMS,
   type Funded,
+  type Rent,
 } from "./solana.js";
 import { solanaKeyName } from "./trade.js";
 
@@ -139,7 +141,7 @@ export async function assertSolanaTradeTransaction(transaction: string, prepared
     }
   }
   if (!tokenProgram) fail("instruction", "The Solana trade does not pay its input.");
-  return costOf(message, funded, cap);
+  return costOf(message, funded, cap, await readRent(rpc));
 }
 
 async function createdAccount(accounts: readonly Address[], data: ReadonlyUint8Array, payer: Address, mint: Address, tokenProgram: Address, order: TradeOrder, rpc: SolanaRpcLike | undefined): Promise<"payout" | "fee" | null> {
@@ -295,7 +297,7 @@ export async function buildSolanaRefund(owner: string, mint: string, tradeId: st
 }
 
 /** Checks a refund transaction instruction by instruction against the one built from the chain. */
-export async function assertSolanaRefund(transaction: string, owner: string, mint: string, tradeId: string, cap: bigint, rpc: SolanaRpcLike | undefined): Promise<bigint> {
+export async function assertSolanaRefund(transaction: string, owner: string, mint: string, tradeId: string, cap: bigint, rpc: SolanaRpcLike | undefined, rent: Rent): Promise<bigint> {
   const { message } = decodeWire(transaction);
   assertOwnerPays(message, address(owner));
   if (message.header.numSignerAccounts !== 1 || message.addressTableLookups.length > 0) fail("signers", "The refund must need only your wallet, and no lookup table.");
@@ -309,5 +311,5 @@ export async function assertSolanaRefund(transaction: string, owner: string, min
       return message.staticAccounts[got.programAddressIndex] === want.programAddress && accounts.length === want.accounts!.length && accounts.every((a, n) => a === want.accounts![n]!.address) && bytesEqual(got.data ?? [], want.data!);
     });
   if (!same) fail("instruction", "The refund transaction is not the refund of this trade.");
-  return costOf(message, [{ tokenProgram: found.tokenProgram }], cap);
+  return costOf(message, [{ tokenProgram: found.tokenProgram }], cap, rent);
 }

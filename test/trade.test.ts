@@ -7,6 +7,7 @@ import { getEvmChainAddresses } from "../src/addresses/index.js";
 import { SOLANA_CHAIN_ID } from "../src/chains.js";
 import type { EvmReader } from "../src/context.js";
 import {
+  AbortedError,
   Aqua0ApiError,
   BadSignatureError,
   CalldataMismatchError,
@@ -338,6 +339,16 @@ describe("a cross-chain prepareSwap and execute from an EVM chain", () => {
   });
 });
 
+describe("an abort while the signatures are sent", () => {
+  it("is passed on, and never says that the swap was not started", async () => {
+    const { client } = clientWith({ [SIGN]: apiError(503, "CROSSCHAIN_UNAVAILABLE"), [READ]: apiError(404, "CROSSCHAIN_TRADE_NOT_FOUND") });
+    const stop = new AbortController();
+    const { signer } = signerOf({ signTypedData: async (t) => (setTimeout(() => stop.abort(), 20), trader.signTypedData(t as never)) });
+    const error = await signedBy(client, { wallet: signer }).execute(await prepareTrade(client), { ...run, signal: stop.signal }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AbortedError);
+  });
+});
+
 describe("a lost answer to the signatures", () => {
   const prepare = async (routes: Parameters<typeof fakeFetch>[0]) => {
     const made = clientWith(routes, { allowance: 1_000_000n });
@@ -404,12 +415,36 @@ describe("the trader's own refund on an EVM chain", () => {
     const lying = clientWith({ [READ]: ok({ status: "locked", srcChainId: 8453, tokenIn: f.tokens.usdcBase, inputOrder: { ...order, amount: "2" } }) }, { refund: "open" }).client;
     await expect(lying.prepareRefund({ tradeId: id, owner: f.trader })).rejects.toBeInstanceOf(VerificationError);
   });
-  it("says when it is too early or already settled", async () => {
+  it("says when it is too early, and from a kept trade only that the chain holds nothing for it", async () => {
     const early = await clientWith({}).client.prepareRefund({ prepared: preparedOf("evmToEvm") }).catch((e: unknown) => e);
     expect(early).toBeInstanceOf(RefundNotAvailableError);
     expect(early).toMatchObject({ reason: "too-early", refundAfter: NOW + 4920 });
     late();
-    await expect(clientWith({}, { refund: "revert" }).client.prepareRefund({ prepared: preparedOf("evmToEvm") })).rejects.toMatchObject({ reason: "settled" });
+    const gone = await clientWith({}, { refund: "revert" }).client.prepareRefund({ prepared: preparedOf("evmToEvm") }).catch((e: unknown) => e);
+    expect(gone).toMatchObject({ name: "RefundNotAvailableError", reason: "not-found", refundAfter: undefined });
+    expect((gone as Error).message).not.toContain("already paid out or was refunded");
+  });
+  it("by id, tells a swap that never started from one that ended", async () => {
+    const inputOrder = f.cases.evmToEvm.response.orderTypedData.message;
+    const refund = (status: string, over: object = {}, state: Chain = { refund: "revert" }) =>
+      clientWith({ [READ]: ok({ status, srcChainId: 8453, tokenIn: f.tokens.usdcBase, inputOrder, ...over }) }, state).client.prepareRefund({ tradeId: id, owner: f.trader });
+    const check = async (over: object = {}) => {
+      for (const status of ["signing", "expired"]) {
+        const e = await refund(status, over).catch((x: unknown) => x);
+        expect(e, status).toMatchObject({ reason: "not-found", refundAfter: undefined });
+        expect((e as Error).message, status).not.toContain("already paid out or was refunded");
+      }
+      for (const status of ["paid", "refunded"]) await expect(refund(status, over), status).rejects.toMatchObject({ reason: "settled" });
+    };
+    // Before its refund time, a swap that never started must not be told to come back later.
+    await check();
+    await expect(refund("moving")).rejects.toMatchObject({ reason: "too-early", refundAfter: NOW + 4920 });
+    late();
+    await check();
+    await check({ inputOrder: undefined });
+    await expect(refund("moving")).rejects.toMatchObject({ reason: "settled" });
+    // Tokens the chain still holds can be claimed whatever the API says.
+    await expect(refund("expired", {}, { refund: "open" })).resolves.toMatchObject({ kind: "evm" });
   });
   it("refuses any other call", async () => {
     const { order, tradeId } = preparedOf("evmToEvm");

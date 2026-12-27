@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * List supported tokens
-         * @description Returns the supported tokens with their chain, decimals and USD price, including those whose vault the app does not show yet, optionally for one chain, or with `vaulted=true` only the tokens that have an asset vault.
+         * @description Returns the supported tokens on every chain, Solana included, with their chain, decimals and USD price, including those whose vault the app does not show yet, optionally for one chain, or with `vaulted=true` only the tokens that have an asset vault.
          */
         get: operations["getApiTokens"];
         put?: never;
@@ -453,7 +453,7 @@ export interface paths {
         };
         /**
          * Quote opening a market
-         * @description Says who pays the network fee to open a market and what it costs, after the same checks an open runs, with the exact transfer to send first when you pay and name the payer.
+         * @description Says what opening a market costs, after the same checks an open runs, with the exact transfer to send first when you name the payer. You pay the network fee, and a market that is already open costs nothing.
          */
         get: operations["marketOpenQuote"];
         put?: never;
@@ -475,7 +475,7 @@ export interface paths {
         put?: never;
         /**
          * Open a market
-         * @description Opens a Uniswap V4 market for a pair and fee, or a 1inch Aqua range for a pair, fee and ticks, at the current price of two priced tokens, or at `launchPriceUsd` for a token's first market when it has no price, and answers 402 with the transfer to send first when the network fee is yours to pay.
+         * @description Opens a Uniswap V4 market for a pair and fee, or a 1inch Aqua range for a pair, fee and ticks, at the current price of two priced tokens, or at `launchPriceUsd` for a token's first market when it has no price, and answers 402 with the transfer that pays its network fee, to send first.
          */
         post: operations["marketOpen"];
         delete?: never;
@@ -555,7 +555,7 @@ export interface paths {
         put?: never;
         /**
          * Create an asset vault
-         * @description Creates a token's asset vault, priced or not, unless our automatic token check finds it cannot be traded, and the API and the app offer it at once. On an EVM chain we create it, and on Solana you sign the returned transaction, then call again with its `requestId` once it confirms.
+         * @description Creates a token's asset vault, priced or not, unless our automatic token check finds it cannot be traded, and the API and the app offer it at once. Your wallet sends the returned transaction and pays its network fee. Once it confirms, call again with its `txHash`, or its `requestId` on Solana, to list the vault at once.
          */
         post: operations["vaultCreate"];
         delete?: never;
@@ -638,6 +638,86 @@ export interface paths {
         get: operations["listVaultLaneRoutes"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vaults/approvals/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build one approval for every chain
+         * @description Returns the typed data an LP signs once to set its commitments on every chain it names. Liquidity committed this way also fills cross-chain swaps. Each market needs $10 of each token across the chains it is committed on. A Safe signs no approval and commits on each chain with `POST /api/vaults/{chainId}/prepare-set-commitments`.
+         */
+        post: operations["prepareVaultApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vaults/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a signed approval
+         * @description Sends the signed approval to every chain it names. Aqua0 pays the network fees. It is held to the same $10 of each token, and each chain it names must change. One approval of an LP is sent at a time.
+         */
+        post: operations["submitVaultApproval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vaults/approvals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an approval's status
+         * @description Each chain's state: `pending`, `submitting`, `applied`, `failed` or `expired`. A failed chain can be sent again until `deadline`.
+         */
+        get: operations["getVaultApproval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/vaults/approvals/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a failed chain again
+         * @description Sends one failed chain of an approval again, when the approval's signer asks. The signer signs `ApprovalRetry` with the approval's id, the chain and the time in seconds.
+         */
+        post: operations["retryVaultApproval"];
         delete?: never;
         options?: never;
         head?: never;
@@ -733,7 +813,7 @@ export interface paths {
         };
         /**
          * Get an LP's positions on every chain
-         * @description Returns the LP's position in every asset vault on every EVM chain in one read, each chain as `GET /api/vaults/positions/{chainId}/{lp}` answers it, with its `chainId`.
+         * @description Returns the LP's position in every asset vault on every chain in one read, each chain as `GET /api/vaults/positions/{chainId}/{lp}` answers it, with its `chainId`. A 0x wallet reads the EVM chains, a Solana wallet reads Solana, and `solanaWallet` reads both.
          */
         get: operations["getAllVaultPositions"];
         put?: never;
@@ -773,7 +853,7 @@ export interface paths {
         };
         /**
          * Get an LP's strategies and positions on every chain
-         * @description Returns every EVM chain's strategies the LP backs or holds principal for in one read, each chain as `GET /api/vaults/commitments/{chainId}/{lp}` answers it.
+         * @description Returns every chain's strategies the LP backs or holds principal for in one read, each chain as `GET /api/vaults/commitments/{chainId}/{lp}` answers it. A 0x wallet reads the EVM chains, a Solana wallet reads Solana, and `solanaWallet` reads both.
          */
         get: operations["getAllLpCommitments"];
         put?: never;
@@ -853,7 +933,7 @@ export interface paths {
         };
         /**
          * List the markets on a chain
-         * @description Returns every live market on a chain, Uniswap V4 pools and 1inch Aqua ranges, with its pair, fee, tick spacing and the liquidity committed to it.
+         * @description Returns every live market on a chain, Solana included, with its pair, fee, tick spacing and the liquidity committed to it. They are Uniswap V4 pools and 1inch Aqua ranges, and on Solana Orca and Raydium pools.
          */
         get: operations["listVaultMarkets"];
         put?: never;
@@ -873,7 +953,7 @@ export interface paths {
         };
         /**
          * List the markets on every chain
-         * @description Returns every EVM chain's live markets in one read, each chain as `GET /api/vaults/markets` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead, except with `fresh=true`, which waits for every chain. It also lists the token pairs a cross-chain swap can be quoted on.
+         * @description Returns every chain's live markets in one read, Solana included, each chain as `GET /api/vaults/markets` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead, except with `fresh=true`, which waits for every chain. It also lists the token pairs a cross-chain swap can be quoted on.
          */
         get: operations["listAllVaultMarkets"];
         put?: never;
@@ -913,7 +993,7 @@ export interface paths {
         };
         /**
          * Get a market's liquidity across chains
-         * @description Returns every LP commitment to the market of `strategyId`, on every chain it is on, one row per LP per range and each counted once. An LP commits the same amount on every chain it picked, so it is not added once per chain. Another chain still being read about a second after half have answered is named in `pendingChainIds` instead.
+         * @description Returns every LP commitment to the market of `strategyId`, on every chain it is on, one row per LP per range and each counted once. An LP commits the same amount on every chain it picked, so it is not added once per chain. It lists one venue: commitments to the same pair and fee on another venue can also pay this market's swaps from other chains, and are not listed here. On Solana an amount counts up to what the LP holds free there. Another chain still being read about a second after half have answered is named in `pendingChainIds` instead.
          */
         get: operations["getMarketLiquidity"];
         put?: never;
@@ -1013,7 +1093,7 @@ export interface paths {
         };
         /**
          * List or look up strategies on a chain
-         * @description Returns the strategies on a chain with their two asset vaults, one strategy when `vault` and `strategyId` are given, or one pair with whether each strategy can route now when `asset0` and `asset1` are given.
+         * @description Returns the strategies on a chain, Solana included, with their two asset vaults, one strategy when `vault` and `strategyId` are given, or one pair with whether each strategy can route now when `asset0` and `asset1` are given.
          */
         get: operations["listVaultStrategies"];
         put?: never;
@@ -1033,7 +1113,7 @@ export interface paths {
         };
         /**
          * Browse the strategies on a chain
-         * @description Returns every strategy on a chain with its venue, curve, liquidity in each asset vault and trading stats, where a null figure means unknown, never zero.
+         * @description Returns every strategy on a chain, Solana included, with its venue, curve, liquidity in each asset vault and trading stats, where a null figure means unknown, never zero.
          */
         get: operations["listMarketplaceStrategies"];
         put?: never;
@@ -1093,7 +1173,7 @@ export interface paths {
         };
         /**
          * Fees each market earned for its LPs
-         * @description Returns, for every market on a chain, the fees its LPs earned over the last 7 days and the backing committed to it over the same 7 days, per token in raw units.
+         * @description Returns, for every market on a chain, Solana included, the fees its LPs earned over the last 7 days and the backing committed to it over the same 7 days, per token in raw units.
          */
         get: operations["getFeeYield"];
         put?: never;
@@ -1133,7 +1213,7 @@ export interface paths {
         };
         /**
          * Fees each market earned for its LPs, on every chain
-         * @description Returns every EVM chain's market fees and backing in one read, each chain as `GET /api/vaults/fee-yield` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
+         * @description Returns every chain's market fees and backing in one read, Solana included, each chain as `GET /api/vaults/fee-yield` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
          */
         get: operations["getAllFeeYield"];
         put?: never;
@@ -1153,7 +1233,7 @@ export interface paths {
         };
         /**
          * Get one strategy's details
-         * @description Returns one strategy with its venue, curve, liquidity in each asset vault and trading stats, and for a 1inch Aqua range its whole market in `aquaMarket`, where a null figure means unknown.
+         * @description Returns one strategy, on Solana too, with its venue, curve, liquidity in each asset vault and trading stats, and for a 1inch Aqua range its whole market in `aquaMarket`, where a null figure means unknown.
          */
         get: operations["getMarketplaceStrategy"];
         put?: never;
@@ -1273,7 +1353,7 @@ export interface paths {
         };
         /**
          * List a strategy's recent trades
-         * @description Returns the trades settled against one strategy, newest first and paged by `cursor`. With `market=1`, a 1inch Aqua range returns the trades of its whole market.
+         * @description Returns the trades settled against one strategy, on Solana too, newest first and paged by `cursor`. With `market=1`, a 1inch Aqua range returns the trades of its whole market.
          */
         get: operations["getStrategyTrades"];
         put?: never;
@@ -1404,6 +1484,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/solana/vaults/link-remote/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Link a wallet on Solana to an EVM account
+         * @description Builds the transaction that names the EVM account a Solana wallet provides liquidity with, for the wallet to sign and pay. Send it with `POST /api/solana/vaults/transactions/{requestId}/submit`. The two share one balance once the EVM account commits with this wallet as its `solanaOwner`. The EVM account can never withdraw the wallet's deposits.
+         */
+        post: operations["prepareSolanaLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/vaults/{chainId}/{asset}/prepare-deposit": {
         parameters: {
             query?: never;
@@ -1415,7 +1515,7 @@ export interface paths {
         put?: never;
         /**
          * Build a deposit transaction
-         * @description Returns the transactions the LP signs and sends, in order, to deposit into an asset vault: a token approval when one is needed, then the deposit.
+         * @description Returns the transactions the LP signs and sends, in order, to deposit into an asset vault: a token approval when one is needed, then the deposit. On Solana it is one transaction to sign and send to `POST /api/solana/vaults/transactions/{requestId}/submit`.
          */
         post: operations["prepareVaultDeposit"];
         delete?: never;
@@ -1435,7 +1535,7 @@ export interface paths {
         put?: never;
         /**
          * Build a withdrawal transaction
-         * @description Returns the transaction the LP signs and sends to withdraw free principal from an asset vault.
+         * @description Returns the transaction the LP signs and sends to withdraw free principal from an asset vault. On Solana it is one transaction to sign and send to `POST /api/solana/vaults/transactions/{requestId}/submit`.
          */
         post: operations["prepareVaultWithdraw"];
         delete?: never;
@@ -1515,7 +1615,7 @@ export interface paths {
         put?: never;
         /**
          * Build transactions to set an LP's positions
-         * @description Returns one `setCommitments` transaction per asset vault that commits, resizes or clears the LP's positions on a pair, or 422 with the rule a refused position breaks.
+         * @description Returns one `setCommitments` transaction per asset vault that commits, resizes or clears the LP's positions on a pair, or 422 with the rule a refused position breaks. On Solana, send the body with `owner` and `backings`, and sign each transaction it answers.
          */
         post: operations["prepareVaultSetCommitments"];
         delete?: never;
@@ -1572,8 +1672,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List the Uniswap V4 pools on a chain
-         * @description Returns Aqua0's Uniswap V4 pools on a chain with each pool's tokens, fee, current price and the strategy that holds it. Each pool also lists its swap count and volume to date.
+         * List the pools on a chain
+         * @description Returns Aqua0's pools on a chain, Uniswap V4 on an EVM chain and Orca and Raydium on Solana, with each pool's tokens, fee, current price and the strategy that holds it. Each pool also lists its swap count and volume to date.
          */
         get: operations["listVaultPools"];
         put?: never;
@@ -1592,8 +1692,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List the Uniswap V4 pools on every chain
-         * @description Returns every EVM chain's Uniswap V4 pools in one read, each chain as `GET /api/vaults/pools` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
+         * List the pools on every chain
+         * @description Returns every chain's pools in one read, Solana included, each chain as `GET /api/vaults/pools` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
          */
         get: operations["listAllVaultPools"];
         put?: never;
@@ -1613,7 +1713,7 @@ export interface paths {
         };
         /**
          * Get an LP's swap fee earnings on every chain
-         * @description Returns every EVM chain's swap fee earnings for the LP's wallet in one read, each chain as `GET /api/vaults/lp/earnings/{chainId}` answers it.
+         * @description Returns every chain's swap fee earnings for the LP's wallet in one read, each chain as `GET /api/vaults/lp/earnings/{chainId}` answers it. A 0x wallet reads the EVM chains, a Solana wallet reads Solana, and `solanaWallet` reads both.
          */
         get: operations["getAllLpEarnings"];
         put?: never;
@@ -1724,7 +1824,7 @@ export interface components {
          * @description A machine-readable error code. New codes can be added, so treat one you do not know as a failure.
          * @enum {string}
          */
-        ErrorCode: "AQUA_DEPTH" | "AQUA_ONE_WAY" | "AQUA_OPEN_REFUSED" | "AQUA_WOULD_REVERT" | "ARRIVAL_MISMATCH" | "ARRIVAL_NOT_FOUND" | "ASSET_NOT_IN_PAIR" | "AUTHORIZATION_REFUSED" | "BACKING_BELOW_MINIMUM" | "BACKING_RESERVATION_CONFLICT" | "BACKING_UNPRICED" | "BELOW_MIN_DEPOSIT" | "BOUND_TOO_LOOSE" | "CALLER_UNAUTHENTICATED" | "CALLER_WALLET_MISMATCH" | "CHAIN_NOT_SUPPORTED" | "CHAIN_UNAVAILABLE" | "CONCENTRATED_ONLY" | "CROSSCHAIN_ABOVE_MAX_IN" | "CROSSCHAIN_AMOUNT_TOO_SMALL" | "CROSSCHAIN_APPROVAL_GAS_ALLOWED" | "CROSSCHAIN_APPROVAL_GAS_FAILED" | "CROSSCHAIN_APPROVAL_GAS_HIGH" | "CROSSCHAIN_APPROVAL_GAS_INVALID" | "CROSSCHAIN_APPROVAL_GAS_PENDING" | "CROSSCHAIN_APPROVAL_GAS_PERMIT" | "CROSSCHAIN_APPROVAL_GAS_TOKEN" | "CROSSCHAIN_BAD_REQUEST" | "CROSSCHAIN_BAD_SIGNATURE" | "CROSSCHAIN_BAD_TRANSACTION" | "CROSSCHAIN_BALANCE" | "CROSSCHAIN_CHAIN_OFF" | "CROSSCHAIN_CONTRACT_WALLET" | "CROSSCHAIN_FEE_NOT_COVERED" | "CROSSCHAIN_INPUT_LOCK_FAILS" | "CROSSCHAIN_LANES_UNREAD" | "CROSSCHAIN_NO_MARKET" | "CROSSCHAIN_NO_SOURCE_POSITION" | "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" | "CROSSCHAIN_ORDER_SIGNATURE_MISSING" | "CROSSCHAIN_PAIR_UNSUPPORTED" | "CROSSCHAIN_PAYOUT_UNBOUND" | "CROSSCHAIN_PERMIT2_ALLOWANCE" | "CROSSCHAIN_PERMIT_EXPIRED" | "CROSSCHAIN_PERMIT_INVALID" | "CROSSCHAIN_PERMIT_PENDING" | "CROSSCHAIN_PERMIT_SPENDER" | "CROSSCHAIN_PERMIT_TOKEN" | "CROSSCHAIN_RECIPIENT_MISSING" | "CROSSCHAIN_SAME_TOKEN" | "CROSSCHAIN_SOLANA_OWNER_MISSING" | "CROSSCHAIN_SOL_SHORT" | "CROSSCHAIN_TOO_MANY_LPS" | "CROSSCHAIN_TRADE_EXPIRED" | "CROSSCHAIN_TRADE_NOT_FOUND" | "CROSSCHAIN_TRADE_SIGNED" | "CROSSCHAIN_UNAVAILABLE" | "CROSSCHAIN_UNPRICED" | "CROSSCHAIN_WALLET_NOT_DEPLOYED" | "EXACT_OUT_UNAVAILABLE" | "FEE_SHORTFALL" | "FEE_TIER_NOT_OFFERED" | "FEE_YIELD_UNAVAILABLE" | "FILL_TOO_LARGE" | "FORBIDDEN" | "INSUFFICIENT_BALANCE" | "INSUFFICIENT_LIQUIDITY" | "INSUFFICIENT_SOL" | "INTERNAL" | "INTERNAL_SERVER_ERROR" | "INVALID_AMOUNT" | "INVALID_FEE_UNITS" | "INVALID_PAIR" | "INVALID_POSITION" | "INVALID_RANGE" | "INVALID_REQUEST" | "LAUNCH_PRICE_INVALID" | "LAUNCH_PRICE_TAKEN" | "LEDGER_FULL" | "MAINTENANCE" | "MIN_TRADE_SIZE" | "NO_BACKING" | "NO_INPUT_TOKEN_ACCOUNT" | "NO_PRINCIPAL" | "NO_PRINCIPAL_TO_COMMIT" | "NO_PRINCIPAL_TO_WITHDRAW" | "NO_ROUTE" | "NOT_CONFIGURED" | "NOT_ENOUGH_BACKING" | "NOT_FOUND" | "NO_TOKEN_ACCOUNT" | "ONE_SIDED_COMMITMENT" | "PAYER_REQUIRED" | "PAYMENT_NOT_ACCEPTED" | "PAYMENT_REQUIRED" | "POOL_CONFIG_NOT_FOUND" | "POOL_CREATION_NOT_CONFIGURED" | "POOL_NOT_READY" | "POOL_NOT_USABLE" | "POOL_OFF_MARKET" | "POOL_PRICE_DRIFTED" | "POOL_PRICE_OFF_FEED" | "POOL_PRICE_UNAVAILABLE" | "POOL_SETUP_NEEDED" | "POSITION_NOT_FOUND" | "PRICE_IMPACT" | "PRICE_IMPACT_ABOVE_MAX" | "PRICE_MOVED" | "PRICE_UNAVAILABLE" | "PRINCIPAL_BELOW_MINIMUM" | "QUOTE_REFUSED" | "RANGE_EXCLUDES_PRICE" | "RANGE_MUST_HOLD_PRICE" | "RANGE_OFF_TICK_SPACING" | "RANGE_REFILLING" | "REQUEST_CONFLICT" | "REQUEST_EXPIRED" | "REQUEST_IN_PROGRESS" | "REQUEST_NOT_FOUND" | "REQUEST_NOT_OWNER_PAID" | "REQUEST_NOT_PENDING" | "RESPONSE_SHAPE" | "RFQ_REFUSED" | "ROUTE_UNAVAILABLE" | "SERVICE_UNAVAILABLE" | "SIGNED_TRANSACTION_REJECTED" | "SIMULATION_FAILED" | "SIMULATION_REVERTED" | "SOLANA_NOT_CONFIGURED" | "SOLANA_OWNER_NOT_LINKED" | "STATS_UNAVAILABLE" | "STRATEGY_NOT_FOUND" | "STRATEGY_PAUSED" | "STRATEGY_VAULT_MISMATCH" | "SUBMIT_REFUSED" | "SWAP_PRICE_REFUSED" | "SWAP_TOO_LARGE" | "SWAP_TOO_MANY_ACCOUNTS" | "TOKEN_ACCOUNT_BLOCKED" | "TOKEN_CHECK_FAILED" | "TOKEN_INVALID" | "TOKEN_ISSUER_CONTROLS" | "TOKEN_NOT_CONTRACT" | "TOKEN_PAUSED" | "TOKEN_SYMBOL_INVALID" | "TRADES_UNAVAILABLE" | "UNAUTHENTICATED" | "UNAUTHORIZED" | "UNKNOWN_STRATEGY" | "VALIDATION_ERROR" | "VAULT_CHAIN_UNKNOWN" | "VAULT_CREATE_FAILED" | "VAULT_CREATE_PENDING" | "VAULT_CREATE_REFUSED" | "VAULT_CREATE_UNAVAILABLE" | "VAULT_EXISTS" | "VAULT_MISMATCH" | "VAULT_NOT_CREATABLE" | "VAULT_NOT_FOUND" | "VAULT_PAUSED" | "VAULT_RETIRED" | "VENUE_NOT_ON_CHAIN" | "VOLUME_UNAVAILABLE";
+        ErrorCode: "APPROVAL_BAD_SIGNATURE" | "APPROVAL_CHAIN_UNKNOWN" | "APPROVAL_CHAIN_UNSUPPORTED" | "APPROVAL_EXPIRED" | "APPROVAL_IN_FLIGHT" | "APPROVAL_MALFORMED" | "APPROVAL_MANY_LPS" | "APPROVAL_NOT_FOUND" | "APPROVAL_NO_CHANGE" | "APPROVAL_NO_EVM_ENTRIES" | "APPROVAL_RETRY_STALE" | "APPROVAL_SOLANA_OWNER_MISSING" | "APPROVAL_SOLANA_OWNER_NOT_LINKED" | "APPROVAL_SOLANA_PARTIAL" | "APPROVAL_SOLANA_SETUP_NEEDED" | "APPROVAL_SOLANA_UNLINKED" | "APPROVAL_SOLANA_UNSERVED" | "APPROVAL_STALE" | "APPROVAL_UNKNOWN_VAULT" | "APPROVAL_VAULT_NOT_READY" | "APPROVAL_WRONG_SIGNER" | "AQUA_DEPTH" | "AQUA_ONE_WAY" | "AQUA_OPEN_REFUSED" | "AQUA_WOULD_REVERT" | "ARRIVAL_MISMATCH" | "ARRIVAL_NOT_FOUND" | "ASSET_NOT_IN_PAIR" | "AUTHORIZATION_REFUSED" | "BACKING_BELOW_MINIMUM" | "BACKING_RESERVATION_CONFLICT" | "BACKING_UNPRICED" | "BELOW_MIN_DEPOSIT" | "BOUND_TOO_LOOSE" | "CALLER_UNAUTHENTICATED" | "CALLER_WALLET_MISMATCH" | "CHAIN_NOT_SUPPORTED" | "CHAIN_UNAVAILABLE" | "CONCENTRATED_ONLY" | "CROSSCHAIN_ABOVE_MAX_IN" | "CROSSCHAIN_AMOUNT_TOO_SMALL" | "CROSSCHAIN_APPROVAL_GAS_ALLOWED" | "CROSSCHAIN_APPROVAL_GAS_FAILED" | "CROSSCHAIN_APPROVAL_GAS_HIGH" | "CROSSCHAIN_APPROVAL_GAS_INVALID" | "CROSSCHAIN_APPROVAL_GAS_PENDING" | "CROSSCHAIN_APPROVAL_GAS_PERMIT" | "CROSSCHAIN_APPROVAL_GAS_TOKEN" | "CROSSCHAIN_BAD_REQUEST" | "CROSSCHAIN_BAD_SIGNATURE" | "CROSSCHAIN_BAD_TRANSACTION" | "CROSSCHAIN_BALANCE" | "CROSSCHAIN_CHAIN_OFF" | "CROSSCHAIN_CONTRACT_WALLET" | "CROSSCHAIN_FEE_NOT_COVERED" | "CROSSCHAIN_INPUT_LOCK_FAILS" | "CROSSCHAIN_LANES_UNREAD" | "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" | "CROSSCHAIN_NO_MARKET" | "CROSSCHAIN_NO_SOURCE_POSITION" | "CROSSCHAIN_ORDER_SIGNATURE_MISSING" | "CROSSCHAIN_PAIR_UNSUPPORTED" | "CROSSCHAIN_PAYOUT_UNBOUND" | "CROSSCHAIN_PERMIT2_ALLOWANCE" | "CROSSCHAIN_PERMIT_EXPIRED" | "CROSSCHAIN_PERMIT_INVALID" | "CROSSCHAIN_PERMIT_PENDING" | "CROSSCHAIN_PERMIT_SPENDER" | "CROSSCHAIN_PERMIT_TOKEN" | "CROSSCHAIN_RECIPIENT_MISSING" | "CROSSCHAIN_SAME_TOKEN" | "CROSSCHAIN_SOLANA_OWNER_MISSING" | "CROSSCHAIN_SOL_SHORT" | "CROSSCHAIN_TOO_MANY_LPS" | "CROSSCHAIN_TRADE_EXPIRED" | "CROSSCHAIN_TRADE_NOT_FOUND" | "CROSSCHAIN_TRADE_SIGNED" | "CROSSCHAIN_UNAVAILABLE" | "CROSSCHAIN_UNPRICED" | "CROSSCHAIN_WALLET_NOT_DEPLOYED" | "EXACT_OUT_UNAVAILABLE" | "FEE_SHORTFALL" | "FEE_TIER_NOT_OFFERED" | "FEE_YIELD_UNAVAILABLE" | "FILL_TOO_LARGE" | "FORBIDDEN" | "INSUFFICIENT_BALANCE" | "INSUFFICIENT_LIQUIDITY" | "INSUFFICIENT_SOL" | "INTERNAL" | "INTERNAL_SERVER_ERROR" | "INVALID_AMOUNT" | "INVALID_FEE_UNITS" | "INVALID_PAIR" | "INVALID_POSITION" | "INVALID_RANGE" | "INVALID_REQUEST" | "LAUNCH_PRICE_INVALID" | "LAUNCH_PRICE_TAKEN" | "LEDGER_FULL" | "LINK_APPROVAL_IN_PROGRESS" | "LINK_INVALID" | "LINK_MOVE_IN_FLIGHT" | "LINK_NONE" | "LINK_REMOTE_NOT_OWNED" | "LINK_UNCHANGED" | "MAINTENANCE" | "MIN_TRADE_SIZE" | "NOT_CONFIGURED" | "NOT_ENOUGH_BACKING" | "NOT_FOUND" | "NO_BACKING" | "NO_INPUT_TOKEN_ACCOUNT" | "NO_PRINCIPAL" | "NO_PRINCIPAL_TO_COMMIT" | "NO_PRINCIPAL_TO_WITHDRAW" | "NO_ROUTE" | "NO_TOKEN_ACCOUNT" | "ONE_SIDED_COMMITMENT" | "PAYER_REQUIRED" | "PAYMENT_NOT_ACCEPTED" | "PAYMENT_REQUIRED" | "POOL_CONFIG_NOT_FOUND" | "POOL_CREATION_NOT_CONFIGURED" | "POOL_NOT_READY" | "POOL_NOT_USABLE" | "POOL_OFF_MARKET" | "POOL_PRICE_DRIFTED" | "POOL_PRICE_OFF_FEED" | "POOL_PRICE_UNAVAILABLE" | "POOL_SETUP_NEEDED" | "POSITION_NOT_FOUND" | "PRICE_IMPACT" | "PRICE_IMPACT_ABOVE_MAX" | "PRICE_MOVED" | "PRICE_UNAVAILABLE" | "PRINCIPAL_BELOW_MINIMUM" | "QUOTE_REFUSED" | "RANGE_EXCLUDES_PRICE" | "RANGE_MUST_HOLD_PRICE" | "RANGE_OFF_TICK_SPACING" | "RANGE_REFILLING" | "REQUEST_CONFLICT" | "REQUEST_EXPIRED" | "REQUEST_IN_PROGRESS" | "REQUEST_NOT_FOUND" | "REQUEST_NOT_OWNER_PAID" | "REQUEST_NOT_PENDING" | "RESPONSE_SHAPE" | "RFQ_REFUSED" | "ROUTE_UNAVAILABLE" | "SERVICE_UNAVAILABLE" | "SIGNED_TRANSACTION_REJECTED" | "SIMULATION_FAILED" | "SIMULATION_REVERTED" | "SOLANA_NOT_CONFIGURED" | "SOLANA_OWNER_NOT_LINKED" | "STATS_UNAVAILABLE" | "STRATEGY_NOT_FOUND" | "STRATEGY_PAUSED" | "STRATEGY_VAULT_MISMATCH" | "SUBMIT_REFUSED" | "SWAP_PRICE_REFUSED" | "SWAP_TOO_LARGE" | "SWAP_TOO_MANY_ACCOUNTS" | "TOKEN_ACCOUNT_BLOCKED" | "TOKEN_CHECK_FAILED" | "TOKEN_INVALID" | "TOKEN_ISSUER_CONTROLS" | "TOKEN_NOT_CONTRACT" | "TOKEN_PAUSED" | "TOKEN_SYMBOL_INVALID" | "TRADES_UNAVAILABLE" | "UNAUTHENTICATED" | "UNAUTHORIZED" | "UNKNOWN_STRATEGY" | "VALIDATION_ERROR" | "VAULT_CHAIN_UNKNOWN" | "VAULT_CREATE_FAILED" | "VAULT_CREATE_PENDING" | "VAULT_CREATE_REFUSED" | "VAULT_CREATE_UNAVAILABLE" | "VAULT_EXISTS" | "VAULT_MISMATCH" | "VAULT_NOT_CREATABLE" | "VAULT_NOT_FOUND" | "VAULT_PAUSED" | "VAULT_RETIRED" | "VENUE_NOT_ON_CHAIN" | "VOLUME_UNAVAILABLE";
         /** @description A chain's numeric id, as a JSON integer or a decimal string, for example 8453 or "8453" for Base. */
         ChainIdInput: number | string;
         /** @description Pass it back as `cursor` to read the next page. Null on the last page. */
@@ -2226,11 +2326,11 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Only tokens on this chain.
+                 * @description Only this chain, for example 8453 for Base or 1151111081099710 for Solana. When omitted, every chain answers.
                  * @example 8453
                  */
-                chainId?: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
-                /** @description The chain as a name, for example `base`. A name that matches no chain returns no tokens. */
+                chainId?: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
+                /** @description The chain as a name, for example `base` or `solana`. A name that matches no chain returns no tokens. */
                 chain?: string;
                 /** @description `true` returns only tokens that have an asset vault. */
                 vaulted?: "true" | "false";
@@ -2295,15 +2395,37 @@ export interface operations {
                      *           "priceIsFallback": false,
                      *           "vaultPaused": false,
                      *           "priceUpdatedAt": "2026-10-20T18:06:58.170Z"
+                     *         },
+                     *         {
+                     *           "id": "1151111081099710:myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+                     *           "address": "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv",
+                     *           "chain": "solana",
+                     *           "chainId": 1151111081099710,
+                     *           "symbol": "MYRC",
+                     *           "name": "MYRC",
+                     *           "decimals": 6,
+                     *           "logoUrl": "https://app.aqua0.xyz/logos/34791e926fa3b85d553101fb8801bfca8d0fd92e518c75fb89088541b6ecc806.webp",
+                     *           "fiat": "MYR",
+                     *           "isStablecoin": true,
+                     *           "isNativeWrapper": false,
+                     *           "vaulted": true,
+                     *           "assetKey": "myrc",
+                     *           "permit": null,
+                     *           "priceUsd": 0.2415,
+                     *           "priceIsFallback": false,
+                     *           "vaultPaused": false,
+                     *           "priceUpdatedAt": "2026-11-24T08:00:00.000Z"
                      *         }
                      *       ]
                      *     }
                      */
                     "application/json": {
+                        /** @description Chains whose tokens could not be read and are left out, so ask again. Absent when every chain was read. */
+                        failedChainIds?: number[];
                         /** @description The tokens for the requested chain, or for every chain. Empty when `chain` names no supported chain. */
                         tokens: {
                             id: string;
-                            /** @description The ERC-20 address on `chainId`. */
+                            /** @description The token's address on `chainId`: a 0x address on an EVM chain, a base58 mint on Solana. */
                             address: string;
                             /** @description The chain's slug, for example `base`, derived from `chainId`. */
                             chain: string;
@@ -2368,6 +2490,15 @@ export interface operations {
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
                      */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana's tokens were asked for and cannot be read now. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
@@ -2770,7 +2901,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    /** @description Send `true` to make the wallet the fee payer, so it pays the network fee. */
+                    /** @description Optional. The wallet pays the network fee whether or not this is sent. */
                     selfPay?: boolean;
                 };
             };
@@ -3588,6 +3719,8 @@ export interface operations {
                     venue?: string;
                     /** @description Optional: quote only markets with this fee, in hundredths of a bip, for example `500` for 0.05%. With `venue`, the venue's own fee tier. */
                     fee?: number;
+                    /** @description Optional: the most price impact you accept, in basis points from 0 to 10000, held against the quote's `priceImpactBps`, which counts the bridge fee. A swap above it is refused with `PRICE_IMPACT_ABOVE_MAX`. With none, no limit is held. */
+                    maxPriceImpactBps?: number;
                 };
             };
         };
@@ -3882,6 +4015,8 @@ export interface operations {
                     venue?: string;
                     /** @description Optional: quote only markets with this fee, in hundredths of a bip, for example `500` for 0.05%. With `venue`, the venue's own fee tier. */
                     fee?: number;
+                    /** @description Optional: the most price impact you accept, in basis points from 0 to 10000, held against the quote's `priceImpactBps`, which counts the bridge fee. A swap above it is refused with `PRICE_IMPACT_ABOVE_MAX`. With none, no limit is held. */
+                    maxPriceImpactBps?: number;
                     /** @description The 0x key or wallet that signs the trade. A trade from or to Solana needs a plain key, not a contract wallet. */
                     trader: string;
                     /** @description Who receives tokenOut, fixed by the signature. A 0x address on an EVM chain, the trader's own when left out, or the base58 wallet on Solana, where it is required. */
@@ -5457,7 +5592,10 @@ export interface operations {
                 tickLower?: number;
                 /** @description 1inch Aqua only: the range's upper tick. The range must contain the current price. */
                 tickUpper?: number;
-                /** @description The wallet that pays the network fee, when the open asks you to pay it. The transfer must come from this wallet. */
+                /**
+                 * @description The wallet that pays the network fee. The transfer must come from this wallet.
+                 * @example 0x4444444444444444444444444444444444444444
+                 */
                 payer?: string;
                 /** @description The USD price per whole token at which the first market of a token with no price opens, when the other token has a market price. A DexScreener or Jupiter price wins when one answers, and the price then follows that market once it has one, else our own markets. */
                 launchPriceUsd?: number;
@@ -5468,7 +5606,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Who pays, the cost, and the transfer when you pay. */
+            /** @description The cost, and the transfer to send first. */
             200: {
                 headers: {
                     "X-Data-Stale": components["headers"]["X-Data-Stale"];
@@ -5482,11 +5620,15 @@ export interface operations {
                      *       "venue": "v4",
                      *       "strategyId": "73086146705848958925038911468545957365231546973472400550838979085175874948157",
                      *       "open": false,
-                     *       "payer": "aqua0",
-                     *       "costWei": "4200000000000",
-                     *       "amountWei": "0",
+                     *       "payer": "requester",
+                     *       "costWei": "14000000000000",
+                     *       "amountWei": "14000000000001",
                      *       "nativeSymbol": "ETH",
-                     *       "payment": null
+                     *       "payment": {
+                     *         "to": "0x5555555555555555555555555555555555555555",
+                     *         "value": "14000000000001"
+                     *       },
+                     *       "payerBalanceWei": "52000000000000000"
                      *     }
                      */
                     "application/json": {
@@ -5566,9 +5708,9 @@ export interface operations {
                     tickLower?: number;
                     /** @description 1inch Aqua only: the range's upper tick. The range must contain the current price. */
                     tickUpper?: number;
-                    /** @description The wallet that pays the network fee, when the open asks you to pay it. The transfer must come from this wallet. */
+                    /** @description The wallet that pays the network fee. The transfer must come from this wallet. */
                     payer?: string;
-                    /** @description The hashes of the fee transfers you sent for this market, when the open asked you to pay. A transfer an earlier call already counted for this payer and market counts again without its hash. */
+                    /** @description The hashes of the fee transfers you sent for this market. A transfer an earlier call already counted for this payer and market counts again without its hash. */
                     payments?: string[];
                     /** @description The USD price per whole token at which the first market of a token with no price opens, when the other token has a market price. A DexScreener or Jupiter price wins when one answers, and the price then follows that market once it has one, else our own markets. */
                     launchPriceUsd?: number;
@@ -6330,8 +6472,10 @@ export interface operations {
                     owner?: string;
                     /** @description Solana only: the creation's `requestId`, once it has confirmed, to record the vault. */
                     requestId?: string;
+                    /** @description EVM only: the hash of the creation your wallet sent, once it has confirmed, to list the vault at once. */
+                    txHash?: string;
                     /**
-                     * @description Solana only: `owner` makes the wallet pay. A developer key's wallet always pays.
+                     * @description Solana only: `owner` makes the wallet pay. The wallet always pays for a call from outside the Aqua0 app.
                      * @enum {string}
                      */
                     payer?: "owner";
@@ -6339,7 +6483,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Solana: the wallet's transaction creating the vault, to sign and submit. */
+            /** @description The transaction creating the vault, for your wallet to send: `call` on an EVM chain, `transaction` on Solana. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6348,17 +6492,25 @@ export interface operations {
                     /**
                      * @example {
                      *       "status": "prepared",
-                     *       "chainId": 1151111081099710,
-                     *       "token": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
-                     *       "requestId": "6f0c2f7e-2a0b-4b8e-9b54-0c2d7f0f5a11",
-                     *       "transaction": "AQAAAA==",
-                     *       "expiresAt": "2026-11-15T12:00:55.000Z",
-                     *       "feePayer": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-                     *       "payer": "owner",
-                     *       "lamports": "8406910"
+                     *       "chainId": 8453,
+                     *       "token": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
+                     *       "assetId": "AERO",
+                     *       "call": {
+                     *         "to": "0xc914b9B607F50e153cc1E4a7633f3233B4e57874",
+                     *         "data": "0xb771f73d000000000000000000000000940181a94a35a4569e4529a3cdfb74e38fd98631000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000044145524f00000000000000000000000000000000000000000000000000000000",
+                     *         "value": "0",
+                     *         "description": "Create the AERO asset vault"
+                     *       }
                      *     }
                      */
                     "application/json": {
+                        /** @constant */
+                        status: "prepared";
+                        chainId: number;
+                        token: string;
+                        assetId: string;
+                        call: components["schemas"]["PreparedCall"];
+                    } | {
                         requestId: string;
                         transaction: string;
                         /** Format: date-time */
@@ -6426,20 +6578,20 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The token already has an asset vault, or had one that was retired. On Solana, also a creation that has not landed yet or did not land. */
-            409: {
+            /** @description The `txHash` or `requestId` is not a creation of this token's vault. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     /**
                      * @example {
-                     *       "error": "VAULT_EXISTS",
-                     *       "code": "VAULT_EXISTS",
-                     *       "message": "token 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 already has an asset vault on chain 8453",
+                     *       "error": "NOT_FOUND",
+                     *       "code": "NOT_FOUND",
+                     *       "message": "that transaction did not create this token's vault",
                      *       "details": {
-                     *         "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-                     *         "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E"
+                     *         "token": "0x7F9b1c2e3d4a5b6C7D8e9F0A1B2c3D4e5f6A7b8C",
+                     *         "txHash": "0x53dcf0de6b6826e73bd1c3cdbd791aaf558264ee78eda2e7b448e72bf7e6e856"
                      *       },
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
@@ -6447,7 +6599,16 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The token check could not run, or, on an EVM chain, we cannot pay for a new vault right now. Try again later. */
+            /** @description The token already has an asset vault, or had one that was retired. Also a creation that has not landed yet or did not land. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The token check could not run. Try again later. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -6821,7 +6982,7 @@ export interface operations {
                                 bridges: string[];
                             }[];
                         }[];
-                        /** @description Chains whose lanes could not be read just now. No lane from one of them means unknown, not none. */
+                        /** @description Chains with lanes that could not be read just now. A lane missing from one of them means unknown, not none. */
                         unknownFrom: number[];
                     };
                 };
@@ -6931,6 +7092,870 @@ export interface operations {
                      *       "error": "CROSSCHAIN_LANES_UNREAD",
                      *       "code": "CROSSCHAIN_LANES_UNREAD",
                      *       "message": "the bridge routes have not been read yet"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    prepareVaultApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "lp": "0x1111111111111111111111111111111111111111",
+                 *       "evm": [
+                 *         {
+                 *           "chainId": "8453",
+                 *           "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+                 *           "updates": [
+                 *             {
+                 *               "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                 *               "position": 0,
+                 *               "amount": "12000000",
+                 *               "tickLower": -291500,
+                 *               "tickUpper": -289500
+                 *             }
+                 *           ]
+                 *         },
+                 *         {
+                 *           "chainId": "8453",
+                 *           "vault": "0xeB3F259c2aaC4B399719e3c3cd05A018DDf80285",
+                 *           "updates": [
+                 *             {
+                 *               "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                 *               "position": 0,
+                 *               "amount": "50000000000000000000",
+                 *               "tickLower": -291500,
+                 *               "tickUpper": -289500
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The EVM account that provides the liquidity. */
+                    lp: string;
+                    /** @description Optional: the LP's linked Solana wallet as 32-byte hex, so both sides share one balance. Its link must already name `lp`. */
+                    solanaOwner?: string;
+                    /** @description One entry for each token vault on each chain. A range sets both of its market's tokens, in two entries. */
+                    evm: {
+                        /** @description The chain, as a decimal string. */
+                        chainId: string;
+                        /** @description The token's asset vault on this chain. */
+                        vault: string;
+                        /** @description The commitments to set on this vault. */
+                        updates: {
+                            /** @description The market's strategy id on this chain. */
+                            strategyId: string;
+                            /** @description Which of the LP's ranges on this market, from 0. */
+                            position: number;
+                            /** @description How much of the vault's token to commit, in the token's smallest unit, as a decimal string. Zero removes the commitment. */
+                            amount: string;
+                            /** @description The range's lower tick. */
+                            tickLower: number;
+                            /** @description The range's upper tick. */
+                            tickUpper: number;
+                        }[];
+                    }[];
+                    /**
+                     * @description The linked wallet's commitments on Solana, at most 8.
+                     * @default []
+                     */
+                    solana?: {
+                        /** @description The strategy's address as 32-byte hex. */
+                        strategy: string;
+                        /** @description Which of the wallet's ranges on this strategy, from 0. */
+                        index: number;
+                        /** @description How much of the first mint to commit, in the token's smallest unit, as a decimal string. Zero on both sides removes the commitment. */
+                        amount0: string;
+                        /** @description How much of the second mint to commit, in the token's smallest unit, as a decimal string. */
+                        amount1: string;
+                        /** @description The range's lower tick. */
+                        tickLower: number;
+                        /** @description The range's upper tick. */
+                        tickUpper: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description The approval, and the typed data to sign with `eth_signTypedData_v4`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "approvalId": "0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f",
+                     *       "approval": {
+                     *         "evm": [
+                     *           {
+                     *             "chainId": "8453",
+                     *             "lp": "0x1111111111111111111111111111111111111111",
+                     *             "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                     *             "seq": "1791928849",
+                     *             "deadline": "1791932449",
+                     *             "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+                     *             "updates": [
+                     *               {
+                     *                 "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                     *                 "position": 0,
+                     *                 "amount": "12000000",
+                     *                 "tickLower": -291500,
+                     *                 "tickUpper": -289500
+                     *               }
+                     *             ]
+                     *           },
+                     *           {
+                     *             "chainId": "8453",
+                     *             "lp": "0x1111111111111111111111111111111111111111",
+                     *             "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                     *             "seq": "1791928849",
+                     *             "deadline": "1791932449",
+                     *             "vault": "0xeB3F259c2aaC4B399719e3c3cd05A018DDf80285",
+                     *             "updates": [
+                     *               {
+                     *                 "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                     *                 "position": 0,
+                     *                 "amount": "50000000000000000000",
+                     *                 "tickLower": -291500,
+                     *                 "tickUpper": -289500
+                     *               }
+                     *             ]
+                     *           }
+                     *         ],
+                     *         "solana": []
+                     *       },
+                     *       "typedData": {
+                     *         "domain": {
+                     *           "name": "Aqua0",
+                     *           "version": "1"
+                     *         },
+                     *         "primaryType": "Approval",
+                     *         "types": {
+                     *           "Approval": [
+                     *             {
+                     *               "name": "evm",
+                     *               "type": "EvmCommit[]"
+                     *             },
+                     *             {
+                     *               "name": "solana",
+                     *               "type": "SolanaCommit[]"
+                     *             }
+                     *           ],
+                     *           "CommitmentUpdate": [
+                     *             {
+                     *               "name": "strategyId",
+                     *               "type": "uint256"
+                     *             },
+                     *             {
+                     *               "name": "position",
+                     *               "type": "uint8"
+                     *             },
+                     *             {
+                     *               "name": "amount",
+                     *               "type": "uint256"
+                     *             },
+                     *             {
+                     *               "name": "tickLower",
+                     *               "type": "int24"
+                     *             },
+                     *             {
+                     *               "name": "tickUpper",
+                     *               "type": "int24"
+                     *             }
+                     *           ],
+                     *           "EvmCommit": [
+                     *             {
+                     *               "name": "chainId",
+                     *               "type": "uint256"
+                     *             },
+                     *             {
+                     *               "name": "vault",
+                     *               "type": "address"
+                     *             },
+                     *             {
+                     *               "name": "lp",
+                     *               "type": "address"
+                     *             },
+                     *             {
+                     *               "name": "solanaOwner",
+                     *               "type": "bytes32"
+                     *             },
+                     *             {
+                     *               "name": "seq",
+                     *               "type": "uint64"
+                     *             },
+                     *             {
+                     *               "name": "deadline",
+                     *               "type": "uint64"
+                     *             },
+                     *             {
+                     *               "name": "updates",
+                     *               "type": "CommitmentUpdate[]"
+                     *             }
+                     *           ],
+                     *           "SolanaCommit": [
+                     *             {
+                     *               "name": "program",
+                     *               "type": "bytes32"
+                     *             },
+                     *             {
+                     *               "name": "owner",
+                     *               "type": "bytes32"
+                     *             },
+                     *             {
+                     *               "name": "strategy",
+                     *               "type": "bytes32"
+                     *             },
+                     *             {
+                     *               "name": "index",
+                     *               "type": "uint16"
+                     *             },
+                     *             {
+                     *               "name": "amount0",
+                     *               "type": "uint64"
+                     *             },
+                     *             {
+                     *               "name": "amount1",
+                     *               "type": "uint64"
+                     *             },
+                     *             {
+                     *               "name": "tickLower",
+                     *               "type": "int32"
+                     *             },
+                     *             {
+                     *               "name": "tickUpper",
+                     *               "type": "int32"
+                     *             },
+                     *             {
+                     *               "name": "seq",
+                     *               "type": "uint64"
+                     *             },
+                     *             {
+                     *               "name": "deadline",
+                     *               "type": "uint64"
+                     *             }
+                     *           ]
+                     *         },
+                     *         "message": {
+                     *           "evm": [
+                     *             {
+                     *               "chainId": "8453",
+                     *               "lp": "0x1111111111111111111111111111111111111111",
+                     *               "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                     *               "seq": "1791928849",
+                     *               "deadline": "1791932449",
+                     *               "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+                     *               "updates": [
+                     *                 {
+                     *                   "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                     *                   "position": 0,
+                     *                   "amount": "12000000",
+                     *                   "tickLower": -291500,
+                     *                   "tickUpper": -289500
+                     *                 }
+                     *               ]
+                     *             },
+                     *             {
+                     *               "chainId": "8453",
+                     *               "lp": "0x1111111111111111111111111111111111111111",
+                     *               "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                     *               "seq": "1791928849",
+                     *               "deadline": "1791932449",
+                     *               "vault": "0xeB3F259c2aaC4B399719e3c3cd05A018DDf80285",
+                     *               "updates": [
+                     *                 {
+                     *                   "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                     *                   "position": 0,
+                     *                   "amount": "50000000000000000000",
+                     *                   "tickLower": -291500,
+                     *                   "tickUpper": -289500
+                     *                 }
+                     *               ]
+                     *             }
+                     *           ],
+                     *           "solana": []
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description The approval's id, to read its status. */
+                        approvalId: string;
+                        /** @description The approval to send back with the signature. */
+                        approval: {
+                            evm: {
+                                chainId: string;
+                                vault: string;
+                                lp: string;
+                                solanaOwner: string;
+                                seq: string;
+                                deadline: string;
+                                updates: {
+                                    strategyId: string;
+                                    position: number;
+                                    amount: string;
+                                    tickLower: number;
+                                    tickUpper: number;
+                                }[];
+                            }[];
+                            solana: {
+                                program: string;
+                                owner: string;
+                                strategy: string;
+                                index: number;
+                                amount0: string;
+                                amount1: string;
+                                tickLower: number;
+                                tickUpper: number;
+                                seq: string;
+                                deadline: string;
+                            }[];
+                        };
+                        /** @description What the LP signs. It names no chain, so the wallet can sign on any network. */
+                        typedData: {
+                            domain: {
+                                name: string;
+                                version: string;
+                            };
+                            /** @constant */
+                            primaryType: "Approval";
+                            types: {
+                                [key: string]: {
+                                    name: string;
+                                    type: string;
+                                }[];
+                            };
+                            message: {
+                                evm: {
+                                    chainId: string;
+                                    vault: string;
+                                    lp: string;
+                                    solanaOwner: string;
+                                    seq: string;
+                                    deadline: string;
+                                    updates: {
+                                        strategyId: string;
+                                        position: number;
+                                        amount: string;
+                                        tickLower: number;
+                                        tickUpper: number;
+                                    }[];
+                                }[];
+                                solana: {
+                                    program: string;
+                                    owner: string;
+                                    strategy: string;
+                                    index: number;
+                                    amount0: string;
+                                    amount1: string;
+                                    tickLower: number;
+                                    tickUpper: number;
+                                    seq: string;
+                                    deadline: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description The request is invalid, or the Solana wallet's link does not name the LP. The code names which. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A market is under $10 of a token (`BACKING_BELOW_MINIMUM`), or a token has no confirmed price (`BACKING_UNPRICED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "BACKING_BELOW_MINIMUM",
+                     *       "code": "BACKING_BELOW_MINIMUM",
+                     *       "message": "Commit at least $10 of each token across the chains you choose.",
+                     *       "details": {
+                     *         "minUsd": 10,
+                     *         "sides": [],
+                     *         "chainIds": [
+                     *           "8453"
+                     *         ],
+                     *         "chainId": "8453",
+                     *         "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Cross-chain is not available, or a balance could not be read. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "CROSSCHAIN_UNAVAILABLE",
+                     *       "code": "CROSSCHAIN_UNAVAILABLE",
+                     *       "message": "cross-chain is not run here"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submitVaultApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "approval": {
+                 *         "evm": [
+                 *           {
+                 *             "chainId": "8453",
+                 *             "lp": "0x1111111111111111111111111111111111111111",
+                 *             "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                 *             "seq": "1791928849",
+                 *             "deadline": "1791932449",
+                 *             "vault": "0xb367A4306087d3981B38C032464cD7E3A7a03A4E",
+                 *             "updates": [
+                 *               {
+                 *                 "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                 *                 "position": 0,
+                 *                 "amount": "12000000",
+                 *                 "tickLower": -291500,
+                 *                 "tickUpper": -289500
+                 *               }
+                 *             ]
+                 *           },
+                 *           {
+                 *             "chainId": "8453",
+                 *             "lp": "0x1111111111111111111111111111111111111111",
+                 *             "solanaOwner": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                 *             "seq": "1791928849",
+                 *             "deadline": "1791932449",
+                 *             "vault": "0xeB3F259c2aaC4B399719e3c3cd05A018DDf80285",
+                 *             "updates": [
+                 *               {
+                 *                 "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853",
+                 *                 "position": 0,
+                 *                 "amount": "50000000000000000000",
+                 *                 "tickLower": -291500,
+                 *                 "tickUpper": -289500
+                 *               }
+                 *             ]
+                 *           }
+                 *         ],
+                 *         "solana": []
+                 *       },
+                 *       "signature": "0xfdcfefcac14c902f22d4bdd91a6f008c46604d3a62e3a8cb9ff441cdda630d171b69a0a113d67d234a56d6041e4a2c0a5d256daaadd516e26e8f7a762f9f07aa1b"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The `approval` the prepare call returned, unchanged. */
+                    approval: {
+                        evm: {
+                            chainId: string;
+                            vault: string;
+                            lp: string;
+                            solanaOwner: string;
+                            seq: string;
+                            deadline: string;
+                            updates: {
+                                strategyId: string;
+                                position: number;
+                                amount: string;
+                                tickLower: number;
+                                tickUpper: number;
+                            }[];
+                        }[];
+                        solana: {
+                            program: string;
+                            owner: string;
+                            strategy: string;
+                            index: number;
+                            amount0: string;
+                            amount1: string;
+                            tickLower: number;
+                            tickUpper: number;
+                            seq: string;
+                            deadline: string;
+                        }[];
+                    };
+                    /** @description The LP's 65-byte signature over the `typedData` it returned with it. */
+                    signature: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The approval is being sent. Read it until every chain is `applied`. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "approvalId": "0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f",
+                     *       "lp": "0x1111111111111111111111111111111111111111",
+                     *       "deadline": "1791932449",
+                     *       "chains": [
+                     *         {
+                     *           "chainId": "8453",
+                     *           "state": "pending"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description The approval's id. */
+                        approvalId: string;
+                        /** @description The account whose commitments it sets. */
+                        lp: string;
+                        /** @description Unix seconds after which it can no longer be sent. */
+                        deadline: string;
+                        /** @description Each chain it names. */
+                        chains: {
+                            /** @description The chain. */
+                            chainId: string;
+                            /**
+                             * @description `pending` and `submitting` while on the way, `applied` once set, `failed`, or `expired`.
+                             * @enum {string}
+                             */
+                            state: "pending" | "submitting" | "applied" | "failed" | "expired";
+                            /** @description The transaction that set it. */
+                            txHash?: string;
+                            /** @description Why it failed. */
+                            error?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description The approval can't be sent: the signature is not the LP's (`APPROVAL_WRONG_SIGNER`), it expired (`APPROVAL_EXPIRED`), an earlier one is still being sent (`APPROVAL_IN_FLIGHT`), or it changes nothing (`APPROVAL_NO_CHANGE`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description A market is under $10 of a token (`BACKING_BELOW_MINIMUM`), or a token has no confirmed price (`BACKING_UNPRICED`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "BACKING_BELOW_MINIMUM",
+                     *       "code": "BACKING_BELOW_MINIMUM",
+                     *       "message": "Commit at least $10 of each token across the chains you choose.",
+                     *       "details": {
+                     *         "minUsd": 10,
+                     *         "sides": [],
+                     *         "chainIds": [
+                     *           "8453"
+                     *         ],
+                     *         "chainId": "8453",
+                     *         "strategyId": "64265129786662758510472341904259102356156402720663484713078512831148600345853"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Cross-chain is not available, or a balance could not be read. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "CROSSCHAIN_UNAVAILABLE",
+                     *       "code": "CROSSCHAIN_UNAVAILABLE",
+                     *       "message": "cross-chain is not run here"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getVaultApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The `approvalId` the prepare call returned.
+                 * @example 0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The approval's status on each chain. */
+            200: {
+                headers: {
+                    "X-Data-Stale": components["headers"]["X-Data-Stale"];
+                    "X-Data-As-Of": components["headers"]["X-Data-As-Of"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "approvalId": "0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f",
+                     *       "lp": "0x1111111111111111111111111111111111111111",
+                     *       "deadline": "1791932449",
+                     *       "chains": [
+                     *         {
+                     *           "chainId": "8453",
+                     *           "state": "applied",
+                     *           "txHash": "0x53dcf0de6b6826e73bd1c3cdbd791aaf558264ee78eda2e7b448e72bf7e6e856"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description The approval's id. */
+                        approvalId: string;
+                        /** @description The account whose commitments it sets. */
+                        lp: string;
+                        /** @description Unix seconds after which it can no longer be sent. */
+                        deadline: string;
+                        /** @description Each chain it names. */
+                        chains: {
+                            /** @description The chain. */
+                            chainId: string;
+                            /**
+                             * @description `pending` and `submitting` while on the way, `applied` once set, `failed`, or `expired`.
+                             * @enum {string}
+                             */
+                            state: "pending" | "submitting" | "applied" | "failed" | "expired";
+                            /** @description The transaction that set it. */
+                            txHash?: string;
+                            /** @description Why it failed. */
+                            error?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description No approval has this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_NOT_FOUND",
+                     *       "code": "APPROVAL_NOT_FOUND",
+                     *       "message": "no such approval"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    retryVaultApproval: {
+        parameters: {
+            query: {
+                /**
+                 * @description The chain to send again, as the approval's status names it.
+                 * @example 8453
+                 */
+                chain: string;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The `approvalId` the prepare call returned.
+                 * @example 0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "issuedAt": "1791928849",
+                 *       "signature": "0xfdcfefcac14c902f22d4bdd91a6f008c46604d3a62e3a8cb9ff441cdda630d171b69a0a113d67d234a56d6041e4a2c0a5d256daaadd516e26e8f7a762f9f07aa1b"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description When the signer signed, in Unix seconds. Accepted for 5 minutes. */
+                    issuedAt: string;
+                    /** @description The signer's signature over `ApprovalRetry`. */
+                    signature: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The approval's status, with the chain being sent. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "approvalId": "0xfdbcd4c5009a1843ac71329b95084c960a3058713e33b0c123165d89b9ff047f",
+                     *       "lp": "0x1111111111111111111111111111111111111111",
+                     *       "deadline": "1791932449",
+                     *       "chains": [
+                     *         {
+                     *           "chainId": "8453",
+                     *           "state": "submitting"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": {
+                        /** @description The approval's id. */
+                        approvalId: string;
+                        /** @description The account whose commitments it sets. */
+                        lp: string;
+                        /** @description Unix seconds after which it can no longer be sent. */
+                        deadline: string;
+                        /** @description Each chain it names. */
+                        chains: {
+                            /** @description The chain. */
+                            chainId: string;
+                            /**
+                             * @description `pending` and `submitting` while on the way, `applied` once set, `failed`, or `expired`.
+                             * @enum {string}
+                             */
+                            state: "pending" | "submitting" | "applied" | "failed" | "expired";
+                            /** @description The transaction that set it. */
+                            txHash?: string;
+                            /** @description Why it failed. */
+                            error?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description The request is invalid, or the approval names nothing on this chain. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_CHAIN_UNKNOWN",
+                     *       "code": "APPROVAL_CHAIN_UNKNOWN",
+                     *       "message": "the approval names no entry on chain 10"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signature is older than 5 minutes, or was already used. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_RETRY_STALE",
+                     *       "code": "APPROVAL_RETRY_STALE",
+                     *       "message": "the retry request is not freshly signed"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The signature is not the approval's signer's. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_WRONG_SIGNER",
+                     *       "code": "APPROVAL_WRONG_SIGNER",
+                     *       "message": "the retry is not signed by the approval's signer"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No approval has this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_NOT_FOUND",
+                     *       "code": "APPROVAL_NOT_FOUND",
+                     *       "message": "no such approval"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The approval expired. Prepare a new one. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "APPROVAL_EXPIRED",
+                     *       "code": "APPROVAL_EXPIRED",
+                     *       "message": "the approval's deadline has passed"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Cross-chain is not available, or a balance could not be read. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "CROSSCHAIN_UNAVAILABLE",
+                     *       "code": "CROSSCHAIN_UNAVAILABLE",
+                     *       "message": "cross-chain is not run here"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
@@ -7117,7 +8142,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The Solana vaults cannot be read right now. Retry shortly. */
+            /** @description The chain's vaults cannot be read right now. Retry shortly. */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -7216,11 +8241,13 @@ export interface operations {
             query?: {
                 /** @description Off unless `true`. Also returns the LP's balance in retired asset vaults so it can be withdrawn, while an outside caller gets vaults hidden from the app without it. */
                 includeRetired?: "true" | "false";
+                /** @description The LP's Solana wallet, as a base58 address, to read Solana beside the EVM chains of a 0x wallet. */
+                solanaWallet?: string;
             };
             header?: never;
             path: {
                 /**
-                 * @description The liquidity provider's wallet address.
+                 * @description The liquidity provider's wallet: a 0x address, or a base58 address on Solana.
                  * @example 0x1111111111111111111111111111111111111111
                  */
                 lp: string;
@@ -7255,7 +8282,8 @@ export interface operations {
                      *               "strategyIds": [
                      *                 "38960560214548620419581884607967218229413556116830054641371650059665611327033"
                      *               ],
-                     *               "offered": true
+                     *               "offered": true,
+                     *               "tradeHeld": "0"
                      *             },
                      *             {
                      *               "chainId": 8453,
@@ -7269,7 +8297,8 @@ export interface operations {
                      *               "strategyIds": [
                      *                 "38960560214548620419581884607967218229413556116830054641371650059665611327033"
                      *               ],
-                     *               "offered": true
+                     *               "offered": true,
+                     *               "tradeHeld": "0"
                      *             }
                      *           ]
                      *         }
@@ -7298,6 +8327,8 @@ export interface operations {
                                 strategyIds?: string[] | null;
                                 /** @description False when the asset vault is no longer offered. Its balance can still be withdrawn. */
                                 offered?: boolean;
+                                /** @description What waiting swaps are using now. It is not part of `principal`: it is sold when the swap pays, or returned to `principal` when the swap is refunded. Absent when it could not be read. */
+                                tradeHeld?: string;
                             }[];
                         }[];
                         /** @description The chains that could not be read this time. Retry shortly. */
@@ -7372,7 +8403,8 @@ export interface operations {
                      *           "strategyIds": [
                      *             "38960560214548620419581884607967218229413556116830054641371650059665611327033"
                      *           ],
-                     *           "offered": true
+                     *           "offered": true,
+                     *           "tradeHeld": "0"
                      *         },
                      *         {
                      *           "chainId": 8453,
@@ -7386,7 +8418,8 @@ export interface operations {
                      *           "strategyIds": [
                      *             "38960560214548620419581884607967218229413556116830054641371650059665611327033"
                      *           ],
-                     *           "offered": true
+                     *           "offered": true,
+                     *           "tradeHeld": "0"
                      *         }
                      *       ]
                      *     }
@@ -7410,6 +8443,8 @@ export interface operations {
                             strategyIds?: string[] | null;
                             /** @description False when the asset vault is no longer offered. Its balance can still be withdrawn. */
                             offered?: boolean;
+                            /** @description What waiting swaps are using now. It is not part of `principal`: it is sold when the swap pays, or returned to `principal` when the swap is refunded. Absent when it could not be read. */
+                            tradeHeld?: string;
                         }[];
                     };
                 };
@@ -7458,11 +8493,13 @@ export interface operations {
             query?: {
                 /** @description Set to `true` just after committing or depositing, so no Aqua range status older than 15 seconds is served. Otherwise it may be up to 5 minutes old. */
                 fresh?: "true";
+                /** @description The LP's Solana wallet, as a base58 address, to read Solana beside the EVM chains of a 0x wallet. */
+                solanaWallet?: string;
             };
             header?: never;
             path: {
                 /**
-                 * @description The liquidity provider's wallet address.
+                 * @description The liquidity provider's wallet: a 0x address, or a base58 address on Solana.
                  * @example 0x1111111111111111111111111111111111111111
                  */
                 lp: string;
@@ -8007,10 +9044,10 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /** @description Set to `true` to also list the 1inch Aqua ranges with no live program yet, each with `pending` and `notLive`. Off by default. */
                 includePendingAqua?: "true";
                 /** @description Set to `true` for a list at most 10 seconds old, for example just after committing or depositing. Otherwise the list may be up to 5 minutes old. */
@@ -8086,17 +9123,17 @@ export interface operations {
                         chainId: number;
                         markets: {
                             /** @enum {string} */
-                            venue: "v4" | "aqua";
-                            /** @description The strategy id as a decimal uint256. */
+                            venue: "v4" | "aqua" | "orca" | "raydium";
+                            /** @description The strategy id as a decimal uint256, or its base58 address on Solana. */
                             strategyId: string;
-                            /** @description Pool order: token0 sorts below token1. */
+                            /** @description Pool order: token0 sorts below token1. On Solana, the pool's own order. */
                             token0: string;
                             token1: string;
-                            /** @description Swap fee in hundredths of a bip: the Uniswap V4 fee tier, or the 1inch Aqua parts-per-billion fee divided by 1000. */
+                            /** @description Swap fee in hundredths of a bip: the pool's fee tier, or the 1inch Aqua parts-per-billion fee divided by 1000. */
                             fee: number;
-                            /** @description The tick spacing: the Uniswap V4 pool's, or the grid a 1inch Aqua range snaps to. */
+                            /** @description The tick spacing: the pool's, or the grid a 1inch Aqua range snaps to. */
                             tickSpacing: number;
-                            /** @description Uniswap V4 only. The pool id. */
+                            /** @description The Uniswap V4 pool id, or the Orca or Raydium pool's address. Absent for 1inch Aqua. */
                             poolId?: string;
                             /** @description Lower tick of the market's range: the Uniswap V4 pool's armed range, or the 1inch Aqua range. Omitted when unknown. */
                             tickLower?: number;
@@ -8104,7 +9141,7 @@ export interface operations {
                             tickUpper?: number;
                             /** @description Distinct LPs with backing on either side, counting each LP's commitment only up to what it still holds free in that vault. */
                             backers: number;
-                            /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. */
+                            /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. On Solana it is also omitted while an LP is under the floor there, since its balance on other chains is not read. */
                             funded?: number;
                             /** @description Backing on the token0 asset vault, each LP's commitment counted up to what it still holds free there. In the token's smallest unit. */
                             amount0: string;
@@ -8116,7 +9153,7 @@ export interface operations {
                                 tickUpper: number;
                                 /** @description Distinct LPs with backing on either side, counting each LP's commitment only up to what it still holds free in that vault. */
                                 backers: number;
-                                /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. */
+                                /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. On Solana it is also omitted while an LP is under the floor there, since its balance on other chains is not read. */
                                 funded?: number;
                                 /** @description Backing on the token0 asset vault, each LP's commitment counted up to what it still holds free there. In the token's smallest unit. */
                                 amount0: string;
@@ -8283,17 +9320,17 @@ export interface operations {
                             chainId: number;
                             markets: {
                                 /** @enum {string} */
-                                venue: "v4" | "aqua";
-                                /** @description The strategy id as a decimal uint256. */
+                                venue: "v4" | "aqua" | "orca" | "raydium";
+                                /** @description The strategy id as a decimal uint256, or its base58 address on Solana. */
                                 strategyId: string;
-                                /** @description Pool order: token0 sorts below token1. */
+                                /** @description Pool order: token0 sorts below token1. On Solana, the pool's own order. */
                                 token0: string;
                                 token1: string;
-                                /** @description Swap fee in hundredths of a bip: the Uniswap V4 fee tier, or the 1inch Aqua parts-per-billion fee divided by 1000. */
+                                /** @description Swap fee in hundredths of a bip: the pool's fee tier, or the 1inch Aqua parts-per-billion fee divided by 1000. */
                                 fee: number;
-                                /** @description The tick spacing: the Uniswap V4 pool's, or the grid a 1inch Aqua range snaps to. */
+                                /** @description The tick spacing: the pool's, or the grid a 1inch Aqua range snaps to. */
                                 tickSpacing: number;
-                                /** @description Uniswap V4 only. The pool id. */
+                                /** @description The Uniswap V4 pool id, or the Orca or Raydium pool's address. Absent for 1inch Aqua. */
                                 poolId?: string;
                                 /** @description Lower tick of the market's range: the Uniswap V4 pool's armed range, or the 1inch Aqua range. Omitted when unknown. */
                                 tickLower?: number;
@@ -8301,7 +9338,7 @@ export interface operations {
                                 tickUpper?: number;
                                 /** @description Distinct LPs with backing on either side, counting each LP's commitment only up to what it still holds free in that vault. */
                                 backers: number;
-                                /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. */
+                                /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. On Solana it is also omitted while an LP is under the floor there, since its balance on other chains is not read. */
                                 funded?: number;
                                 /** @description Backing on the token0 asset vault, each LP's commitment counted up to what it still holds free there. In the token's smallest unit. */
                                 amount0: string;
@@ -8313,7 +9350,7 @@ export interface operations {
                                     tickUpper: number;
                                     /** @description Distinct LPs with backing on either side, counting each LP's commitment only up to what it still holds free in that vault. */
                                     backers: number;
-                                    /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. */
+                                    /** @description Of `backers`, those whose free balance in this market, summed across the chains they commit it on, covers the 10 USD floor on both sides of what they back. Omitted when a price or that balance was not read. On Solana it is also omitted while an LP is under the floor there, since its balance on other chains is not read. */
                                     funded?: number;
                                     /** @description Backing on the token0 asset vault, each LP's commitment counted up to what it still holds free there. In the token's smallest unit. */
                                     amount0: string;
@@ -8431,12 +9468,12 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number.
+                 * @description The strategy id: a decimal uint256, or the strategy's base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number.
                  * @example 64265129786662758510472341904259102356156402720663484713078512831148600345853
                  */
                 strategyId: string;
@@ -8491,7 +9528,7 @@ export interface operations {
                         chainId: number;
                         strategyId: string;
                         /** @enum {string} */
-                        venue: "v4" | "aqua";
+                        venue: "v4" | "aqua" | "orca" | "raydium";
                         /** @description One row per LP commitment per range across every chain of the market, each counted once: per token, the most the LP commits on any one chain, up to its free principal over the chains it picked. Ticks and amounts read in this chain's token order and decimals. */
                         commitments: {
                             tickLower: number;
@@ -8531,7 +9568,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description The strategy is not linked to a market */
+            /** @description The strategy is not linked to a market, or is not found on Solana */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8545,6 +9582,15 @@ export interface operations {
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
                      */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana could not be read. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
@@ -8999,10 +10045,10 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /** @description Only this asset vault's strategies. Required with `strategyId`. */
                 vault?: string;
                 /** @description Look up one strategy on `vault` instead of listing. */
@@ -9055,7 +10101,7 @@ export interface operations {
                         chainId: number;
                         /** @description Every complete two-token strategy on the chain, one entry each across its asset vault legs. */
                         strategies: {
-                            /** @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number. */
+                            /** @description The strategy id as a decimal uint256, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number. */
                             strategyId: string;
                             /** @description Whether the strategy can be swapped against now, or null when a read failed. Sent only with `asset0` and `asset1`. */
                             routable?: boolean | null;
@@ -9078,7 +10124,7 @@ export interface operations {
                             chainId: number;
                             /** @description The asset vault leg looked up. Amounts are in its token. */
                             vault: string;
-                            /** @description The strategy id as a decimal uint256. */
+                            /** @description The strategy id as a decimal uint256, or its base58 address on Solana. */
                             strategyId: string;
                             /** @description This leg's own pause flag. */
                             paused: boolean;
@@ -9146,10 +10192,10 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /** @description Set to `true` for backing and stats at most 10 seconds old, for example just after backing a strategy. Spot prices and pauses are always current. */
                 fresh?: "true";
             };
@@ -9327,7 +10373,7 @@ export interface operations {
                         strategies?: {
                             /** @description The chain this strategy lives on. */
                             chainId?: number;
-                            /** @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number. */
+                            /** @description The strategy id as a decimal uint256, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number. */
                             strategyId?: string;
                             /** @description The strategy's own pause flag. */
                             paused?: boolean;
@@ -9388,16 +10434,16 @@ export interface operations {
                                 vault?: string;
                                 /** @description The token this leg is in. Amounts on this leg use its decimals. */
                                 asset?: string | null;
-                                /** @description The asset vault's share symbol for this leg, such as aqUSDC. */
+                                /** @description The asset vault's share symbol for this leg, such as aqUSDC. On Solana, the token's symbol. */
                                 symbol?: string | null;
                                 /** @description Whether this leg's asset vault is paused. */
                                 paused?: boolean;
-                                /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. */
-                                netSettledToStrategy?: string;
-                                /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. */
-                                swapVolume?: string;
-                                /** @description What traders paid into this leg's asset vault on 1inch Aqua in the last 24 hours, protocol fee included. */
-                                volume24h?: string;
+                                /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. Null on a Solana list row, where one strategy's own read gives it, and when unread. */
+                                netSettledToStrategy?: string | null;
+                                /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. On Solana, what traders paid into it on the strategy's pool, null when unread. */
+                                swapVolume?: string | null;
+                                /** @description What traders paid into this leg's asset vault on 1inch Aqua, or on Solana on the strategy's pool, in the last 24 hours, protocol fee included. Null when unread. */
+                                volume24h?: string | null;
                                 /** @description Capital LPs have committed to this leg, each LP's counted up to what it still holds free in the vault. In the token's smallest unit, null when a read failed. */
                                 committedBacking?: string | null;
                                 /** @description What this leg could draw right now, capped by free capital. Null when the chain read failed. */
@@ -9405,17 +10451,17 @@ export interface operations {
                             }[];
                             /** @description Activity for the strategy across its asset vault legs. */
                             stats?: {
-                                /** @description Uniswap V4 swaps settled for this strategy. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
-                                totalSwaps?: number;
+                                /** @description Uniswap V4, Orca or Raydium swaps settled for this strategy, null when unread. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
+                                totalSwaps?: number | null;
                                 /** @description 1inch Aqua swaps settled for this strategy. */
                                 totalAquaSwaps?: number;
                                 /** @description LPs currently backing the strategy with free principal behind it. */
                                 activeMakers?: number;
                                 /** @description Always 0. */
                                 totalVirtualBalance?: string;
-                                /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Use the leg figures. */
-                                netSettledToStrategy?: string;
-                                /** @description Unix seconds of the most recent settled swap, or null when there is none. */
+                                /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Null on Solana. Use the leg figures. */
+                                netSettledToStrategy?: string | null;
+                                /** @description Unix seconds of the most recent settled swap, or null when there is none. Null on a Solana list row, where one strategy's own read gives it. */
                                 lastSwapTimestamp?: number | null;
                                 /** @description Always null. */
                                 totalVolumeIn?: null;
@@ -9437,11 +10483,11 @@ export interface operations {
                             /** @description The venue this strategy trades on, read on chain, where `none` means neither venue now and `venues` says where it can earn. Null when the read did not complete, which is not proof of none. */
                             venue: {
                                 /**
-                                 * @description `aqua` for 1inch Aqua, `v4` for Uniswap V4.
+                                 * @description `aqua` for 1inch Aqua, `v4` for Uniswap V4, `orca` and `raydium` on Solana.
                                  * @enum {string}
                                  */
-                                kind: "aqua" | "v4" | "none";
-                                /** @description Uniswap V4 only. The pool id, which is the strategy id as 32 bytes. */
+                                kind: "aqua" | "v4" | "orca" | "raydium" | "none";
+                                /** @description The Uniswap V4 pool id, which is the strategy id as 32 bytes, or the Orca or Raydium pool's address. */
                                 poolId?: string;
                             } | null;
                         }[];
@@ -9801,7 +10847,7 @@ export interface operations {
                             strategies?: {
                                 /** @description The chain this strategy lives on. */
                                 chainId?: number;
-                                /** @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number. */
+                                /** @description The strategy id as a decimal uint256, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number. */
                                 strategyId?: string;
                                 /** @description The strategy's own pause flag. */
                                 paused?: boolean;
@@ -9862,16 +10908,16 @@ export interface operations {
                                     vault?: string;
                                     /** @description The token this leg is in. Amounts on this leg use its decimals. */
                                     asset?: string | null;
-                                    /** @description The asset vault's share symbol for this leg, such as aqUSDC. */
+                                    /** @description The asset vault's share symbol for this leg, such as aqUSDC. On Solana, the token's symbol. */
                                     symbol?: string | null;
                                     /** @description Whether this leg's asset vault is paused. */
                                     paused?: boolean;
-                                    /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. */
-                                    netSettledToStrategy?: string;
-                                    /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. */
-                                    swapVolume?: string;
-                                    /** @description What traders paid into this leg's asset vault on 1inch Aqua in the last 24 hours, protocol fee included. */
-                                    volume24h?: string;
+                                    /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. Null on a Solana list row, where one strategy's own read gives it, and when unread. */
+                                    netSettledToStrategy?: string | null;
+                                    /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. On Solana, what traders paid into it on the strategy's pool, null when unread. */
+                                    swapVolume?: string | null;
+                                    /** @description What traders paid into this leg's asset vault on 1inch Aqua, or on Solana on the strategy's pool, in the last 24 hours, protocol fee included. Null when unread. */
+                                    volume24h?: string | null;
                                     /** @description Capital LPs have committed to this leg, each LP's counted up to what it still holds free in the vault. In the token's smallest unit, null when a read failed. */
                                     committedBacking?: string | null;
                                     /** @description What this leg could draw right now, capped by free capital. Null when the chain read failed. */
@@ -9879,17 +10925,17 @@ export interface operations {
                                 }[];
                                 /** @description Activity for the strategy across its asset vault legs. */
                                 stats?: {
-                                    /** @description Uniswap V4 swaps settled for this strategy. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
-                                    totalSwaps?: number;
+                                    /** @description Uniswap V4, Orca or Raydium swaps settled for this strategy, null when unread. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
+                                    totalSwaps?: number | null;
                                     /** @description 1inch Aqua swaps settled for this strategy. */
                                     totalAquaSwaps?: number;
                                     /** @description LPs currently backing the strategy with free principal behind it. */
                                     activeMakers?: number;
                                     /** @description Always 0. */
                                     totalVirtualBalance?: string;
-                                    /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Use the leg figures. */
-                                    netSettledToStrategy?: string;
-                                    /** @description Unix seconds of the most recent settled swap, or null when there is none. */
+                                    /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Null on Solana. Use the leg figures. */
+                                    netSettledToStrategy?: string | null;
+                                    /** @description Unix seconds of the most recent settled swap, or null when there is none. Null on a Solana list row, where one strategy's own read gives it. */
                                     lastSwapTimestamp?: number | null;
                                     /** @description Always null. */
                                     totalVolumeIn?: null;
@@ -9911,11 +10957,11 @@ export interface operations {
                                 /** @description The venue this strategy trades on, read on chain, where `none` means neither venue now and `venues` says where it can earn. Null when the read did not complete, which is not proof of none. */
                                 venue: {
                                     /**
-                                     * @description `aqua` for 1inch Aqua, `v4` for Uniswap V4.
+                                     * @description `aqua` for 1inch Aqua, `v4` for Uniswap V4, `orca` and `raydium` on Solana.
                                      * @enum {string}
                                      */
-                                    kind: "aqua" | "v4" | "none";
-                                    /** @description Uniswap V4 only. The pool id, which is the strategy id as 32 bytes. */
+                                    kind: "aqua" | "v4" | "orca" | "raydium" | "none";
+                                    /** @description The Uniswap V4 pool id, which is the strategy id as 32 bytes, or the Orca or Raydium pool's address. */
                                     poolId?: string;
                                 } | null;
                             }[];
@@ -9938,10 +10984,10 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
             };
             header?: never;
             path?: never;
@@ -9990,9 +11036,9 @@ export interface operations {
                         /** @description The window's end, in unix seconds. */
                         asOf: number;
                         markets: {
-                            /** @description The strategy, a decimal uint256. A Uniswap V4 strategy is its pool id. */
+                            /** @description The strategy, a decimal uint256 or its base58 address on Solana. A Uniswap V4 strategy is its pool id. */
                             strategyId: string;
-                            /** @description Where it trades, such as `aqua` or `v4`. */
+                            /** @description Where it trades: `aqua`, `v4`, `orca` or `raydium`, or `unknown` when its pool could not be read. */
                             venue: string;
                             /** @description Whether it had backing when the window opened. */
                             backedFullWindow: boolean;
@@ -10186,9 +11232,9 @@ export interface operations {
                             /** @description The window's end, in unix seconds. */
                             asOf: number;
                             markets: {
-                                /** @description The strategy, a decimal uint256. A Uniswap V4 strategy is its pool id. */
+                                /** @description The strategy, a decimal uint256 or its base58 address on Solana. A Uniswap V4 strategy is its pool id. */
                                 strategyId: string;
-                                /** @description Where it trades, such as `aqua` or `v4`. */
+                                /** @description Where it trades: `aqua`, `v4`, `orca` or `raydium`, or `unknown` when its pool could not be read. */
                                 venue: string;
                                 /** @description Whether it had backing when the window opened. */
                                 backedFullWindow: boolean;
@@ -10220,12 +11266,12 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The strategy id, as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number.
+                 * @description The strategy id: a decimal uint256, or the strategy's base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number.
                  * @example 64265129786662758510472341904259102356156402720663484713078512831148600345853
                  */
                 strategyId: string;
@@ -10321,7 +11367,7 @@ export interface operations {
                         strategy?: {
                             /** @description The chain this strategy lives on. */
                             chainId?: number;
-                            /** @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number. */
+                            /** @description The strategy id as a decimal uint256, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number. */
                             strategyId?: string;
                             /** @description The strategy's own pause flag. */
                             paused?: boolean;
@@ -10382,16 +11428,16 @@ export interface operations {
                                 vault?: string;
                                 /** @description The token this leg is in. Amounts on this leg use its decimals. */
                                 asset?: string | null;
-                                /** @description The asset vault's share symbol for this leg, such as aqUSDC. */
+                                /** @description The asset vault's share symbol for this leg, such as aqUSDC. On Solana, the token's symbol. */
                                 symbol?: string | null;
                                 /** @description Whether this leg's asset vault is paused. */
                                 paused?: boolean;
-                                /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. */
-                                netSettledToStrategy?: string;
-                                /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. */
-                                swapVolume?: string;
-                                /** @description What traders paid into this leg's asset vault on 1inch Aqua in the last 24 hours, protocol fee included. */
-                                volume24h?: string;
+                                /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. Null on a Solana list row, where one strategy's own read gives it, and when unread. */
+                                netSettledToStrategy?: string | null;
+                                /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. On Solana, what traders paid into it on the strategy's pool, null when unread. */
+                                swapVolume?: string | null;
+                                /** @description What traders paid into this leg's asset vault on 1inch Aqua, or on Solana on the strategy's pool, in the last 24 hours, protocol fee included. Null when unread. */
+                                volume24h?: string | null;
                                 /** @description Capital LPs have committed to this leg, each LP's counted up to what it still holds free in the vault. In the token's smallest unit, null when a read failed. */
                                 committedBacking?: string | null;
                                 /** @description What this leg could draw right now, capped by free capital. Null when the chain read failed. */
@@ -10399,17 +11445,17 @@ export interface operations {
                             }[];
                             /** @description Activity for the strategy across its asset vault legs. */
                             stats?: {
-                                /** @description Uniswap V4 swaps settled for this strategy. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
-                                totalSwaps?: number;
+                                /** @description Uniswap V4, Orca or Raydium swaps settled for this strategy, null when unread. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
+                                totalSwaps?: number | null;
                                 /** @description 1inch Aqua swaps settled for this strategy. */
                                 totalAquaSwaps?: number;
                                 /** @description LPs currently backing the strategy with free principal behind it. */
                                 activeMakers?: number;
                                 /** @description Always 0. */
                                 totalVirtualBalance?: string;
-                                /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Use the leg figures. */
-                                netSettledToStrategy?: string;
-                                /** @description Unix seconds of the most recent settled swap, or null when there is none. */
+                                /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Null on Solana. Use the leg figures. */
+                                netSettledToStrategy?: string | null;
+                                /** @description Unix seconds of the most recent settled swap, or null when there is none. Null on a Solana list row, where one strategy's own read gives it. */
                                 lastSwapTimestamp?: number | null;
                                 /** @description Always null. */
                                 totalVolumeIn?: null;
@@ -10447,7 +11493,7 @@ export interface operations {
                                 totals: {
                                     /** @description The chain this strategy lives on. */
                                     chainId?: number;
-                                    /** @description The strategy id as a decimal uint256. A Uniswap V4 strategy's id is its pool id as a number. */
+                                    /** @description The strategy id as a decimal uint256, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id as a number. */
                                     strategyId?: string;
                                     /** @description The strategy's own pause flag. */
                                     paused?: boolean;
@@ -10508,16 +11554,16 @@ export interface operations {
                                         vault?: string;
                                         /** @description The token this leg is in. Amounts on this leg use its decimals. */
                                         asset?: string | null;
-                                        /** @description The asset vault's share symbol for this leg, such as aqUSDC. */
+                                        /** @description The asset vault's share symbol for this leg, such as aqUSDC. On Solana, the token's symbol. */
                                         symbol?: string | null;
                                         /** @description Whether this leg's asset vault is paused. */
                                         paused?: boolean;
-                                        /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. */
-                                        netSettledToStrategy?: string;
-                                        /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. */
-                                        swapVolume?: string;
-                                        /** @description What traders paid into this leg's asset vault on 1inch Aqua in the last 24 hours, protocol fee included. */
-                                        volume24h?: string;
+                                        /** @description Signed net settled to the strategy on this leg, in the token's smallest unit. Null on a Solana list row, where one strategy's own read gives it, and when unread. */
+                                        netSettledToStrategy?: string | null;
+                                        /** @description All-time 1inch Aqua swap volume through this leg's asset vault, in the token's smallest unit. On Solana, what traders paid into it on the strategy's pool, null when unread. */
+                                        swapVolume?: string | null;
+                                        /** @description What traders paid into this leg's asset vault on 1inch Aqua, or on Solana on the strategy's pool, in the last 24 hours, protocol fee included. Null when unread. */
+                                        volume24h?: string | null;
                                         /** @description Capital LPs have committed to this leg, each LP's counted up to what it still holds free in the vault. In the token's smallest unit, null when a read failed. */
                                         committedBacking?: string | null;
                                         /** @description What this leg could draw right now, capped by free capital. Null when the chain read failed. */
@@ -10525,17 +11571,17 @@ export interface operations {
                                     }[];
                                     /** @description Activity for the strategy across its asset vault legs. */
                                     stats?: {
-                                        /** @description Uniswap V4 swaps settled for this strategy. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
-                                        totalSwaps?: number;
+                                        /** @description Uniswap V4, Orca or Raydium swaps settled for this strategy, null when unread. 0 for a 1inch Aqua strategy, see `totalAquaSwaps`. */
+                                        totalSwaps?: number | null;
                                         /** @description 1inch Aqua swaps settled for this strategy. */
                                         totalAquaSwaps?: number;
                                         /** @description LPs currently backing the strategy with free principal behind it. */
                                         activeMakers?: number;
                                         /** @description Always 0. */
                                         totalVirtualBalance?: string;
-                                        /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Use the leg figures. */
-                                        netSettledToStrategy?: string;
-                                        /** @description Unix seconds of the most recent settled swap, or null when there is none. */
+                                        /** @description Signed net settled to the strategy, adding both legs' raw amounts although their tokens differ. Null on Solana. Use the leg figures. */
+                                        netSettledToStrategy?: string | null;
+                                        /** @description Unix seconds of the most recent settled swap, or null when there is none. Null on a Solana list row, where one strategy's own read gives it. */
                                         lastSwapTimestamp?: number | null;
                                         /** @description Always null. */
                                         totalVolumeIn?: null;
@@ -10850,6 +11896,26 @@ export interface operations {
                      *             "900000000"
                      *           ]
                      *         }
+                     *       ],
+                     *       "commitments": [
+                     *         {
+                     *           "tickLower": -10,
+                     *           "tickUpper": 10,
+                     *           "amounts": [
+                     *             "600000000",
+                     *             "500000000"
+                     *           ],
+                     *           "lp": 1
+                     *         },
+                     *         {
+                     *           "tickLower": -10,
+                     *           "tickUpper": 10,
+                     *           "amounts": [
+                     *             "400000000",
+                     *             "400000000"
+                     *           ],
+                     *           "lp": 2
+                     *         }
                      *       ]
                      *     }
                      */
@@ -10863,6 +11929,17 @@ export interface operations {
                                 string,
                                 string
                             ];
+                        }[];
+                        /** @description One row per LP per range, each counted up to what it still holds free. */
+                        commitments: {
+                            tickLower: number;
+                            tickUpper: number;
+                            amounts: [
+                                string,
+                                string
+                            ];
+                            /** @description The LP, numbered from 1 within this strategy, the same on each of its ranges. */
+                            lp: number;
                         }[];
                     };
                 };
@@ -10927,6 +12004,26 @@ export interface operations {
                      *                 "900000000"
                      *               ]
                      *             }
+                     *           ],
+                     *           "commitments": [
+                     *             {
+                     *               "tickLower": -10,
+                     *               "tickUpper": 10,
+                     *               "amounts": [
+                     *                 "600000000",
+                     *                 "500000000"
+                     *               ],
+                     *               "lp": 1
+                     *             },
+                     *             {
+                     *               "tickLower": -10,
+                     *               "tickUpper": 10,
+                     *               "amounts": [
+                     *                 "400000000",
+                     *                 "400000000"
+                     *               ],
+                     *               "lp": 2
+                     *             }
                      *           ]
                      *         }
                      *       ]
@@ -10943,6 +12040,17 @@ export interface operations {
                                     string,
                                     string
                                 ];
+                            }[];
+                            /** @description One row per LP per range, each counted up to what it still holds free. */
+                            commitments: {
+                                tickLower: number;
+                                tickUpper: number;
+                                amounts: [
+                                    string,
+                                    string
+                                ];
+                                /** @description The LP, numbered from 1 within this strategy, the same on each of its ranges. */
+                                lp: number;
                             }[];
                         }[];
                     };
@@ -11200,22 +12308,22 @@ export interface operations {
                 market?: "1";
                 /** @description Rows per page, 0 to 200, default 15, and a 400 outside that range. `0` needs `stats=true` and returns the stats alone. */
                 limit?: number;
-                /** @description `aqua` keeps the rows a 1inch Aqua venue settled, so a page can be short, and `v4` returns the Uniswap V4 pool's swaps that used Aqua0 liquidity, one row per swap. When omitted, every settlement row is listed. */
-                venue?: "aqua" | "v4";
-                /** @description With `venue=v4`, set to `true` to add `stats`: the swap count and per-token volume over `windowSeconds`. */
+                /** @description `aqua` keeps the rows a 1inch Aqua venue settled, so a page can be short, and `v4` returns the Uniswap V4 pool's swaps that used Aqua0 liquidity, one row per swap. When omitted, every settlement row is listed. On Solana it is `orca` or `raydium`, and every row is one swap with or without it. */
+                venue?: "aqua" | "v4" | "orca" | "raydium";
+                /** @description With `venue=v4`, or on Solana, set to `true` to add `stats`: the swap count and per-token volume over `windowSeconds`. */
                 stats?: "true";
-                /** @description A trailing window in seconds, 1 to 2592000 (30 days), or `all`. With `stats=true` only, and every swap counts when omitted. */
+                /** @description A trailing window in seconds, 1 to 2592000 (30 days), or `all`. With `stats=true` only, and every swap counts when omitted. On Solana every swap always counts. */
                 windowSeconds?: string;
             };
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The strategy id, as a decimal uint256 or as 32-byte hex. A Uniswap V4 strategy's id is its pool id.
+                 * @description The strategy id, as a decimal uint256 or as 32-byte hex, or its base58 address on Solana. A Uniswap V4 strategy's id is its pool id.
                  * @example 64265129786662758510472341904259102356156402720663484713078512831148600345853
                  */
                 strategyId: string;
@@ -11283,7 +12391,7 @@ export interface operations {
                         chainId?: number;
                         /** @description The strategy id as a decimal uint256. */
                         strategyId?: string;
-                        /** @description With `venue=v4` only. The pool id, which is the strategy id as 32 bytes. */
+                        /** @description With `venue=v4`, the pool id, which is the strategy id as 32 bytes. On Solana, the pool's address. */
                         poolId?: string;
                         /** @description Newest first. With `venue=v4`, one row per swap in the pool feed's shape. */
                         trades?: ({
@@ -11348,26 +12456,26 @@ export interface operations {
                             wallet: string;
                             /** @description False when `wallet` is a placeholder rather than the trader. */
                             walletKnown: boolean;
-                            /** @description The strategy id the swap settled against, as a decimal uint256. */
+                            /** @description The strategy id the swap settled against, as a decimal uint256, or its address on Solana. */
                             classId?: string;
                             /** @description The swap's id from its on-chain settlement event. */
                             swapId?: string;
                             txHash: string;
                         })[];
                         nextCursor?: components["schemas"]["NextCursor"];
-                        /** @description With `stats=true` only. The Uniswap V4 swaps that used Aqua0 liquidity, not the pool's total volume. */
+                        /** @description With `stats=true` only. The swaps that used Aqua0 liquidity, not the pool's total volume. */
                         stats?: {
                             /** @description The trailing window in seconds, echoed back. Null means all time. */
                             windowSeconds: number | null;
                             /** @description Swaps settled in the window. */
                             swaps: number;
-                            /** @description Per-token sums of absolute amounts, each in its token's smallest unit. Never add tokens together. */
+                            /** @description Per-token sums of absolute amounts, each in its token's smallest unit. Never add tokens together. On Solana, what traders paid in each token. */
                             volume: {
                                 /** @description The token `amount` is in. */
                                 token: string;
                                 amount: string;
                             }[];
-                            /** @description Unix seconds of the latest counted swap. Null when none fell in the window. */
+                            /** @description Unix seconds of the latest counted swap, on Solana the latest pool swap. Null when none fell in the window. */
                             lastSwapAt: number | null;
                             /** @description True when the count stopped at its 5000 swap read limit, so the figures cover the newest swaps only. */
                             truncated: boolean;
@@ -11386,6 +12494,23 @@ export interface operations {
                      *       "error": "VALIDATION_ERROR",
                      *       "code": "VALIDATION_ERROR",
                      *       "message": "invalid limit (expected 1..200, or 0 with stats=true): 500",
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such strategy on Solana. An unknown EVM strategy answers an empty list. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "NOT_FOUND",
+                     *       "code": "NOT_FOUND",
+                     *       "message": "strategy 2azNKUt7vLEryzoqgh3EEtQP83h9R6xv9qdrmud998tv not found on chain 1151111081099710",
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
                      */
@@ -11644,6 +12769,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description The market cannot be read right now. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "SERVICE_UNAVAILABLE",
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "message": "This data is briefly unavailable. Try again shortly.",
+                     *       "details": {
+                     *         "retryAfterSeconds": 2
+                     *       },
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     getVaultDepositEligibility: {
@@ -11658,17 +12803,17 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The asset vault's token, as a contract address. A symbol is refused.
+                 * @description The asset vault's token: a contract address, or a base58 mint address on Solana. A symbol is refused.
                  * @example 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
                  */
                 asset: string;
                 /**
-                 * @description The liquidity provider's wallet address.
+                 * @description The liquidity provider's wallet: a 0x address, or a base58 address on Solana.
                  * @example 0x1111111111111111111111111111111111111111
                  */
                 lp: string;
@@ -11711,7 +12856,8 @@ export interface operations {
                         reason: "VAULT_PAUSED" | "VAULT_NOT_DEPLOYED" | "VAULT_RETIRED" | "RPC_DEGRADED" | "GLOBAL_TVL_CAP_REACHED" | "DEPOSIT_UNPRICED" | null;
                         /** @description A reason a person can read, or null when allowed. */
                         message?: string | null;
-                        maxDepositable: string;
+                        /** @description The most of this token that can be deposited now, in its smallest unit. Null when it cannot be worked out, such as for a token with no price. `globalCap.remainingUsd` still applies. */
+                        maxDepositable: string | null;
                         gates?: {
                             paused?: boolean;
                         } | null;
@@ -12100,18 +13246,136 @@ export interface operations {
             };
         };
     };
+    prepareSolanaLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "owner": "11111111111111111111111111111111",
+                 *       "remote": "0x4444444444444444444444444444444444444444",
+                 *       "approver": "0x4444444444444444444444444444444444444444"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description The Solana wallet to link, as a base58 address. It signs the link and pays for it. */
+                    owner: string;
+                    /** @description The EVM account that provides liquidity. The zero address, with a zero `approver`, removes the link. */
+                    remote: string;
+                    /** @description The EVM wallet that signs approvals for `remote`: the same address when it is a plain wallet. The zero address for a Safe, which signs none. */
+                    approver: string;
+                    /**
+                     * @description `owner` makes the wallet pay. A request made outside the Aqua0 app is always paid by the wallet.
+                     * @constant
+                     */
+                    payer?: "owner";
+                    /** @description Only for a Safe: a chain it is deployed on. */
+                    chainId?: components["schemas"]["ChainIdInput"];
+                };
+            };
+        };
+        responses: {
+            /** @description The transaction to sign before `expiresAt`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "requestId": "6f0c2f7e-2a0b-4b8e-9b54-0c2d7f0f5a11",
+                     *       "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                     *       "expiresAt": "2030-01-01T00:00:00.000Z",
+                     *       "feePayer": "11111111111111111111111111111111",
+                     *       "rentLamports": "1559040",
+                     *       "feeLamports": "10000"
+                     *     }
+                     */
+                    "application/json": {
+                        requestId: string;
+                        transaction: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        /** @description The wallet that pays the network fee. */
+                        feePayer: string;
+                        /** @description The rent the wallet pays, in lamports. Only on its first link. */
+                        rentLamports: string;
+                        /** @description The network fee the wallet pays, in lamports. */
+                        feeLamports: string;
+                    };
+                };
+            };
+            /** @description A parameter is missing or malformed. The field is named in `message`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "INVALID_REQUEST",
+                     *       "code": "INVALID_REQUEST",
+                     *       "message": "remote: must be an EVM address",
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The EVM account is not the approving wallet, an account it owns, or a Safe. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "LINK_REMOTE_NOT_OWNED",
+                     *       "code": "LINK_REMOTE_NOT_OWNED",
+                     *       "message": "the EVM account is not the approving wallet or an account it owns",
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The link already says this, there is none to remove, or money is still moving between the two. The code names which. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana cannot answer right now. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     prepareVaultDeposit: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The asset vault's token, as a contract address. A symbol is refused.
+                 * @description The asset vault's token: a contract address, or a base58 mint address on Solana. A symbol is refused.
                  * @example 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
                  */
                 asset: string;
@@ -12129,11 +13393,11 @@ export interface operations {
                 "application/json": {
                     /** @description How much to deposit, in the token's smallest unit, as a decimal string. For 250 USDC send `250000000`. */
                     amount: string;
-                    /** @description The LP's wallet, as a 0x address. `receiver` and `sourceAddress` default to it. */
+                    /** @description The LP's wallet: a 0x address, or a base58 address on Solana. `receiver` and `sourceAddress` default to it. */
                     owner: string;
-                    /** @description The wallet whose position is credited, when it is not `owner`. Defaults to `owner`. */
+                    /** @description EVM only. The wallet whose position is credited, when it is not `owner`. Defaults to `owner`. */
                     receiver?: string;
-                    /** @description The wallet that sends the transaction and pays the tokens, when it is not `owner`. Defaults to `owner`. */
+                    /** @description EVM only. The wallet that sends the transaction and pays the tokens, when it is not `owner`. Defaults to `owner`. */
                     sourceAddress?: string;
                 };
             };
@@ -12178,7 +13442,7 @@ export interface operations {
                         sender?: string;
                         /** @description The position credited with the deposit. */
                         receiver?: string;
-                    };
+                    } | components["schemas"]["SolanaVaultTransaction"];
                 };
             };
             /** @description Validation error */
@@ -12235,6 +13499,28 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Solana only. The wallet cannot pay the network fee and rent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "FEE_SHORTFALL",
+                     *       "code": "FEE_SHORTFALL",
+                     *       "message": "This wallet needs more SOL for the network fee.",
+                     *       "details": {
+                     *         "reason": "requested",
+                     *         "neededLamports": "2044280",
+                     *         "walletLamports": "900000"
+                     *       },
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description The chain could not be read. Retry shortly. */
             503: {
                 headers: {
@@ -12263,12 +13549,12 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /**
-                 * @description The asset vault's token, as a contract address. A symbol is refused.
+                 * @description The asset vault's token: a contract address, or a base58 mint address on Solana. A symbol is refused.
                  * @example 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
                  */
                 asset: string;
@@ -12286,9 +13572,9 @@ export interface operations {
                 "application/json": {
                     /** @description How much free principal to withdraw, in the token's smallest unit, as a decimal string. */
                     amount: string;
-                    /** @description The LP's wallet, as a 0x address. It sends the transaction, and its free principal is withdrawn. */
+                    /** @description The LP's wallet: a 0x address, or a base58 address on Solana. It sends the transaction, and its free principal is withdrawn. */
                     owner: string;
-                    /** @description The wallet that receives the tokens, when it is not `owner`. Defaults to `owner`. */
+                    /** @description EVM only. The wallet that receives the tokens, when it is not `owner`. Defaults to `owner`. */
                     receiver?: string;
                 };
             };
@@ -12321,7 +13607,7 @@ export interface operations {
                         calls: components["schemas"]["PreparedCall"][];
                         /** @description Principal withdrawable now, read on chain, in the token's smallest unit. Null when the read failed. */
                         freePrincipal?: string;
-                    };
+                    } | components["schemas"]["SolanaVaultTransaction"];
                 };
             };
             /** @description Validation error, for example an amount above the free principal */
@@ -12357,6 +13643,49 @@ export interface operations {
                      *       "error": "NOT_FOUND",
                      *       "code": "NOT_FOUND",
                      *       "message": "no vault for asset 0x7F9b1c2e3d4a5b6C7D8e9F0A1B2c3D4e5f6A7b8C on chain 8453: the registry has no vault registered for this asset",
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana only. The amount is above the free principal. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "NO_PRINCIPAL_TO_WITHDRAW",
+                     *       "code": "NO_PRINCIPAL_TO_WITHDRAW",
+                     *       "message": "Less is free to withdraw than this amount.",
+                     *       "details": {
+                     *         "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                     *         "available": "5000000"
+                     *       },
+                     *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana only. The wallet cannot pay the network fee and rent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": "FEE_SHORTFALL",
+                     *       "code": "FEE_SHORTFALL",
+                     *       "message": "This wallet needs more SOL for the network fee.",
+                     *       "details": {
+                     *         "reason": "requested",
+                     *         "neededLamports": "2044280",
+                     *         "walletLamports": "900000"
+                     *       },
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
                      */
@@ -12852,10 +14181,10 @@ export interface operations {
             header?: never;
             path: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
             };
             cookie?: never;
         };
@@ -12923,6 +14252,44 @@ export interface operations {
                             tickUpper?: number;
                         }[];
                     }[];
+                } | {
+                    /** @description The wallet that signs and pays, as a base58 address. */
+                    owner: string;
+                    /** @description The pair's two tokens, as base58 mint addresses, in the order `amounts` uses. Needed with `amounts`. */
+                    tokens?: [
+                        string,
+                        string
+                    ];
+                    /** @description Each token's amount in its smallest unit, as decimal strings in `tokens` order, for every backing without its own. `0` for both ends the backings. */
+                    amounts?: [
+                        string,
+                        string
+                    ];
+                    /** @description The lower tick for every backing, a multiple of each pool's tick spacing. */
+                    tickLower?: number;
+                    /** @description The upper tick for every backing, a multiple of each pool's tick spacing. The range must hold each pool's price. */
+                    tickUpper?: number;
+                    /** @description The strategies to back, one per market or range. */
+                    backings: {
+                        /** @description The strategy's address, from `GET /api/solana/strategies`: one Orca or Raydium market of the pair. */
+                        strategy: string;
+                        /** @description Which of your backings on this strategy, from 0. Defaults to 0. */
+                        index?: number;
+                        /** @description This backing's lower tick, when it differs from the request's. */
+                        tickLower?: number;
+                        /** @description This backing's upper tick, when it differs from the request's. */
+                        tickUpper?: number;
+                        /** @description This backing's own amounts, in the strategy's side order with the lower mint first, instead of the request's. `0` for both ends it. */
+                        amounts?: [
+                            string,
+                            string
+                        ];
+                    }[];
+                    /**
+                     * @description `owner` makes the wallet pay. A request made outside the Aqua0 app is always paid by the wallet.
+                     * @constant
+                     */
+                    payer?: "owner";
                 };
             };
         };
@@ -12953,6 +14320,40 @@ export interface operations {
                      */
                     "application/json": {
                         calls: components["schemas"]["PreparedCall"][];
+                    } | {
+                        owner: string;
+                        /** @description The request's backings in as few transactions as fit, in request order. Sign and send each before its `expiresAt`. */
+                        transactions: {
+                            requestId: string;
+                            transaction: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            strategy: string;
+                            /** @enum {string} */
+                            venue: "orca" | "raydium";
+                            pool: string;
+                            index: number;
+                            /**
+                             * @description `commit` backs the market or resizes the backing, `uncommit` ends it.
+                             * @enum {string}
+                             */
+                            action: "commit" | "uncommit";
+                            /** @description Every backing this transaction changes, in request order. Absent: only the one its own fields name. */
+                            backings?: {
+                                strategy: string;
+                                /** @enum {string} */
+                                venue: "orca" | "raydium";
+                                pool: string;
+                                index: number;
+                                /**
+                                 * @description `commit` backs the market or resizes the backing, `uncommit` ends it.
+                                 * @enum {string}
+                                 */
+                                action: "commit" | "uncommit";
+                            }[];
+                            /** @description What its pools lack at their price, as transactions to sign and send, in order, before this one. */
+                            setup?: components["schemas"]["SolanaSetupTransaction"][];
+                        }[];
                     };
                 };
             };
@@ -13218,7 +14619,7 @@ export interface operations {
                      * @example {
                      *       "error": "NO_PRINCIPAL_TO_COMMIT",
                      *       "code": "NO_PRINCIPAL_TO_COMMIT",
-                     *       "message": "Lock liquidity in both tokens of this pair first.",
+                     *       "message": "Deposit both tokens of this pair first.",
                      *       "details": {
                      *         "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
                      *       },
@@ -13441,10 +14842,10 @@ export interface operations {
         parameters: {
             query: {
                 /**
-                 * @description The chain's numeric id, for example 8453 for Base. `GET /api/vaults/chains` lists them.
+                 * @description The chain's numeric id, for example 8453 for Base or 1151111081099710 for Solana. `GET /api/vaults/chains` lists them.
                  * @example 8453
                  */
-                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042";
+                chainId: 8453 | 42161 | 43114 | 42220 | 137 | 143 | 4663 | 5042 | 1151111081099710 | "8453" | "42161" | "43114" | "42220" | "137" | "143" | "4663" | "5042" | "1151111081099710";
                 /** @description Set to `true` to include `armedOnCurrentAdapter`, read on chain. Off by default. */
                 includeArming?: "true";
                 /** @description Set to `true` for each strategy's backing at most 10 seconds old, for example just after backing one. Otherwise it can be up to a minute old. */
@@ -13456,7 +14857,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Uniswap V4 pool definitions with on-chain state */
+            /** @description The chain's pools with their on-chain state */
             200: {
                 headers: {
                     "X-Data-Stale": components["headers"]["X-Data-Stale"];
@@ -13534,18 +14935,27 @@ export interface operations {
                     "application/json": {
                         chainId?: number;
                         pools?: {
-                            /** @description The pool's 32-byte id. As a number it is also the pool's strategy id. */
+                            /** @description The Uniswap V4 pool's 32-byte id, which as a number is also its strategy id, or the Orca or Raydium pool's address. */
                             poolId?: string;
+                            /**
+                             * @description On Solana only, the pool's venue. Every EVM pool is Uniswap V4.
+                             * @enum {string}
+                             */
+                            venue?: "orca" | "raydium";
                             currency0?: string;
                             currency1?: string;
-                            fee?: number;
+                            /** @description In hundredths of a bip. Null when unread. */
+                            fee?: number | null;
                             tickSpacing?: number;
+                            /** @description Uniswap V4 only. */
                             hooks?: string;
+                            /** @description Uniswap V4 only. */
                             poolManager?: string;
                             /** @description Set in the pool's configuration, not read on chain. `armedOnCurrentAdapter` gives the chain's answer. */
                             isAqua0Enabled?: boolean;
                             /** @description Whether the live Uniswap V4 adapter holds a position for this pool, or null when the read failed. Sent only with `includeArming=true`. */
                             armedOnCurrentAdapter?: boolean | null;
+                            /** @description The pool's square root price as Q64.96, on Solana too. */
                             sqrtPriceX96?: string;
                             currentTick?: number;
                             protocolFee?: number;
@@ -13563,7 +14973,7 @@ export interface operations {
                                  * @enum {string}
                                  */
                                 status?: "resolved" | "no-class" | "unknown";
-                                /** @description The strategy id a JIT signature is bound to, as a decimal uint256. */
+                                /** @description The pool's strategy id, as a decimal uint256 or as its base58 address on Solana. */
                                 classId?: string | null;
                                 /** @description The strategy's own pause flag. */
                                 paused?: boolean | null;
@@ -13609,6 +15019,15 @@ export interface operations {
                      *       "requestId": "3f2b8c1e-7a4d-4e9b-b6c5-0d1e2f3a4b5c"
                      *     }
                      */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Solana data could not be read. Retry shortly. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
@@ -13707,18 +15126,27 @@ export interface operations {
                         chains: {
                             chainId?: number;
                             pools?: {
-                                /** @description The pool's 32-byte id. As a number it is also the pool's strategy id. */
+                                /** @description The Uniswap V4 pool's 32-byte id, which as a number is also its strategy id, or the Orca or Raydium pool's address. */
                                 poolId?: string;
+                                /**
+                                 * @description On Solana only, the pool's venue. Every EVM pool is Uniswap V4.
+                                 * @enum {string}
+                                 */
+                                venue?: "orca" | "raydium";
                                 currency0?: string;
                                 currency1?: string;
-                                fee?: number;
+                                /** @description In hundredths of a bip. Null when unread. */
+                                fee?: number | null;
                                 tickSpacing?: number;
+                                /** @description Uniswap V4 only. */
                                 hooks?: string;
+                                /** @description Uniswap V4 only. */
                                 poolManager?: string;
                                 /** @description Set in the pool's configuration, not read on chain. `armedOnCurrentAdapter` gives the chain's answer. */
                                 isAqua0Enabled?: boolean;
                                 /** @description Whether the live Uniswap V4 adapter holds a position for this pool, or null when the read failed. Sent only with `includeArming=true`. */
                                 armedOnCurrentAdapter?: boolean | null;
+                                /** @description The pool's square root price as Q64.96, on Solana too. */
                                 sqrtPriceX96?: string;
                                 currentTick?: number;
                                 protocolFee?: number;
@@ -13736,7 +15164,7 @@ export interface operations {
                                      * @enum {string}
                                      */
                                     status?: "resolved" | "no-class" | "unknown";
-                                    /** @description The strategy id a JIT signature is bound to, as a decimal uint256. */
+                                    /** @description The pool's strategy id, as a decimal uint256 or as its base58 address on Solana. */
                                     classId?: string | null;
                                     /** @description The strategy's own pause flag. */
                                     paused?: boolean | null;
@@ -13783,6 +15211,8 @@ export interface operations {
                  * @example 0x1111111111111111111111111111111111111111
                  */
                 wallet?: string;
+                /** @description The LP's Solana wallet, as a base58 address, to read Solana beside the EVM chains of a 0x wallet. */
+                solanaWallet?: string;
             };
             header?: never;
             path?: never;
