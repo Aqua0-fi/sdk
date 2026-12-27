@@ -22,7 +22,7 @@ for (const asset of PAIR) {
 }
 
 // 2. Choose a pool option with no market on it. `tokenA` is token0, which sets the direction of the ticks.
-const { tokenA, tokenB, options } = await aqua0.solanaPools(PAIR);
+const { tokenA, tokenB, options } = await aqua0.marketOptions(PAIR);
 const option = options.find((o) => o.usable && !o.strategy && !o.adaptiveFee && o.venue === VENUE && o.feeRate === FEE);
 if (!option) throw new Error(`No free ${VENUE} option at this fee. The pair may have this market already.`);
 const pool: SolanaPoolChoice = { venue: option.venue, config: option.config, tickSpacing: option.tickSpacing, ...(option.feeTierIndex === undefined ? {} : { feeTierIndex: option.feeTierIndex }) };

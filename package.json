@@ -1,10 +1,10 @@
 {
   "name": "@aqua0/sdk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TypeScript SDK for Aqua0 stablecoin liquidity on EVM chains and Solana. Typed reads, verified prepared transactions and signer-agnostic execution.",
   "license": "MIT",
   "author": "Aqua0",
-  "homepage": "https://github.com/Aqua0-fi/sdk#readme",
+  "homepage": "https://docs.aqua0.xyz/docs/developers/sdk",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Aqua0-fi/sdk.git"

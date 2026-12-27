@@ -9,6 +9,7 @@ export type {
   Amount,
   DepositInput,
   WithdrawInput,
+  ChainCommitmentInput,
   CommitInput,
   LinkSolanaInput,
   MultiChainCommitInput,

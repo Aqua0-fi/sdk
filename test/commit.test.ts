@@ -8,7 +8,7 @@ import type { EvmReader } from "../src/context.js";
 import {
   BadSignatureError, CalldataMismatchError, CommitIncompleteError, CommitOutcomeUnknownError, createAqua0Client, InvalidInputError, PreparedExpiredError, SignerMismatchError, SOLANA_CHAIN_ID, SolanaCostAboveCapError,
   TypedDataNotSupportedError, UnexpectedCallCountError, UnexpectedInstructionError, UnexpectedTargetError, VerificationError,
-  type EvmSigner, type EvmTypedData, type ExecutionStatus, type MultiChainCommitInput, type PreparedEvm, type PreparedMultiChainCommit, type PreparedSolana,
+  type ChainCommitmentInput, type CommitInput, type EvmSigner, type EvmTypedData, type ExecutionStatus, type MultiChainCommitInput, type PreparedEvm, type PreparedMultiChainCommit, type PreparedSolana,
 } from "../src/index.js";
 import { ASSET_VAULT_SET_COMMITMENTS_ABI } from "../src/verify/abis.js";
 import { commitEntries, commitIdOf, commitRetryTypedData } from "../src/verify/commit.js";
@@ -23,7 +23,7 @@ const [MYRC, USDC, USDC_ARB] = ["0x3eD03E95DD894235090B3d4A49E0C3239EDcE59e", "0
 const [SOLANA_MYRC, SOLANA_USDC] = ["myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"];
 const range = { tickLower: -291300, tickUpper: -290100 };
 const [BASE_ID, ARB_ID] = [f.approval.evm[0]!.updates[0]!.strategyId, f.approval.evm[2]!.updates[0]!.strategyId];
-const input: MultiChainCommitInput = {
+const input: Omit<MultiChainCommitInput, "commitments"> & { commitments: [ChainCommitmentInput, ChainCommitmentInput, ChainCommitmentInput] } = {
   solanaOwner: f.solanaOwner,
   commitments: [
     { chainId: 8453, pair: [MYRC, USDC], amounts: [50n * 10n ** 18n, 12_000_000n], range, strategies: [{ strategyId: BASE_ID }] },
@@ -73,17 +73,29 @@ beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: f.now * 1000 }))
 afterEach(() => void vi.useRealTimers());
 
 describe("prepareCommit with commitments", () => {
-  it("takes the one signature even for one chain, and never mixes the two shapes", async () => {
-    const one = { commitments: [input.commitments[0]!] };
+  it("prepares a list of one as a commit on its chain, which your wallet sends", async () => {
+    const [base, , solana] = input.commitments;
+    for (const [list, alone, path] of [
+      [{ solanaOwner: f.solanaOwner, commitments: [base] }, { solanaOwner: f.solanaOwner, ...base }, "/api/vaults/8453/prepare-set-commitments"],
+      [{ owner: f.lp, solanaOwner: f.solanaOwner, commitments: [solana] }, { owner: f.solanaOwner, ...solana }, "/api/solana/vaults/prepare-set-commitments"],
+    ] as [MultiChainCommitInput, CommitInput, string][]) {
+      const [asList, asItem] = [clientWith(), clientWith()];
+      await asList.client.prepareCommit(list).catch(() => undefined);
+      await asItem.client.prepareCommit(alone).catch(() => undefined);
+      expect(asList.requests.map((r) => r.path)).toEqual([path]);
+      expect(asList.requests[0]!.body).toEqual(asItem.requests[0]!.body);
+    }
+  });
+
+  it("refuses several items on one chain, and never mixes the two shapes", async () => {
     const { client, requests } = clientWith();
-    // The answer here is for three chains, so it is refused, which shows the signed path was asked.
-    await expect(client.prepareCommit(one)).rejects.toBeInstanceOf(VerificationError);
-    expect(requests.map((r) => r.path)).toEqual(["/api/vaults/approvals/prepare"]);
+    const base = input.commitments[0]!;
+    await expect(client.prepareCommit({ commitments: [base, { ...base, strategies: [{ strategyId: "7" }] }] })).rejects.toMatchObject({ name: "InvalidInputError", field: "commitments" });
     for (const field of ["chainId", "pair", "amounts", "range", "strategies"] as const) {
-      const mixed = { ...input, [field]: input.commitments[0]![field] } as MultiChainCommitInput;
+      const mixed = { ...input, [field]: base[field] } as MultiChainCommitInput;
       await expect(client.prepareCommit(mixed), field).rejects.toMatchObject({ name: "InvalidInputError", field });
     }
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(0);
   });
 
   it("builds the approval the API builds, from the intent and the pinned registry", async () => {
@@ -155,9 +167,9 @@ describe("prepareCommit with commitments", () => {
       [{ solanaOwner: undefined }, "solanaOwner"],
       [{ solanaOwner: f.lp }, "solanaOwner"],
       [{ owner: f.solanaOwner }, "owner"],
-      [{ commitments: [base, base] }, "commitments[1]"],
+      [{ commitments: [base, solana, base] }, "commitments[2]"],
       [{ commitments: [{ ...base, amounts: [1n, 0n] }] }, "strategies[0].amounts"],
-      [{ commitments: [{ ...solana, strategies: Array.from({ length: 9 }, (_, position) => ({ strategyId: f.strategy, position })) }] }, "commitments"],
+      [{ commitments: [base, { ...solana, strategies: Array.from({ length: 9 }, (_, position) => ({ strategyId: f.strategy, position })) }] }, "commitments"],
     ];
     for (const [over, field] of bad) await expect(client.prepareCommit({ ...input, ...over }), field).rejects.toMatchObject({ name: "InvalidInputError", field });
     expect(requests).toHaveLength(0);

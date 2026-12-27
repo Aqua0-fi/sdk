@@ -34,10 +34,12 @@ const solana = await aqua0.markets(SOLANA_CHAIN_ID); // Solana
 | To read | Functions |
 |---|---|
 | Chains, tokens and vaults | `chains`, `tokens`, `vaults`, `launchPrice` |
-| Markets | `markets`, `market`, `strategies`, `pools`, `solanaPools`, `marketLiquidity`, `lanes` |
+| Markets | `markets`, `market`, `strategies`, `pools`, `marketLiquidity`, `lanes` |
 | Market history | `marketTrades`, `marketWaitingTrades`, `volumeHistory`, `priceHistory`, `priceChanges`, `feeYield` |
 | A wallet's liquidity | `positions`, `commitments`, `solanaLinks`, `commitStatus`, `lpRanges`, `lpEarnings`, `lpRangeFills`, `lpMarketHistory`, `lpActivity` |
-| Before a deposit or a commit | `depositEligibility`, `solanaBalances`, `solanaNetworkCosts`, `commitSetupCost`, `marketSetupCost`, `vaultCreationCost` |
+| Before a deposit | `depositEligibility`, `solanaBalances` |
+| Before you open a market on Solana | `marketOptions`, the Orca and Raydium fees a pair can use |
+| What Solana costs your wallet | `solanaNetworkCosts`, `vaultCreationCost`, `marketSetupCost`, `commitSetupCost` |
 | Swaps | `swapQuote`, `swapCapacity`, `minTradeSize`, `swapStatus`, `swapHistory`, `crossChainHistory` |
 
 `markets` leaves out 1inch Aqua ranges with too little liquidity to be live. `strategies` and `feeYield` include them, so those lists are longer. A market in the list can still be too thin for your swap, so read a quote first.
@@ -48,12 +50,12 @@ Every write works the same way on every chain: prepare, then execute.
 
 | Function | What it does |
 |---|---|
+| `prepareCreateVault` | Create the vault of a token that has none |
 | `prepareDeposit` | Add liquidity |
-| `prepareCommit` | Put it to work in a market, at the range you choose. On several chains with one signature, it also fills cross-chain swaps |
+| `prepareOpenMarket` | Open a new market for a pair |
+| `prepareCommit` | Put it to work in a market, at the range you choose. On one chain your wallet sends it and pays the fee. On several chains you sign once, Aqua0 pays the fees, and it also fills cross-chain swaps |
 | `prepareLinkSolana` | Link your Solana wallet, so its deposits count together with your EVM ones |
 | `prepareWithdraw` | Take it out |
-| `prepareOpenMarket` | Open a new market for a pair |
-| `prepareCreateVault` | Create the vault of a token that has none |
 | `prepareSwap` | Swap on one chain or across chains |
 | `prepareRefund` | Claim back the input of a cross-chain or waiting swap that was not paid in time |
 | `execute` | Sign, send and wait for the result |
@@ -196,7 +198,7 @@ Open a market:
 
 ```ts
 const pair: [string, string] = ["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "myrcAs6bpP2g5oGHZ3qpgrfZQAFkbo9KUHdqYDXMjGv"]; // USDC, MYRC
-const { options } = await aqua0.solanaPools(pair); // Orca and Raydium
+const { options } = await aqua0.marketOptions(pair); // Orca and Raydium
 const pool = options.find((o) => o.venue === "orca" && o.tickSpacing === 8 && o.usable)!;
 const market = await aqua0.prepareOpenMarket({
   chainId: SOLANA_CHAIN_ID,

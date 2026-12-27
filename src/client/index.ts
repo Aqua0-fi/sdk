@@ -43,13 +43,13 @@ import type {
   SolanaMarketTradesResponse,
   SolanaOpenMarketIntent,
   SolanaPoolChoice,
-  SolanaPoolsResponse,
+  MarketOptionsResponse,
   SolanaStrategyResponse,
   VolumeHistoryResponse,
   AllCommitmentsResponse,
   AllEvmFeeYieldResponse,
   AllEvmMarketsResponse,
-  AllEvmStrategiesResponse,
+  AllStrategiesResponse,
   AllPositionsResponse,
   AllVaultsResponse,
   ChainsResponse,
@@ -60,8 +60,8 @@ import type {
   EvmCall,
   EvmFeeYieldResponse,
   EvmMarketsResponse,
-  EvmPoolsResponse,
-  EvmStrategiesResponse,
+  PoolsResponse,
+  StrategiesResponse,
   EvmTokensResponse,
   ExecutionResult,
   ExecutionStatus,
@@ -224,9 +224,15 @@ export interface MultiChainCommitInput {
   owner?: string;
   /** Your linked Solana wallet, so its deposits count together with the EVM ones. Required to commit on Solana. */
   solanaOwner?: string;
-  /** One item per pair and chain, each as `prepareCommit` takes it. */
-  commitments: Omit<CommitInput, "owner" | "solanaOwner" | "commitments">[];
+  /** One item per pair and chain, each as `prepareCommit` takes it. A single item is prepared as a commit on its chain. */
+  commitments: ChainCommitmentInput[];
 }
+
+/** One item of `commitments`: a pair on a chain. */
+export type ChainCommitmentInput = Omit<CommitInput, "owner" | "solanaOwner" | "commitments">;
+
+/** A list written with two items or more, which one signature covers. */
+type SeveralCommitments = Omit<MultiChainCommitInput, "commitments"> & { commitments: [ChainCommitmentInput, ChainCommitmentInput, ...ChainCommitmentInput[]] };
 
 /** Which EVM account a Solana wallet's deposits count together with. */
 export interface LinkSolanaInput {
@@ -271,7 +277,7 @@ export type OpenMarketInput = {
       pool?: undefined;
     }
   | {
-      /** Solana: one of the options `solanaPools` lists. */
+      /** Solana: one of the options `marketOptions` lists. */
       pool: SolanaPoolChoice;
       /** The range to set the pool up for. Use the one you will commit. */
       range: TickRange;
@@ -404,15 +410,15 @@ export class Aqua0Client {
   }
 
   /** The Uniswap V4 pools on one EVM chain, or the Orca and Raydium pools on Solana, with each pool's current tick and price. */
-  pools(chainId: number, signal?: AbortSignal): Promise<EvmPoolsResponse> {
+  pools(chainId: number, signal?: AbortSignal): Promise<PoolsResponse> {
     checkChain(chainId);
     return this.get("/api/vaults/pools", { chainId }, signal);
   }
 
   /** Every strategy on one chain, Solana included, or on every EVM chain when `chainId` is omitted. It also lists the 1inch Aqua ranges that `markets` leaves out. */
-  strategies(chainId: number, signal?: AbortSignal): Promise<EvmStrategiesResponse>;
-  strategies(chainId?: undefined, signal?: AbortSignal): Promise<AllEvmStrategiesResponse>;
-  strategies(chainId?: number, signal?: AbortSignal): Promise<EvmStrategiesResponse | AllEvmStrategiesResponse> {
+  strategies(chainId: number, signal?: AbortSignal): Promise<StrategiesResponse>;
+  strategies(chainId?: undefined, signal?: AbortSignal): Promise<AllStrategiesResponse>;
+  strategies(chainId?: number, signal?: AbortSignal): Promise<StrategiesResponse | AllStrategiesResponse> {
     if (chainId === undefined) return this.get("/api/vaults/strategies/marketplace/all", undefined, signal);
     checkChain(chainId);
     return this.get("/api/vaults/strategies/marketplace", { chainId }, signal);
@@ -493,9 +499,17 @@ export class Aqua0Client {
     return this.get("/api/vaults/markets/price-changes", { pairs: pairs.map((p) => `${p.chainId}:${p.token0}:${p.token1}`).join(",") }, signal);
   }
 
-  /** The Orca and Raydium pool options of a pair, with the ones that exist. Pass one to `prepareOpenMarket`. */
-  solanaPools(pair: [string, string], signal?: AbortSignal): Promise<SolanaPoolsResponse> {
+  /**
+   * The options for a pair's market on Solana: each fee on Orca and Raydium, whether it can be used, and the market
+   * already open on it. Pass one to `prepareOpenMarket`. On an EVM chain you name the `venue` and `fee` yourself.
+   */
+  marketOptions(pair: [string, string], signal?: AbortSignal): Promise<MarketOptionsResponse> {
     return this.get("/api/solana/strategies/pools", { tokenA: pair[0], tokenB: pair[1] }, signal);
+  }
+
+  /** @deprecated Use `marketOptions`. */
+  solanaPools(pair: [string, string], signal?: AbortSignal): Promise<MarketOptionsResponse> {
+    return this.marketOptions(pair, signal);
   }
 
   /** Whether a token has a market price, and a suggested start price when it has none. */
@@ -727,14 +741,20 @@ export class Aqua0Client {
    * sends it on every chain and pays the network fees. That liquidity also fills swaps that pay out on another chain. Each
    * market needs $10 of each token across the chains it is committed on, and chains count together only for the same pair
    * and fee. A Safe cannot sign this one, so it commits on each chain.
+   *
+   * A list of one item is the same as passing that item itself: your wallet sends it and pays its fee. Several items on
+   * one chain are refused, so pass each by itself.
    */
   async prepareCommit(input: CommitInput, signal?: AbortSignal): Promise<PreparedTransactions>;
-  async prepareCommit(input: MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedMultiChainCommit>;
+  async prepareCommit(input: SeveralCommitments, signal?: AbortSignal): Promise<PreparedMultiChainCommit>;
   async prepareCommit(input: CommitInput | MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedTransactions | PreparedMultiChainCommit>;
   async prepareCommit(input: CommitInput | MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedTransactions | PreparedMultiChainCommit> {
     if (input.commitments !== undefined) {
       refuseFields(input as unknown as Partial<CommitInput>, ["chainId", "pair", "amounts", "range", "strategies"], "goes inside each item of commitments.");
-      return this.prepareMultiChainCommit(input, signal);
+      const [only, ...more] = Array.isArray(input.commitments) ? input.commitments : [];
+      if (!only || more.length > 0) return this.prepareMultiChainCommit(input, signal);
+      // On Solana the Solana wallet is the LP. On an EVM chain it is named beside the LP.
+      return this.prepareCommit(isSolanaChain(only.chainId) ? { ...only, ...(input.solanaOwner === undefined ? {} : { owner: input.solanaOwner }) } : { ...only, ...pick(input, ["owner", "solanaOwner"]) }, signal);
     }
     checkChain(input.chainId);
     const intent: CommitIntent = {
@@ -770,6 +790,9 @@ export class Aqua0Client {
   /** One signature for every chain. */
   private async prepareMultiChainCommit(input: MultiChainCommitInput, signal?: AbortSignal): Promise<PreparedMultiChainCommit> {
     if (!Array.isArray(input.commitments)) throw new InvalidInputError("commitments", "must be a list.");
+    if (input.commitments.length > 1 && new Set(input.commitments.map((c) => c.chainId)).size === 1) {
+      throw new InvalidInputError("commitments", "are all on one chain. Pass each one to prepareCommit by itself, so your wallet sends it.");
+    }
     const intent: MultiChainCommitIntent = {
       action: "multi-chain-commit",
       owner: await this.ownerOn(EVM_ACCOUNT, "owner", input.owner),
@@ -851,7 +874,7 @@ export class Aqua0Client {
     const owner = await this.ownerOn(input.chainId, "owner", input.owner);
     const base = { action: "open-market" as const, chainId: input.chainId, owner, pair: input.pair, ...pick(input, ["launchPriceUsd"]) };
     if (isSolanaChain(input.chainId)) {
-      refuseFields(input, ["venue", "fee", "maxNetworkFee", "payments"], "is for an EVM chain only. On Solana, pass a pool from solanaPools.");
+      refuseFields(input, ["venue", "fee", "maxNetworkFee", "payments"], "is for an EVM chain only. On Solana, pass an option from marketOptions.");
       const { venue, config, tickSpacing, feeTierIndex } = input.pool ?? ({} as SolanaPoolChoice);
       const intent: SolanaOpenMarketIntent = { ...base, pool: { venue, config, tickSpacing, ...(feeTierIndex === undefined ? {} : { feeTierIndex }) }, range: input.range! };
       checkSolanaOpenMarketIntent(intent);
@@ -1264,7 +1287,7 @@ export class Aqua0Client {
 const COMMIT_POLL_MS = 2_000;
 
 /** One commitment of an input, with every amount as a decimal string and every position filled in. */
-function commitmentOf(c: Omit<CommitInput, "owner" | "solanaOwner" | "commitments">): Omit<CommitIntent, "action" | "owner"> {
+function commitmentOf(c: ChainCommitmentInput): Omit<CommitIntent, "action" | "owner"> {
   if (!Array.isArray(c.strategies)) throw new InvalidInputError("strategies", "must be a list.");
   return {
     chainId: c.chainId,

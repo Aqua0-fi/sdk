@@ -423,6 +423,7 @@ describe("the reads of 0.2.0", () => {
     ["/api/vaults/markets/liquidity?chainId=8453&strategyId=7", (c) => c.marketLiquidity(evm)],
     [`/api/vaults/markets/volume-history?chainId=${SOLANA_CHAIN_ID}&strategyId=${SOL}`, (c) => c.volumeHistory(sol)],
     ["/api/vaults/markets/price-history?chainId=8453&token0=a&token1=b", (c) => c.priceHistory({ chainId: 8453, token0: "a", token1: "b" })],
+    ["/api/solana/strategies/pools?tokenA=a&tokenB=b", (c) => c.marketOptions(["a", "b"])],
     ["/api/solana/strategies/pools?tokenA=a&tokenB=b", (c) => c.solanaPools(["a", "b"])],
     ["/api/tokens/launch-price?chainId=8453&token=a", (c) => c.launchPrice(8453, "a")],
     ["/api/vaults/lanes", (c) => c.lanes()],

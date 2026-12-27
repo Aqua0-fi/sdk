@@ -339,7 +339,7 @@ export function checkSolanaOpenMarketIntent(intent: SolanaOpenMarketIntent): voi
   if (!intent.range) throw new InvalidInputError("range", "is required on Solana.");
   checkRange(intent.range);
   const { pool } = intent;
-  if (!pool || (pool.venue !== "orca" && pool.venue !== "raydium")) throw new InvalidInputError("pool", "must be one that solanaPools lists.");
+  if (!pool || (pool.venue !== "orca" && pool.venue !== "raydium")) throw new InvalidInputError("pool", "must be one that marketOptions lists.");
   assertAccount("pool.config", intent.chainId, pool.config);
   for (const [field, value] of Object.entries({ tickSpacing: pool.tickSpacing, feeTierIndex: pool.feeTierIndex })) {
     if (value === undefined && field === "feeTierIndex") continue;

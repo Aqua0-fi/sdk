@@ -22,11 +22,17 @@ export type SolanaPricesResponse = GetResponse<"/api/solana/prices">;
 export type VaultsResponse = GetResponse<"/api/vaults">;
 export type AllVaultsResponse = GetResponse<"/api/vaults/all">;
 export type EvmMarketsResponse = GetResponse<"/api/vaults/markets">;
-export type EvmPoolsResponse = GetResponse<"/api/vaults/pools">;
+export type PoolsResponse = GetResponse<"/api/vaults/pools">;
+/** @deprecated Use `PoolsResponse`. */
+export type EvmPoolsResponse = PoolsResponse;
 export type AllEvmMarketsResponse = GetResponse<"/api/vaults/markets/all">;
 export type SolanaStrategiesResponse = GetResponse<"/api/solana/strategies">;
-export type EvmStrategiesResponse = GetResponse<"/api/vaults/strategies/marketplace">;
-export type AllEvmStrategiesResponse = GetResponse<"/api/vaults/strategies/marketplace/all">;
+export type StrategiesResponse = GetResponse<"/api/vaults/strategies/marketplace">;
+/** @deprecated Use `StrategiesResponse`. */
+export type EvmStrategiesResponse = StrategiesResponse;
+export type AllStrategiesResponse = GetResponse<"/api/vaults/strategies/marketplace/all">;
+/** @deprecated Use `AllStrategiesResponse`. */
+export type AllEvmStrategiesResponse = AllStrategiesResponse;
 export type EvmStrategyResponse = GetResponse<"/api/vaults/strategies/marketplace/{chainId}/{strategyId}">;
 export type SolanaStrategyResponse = GetResponse<"/api/solana/strategies/{strategy}">;
 export type EvmFeeYieldResponse = GetResponse<"/api/vaults/fee-yield">;
@@ -69,7 +75,9 @@ export type PrepareSetCommitmentsResponse = EvmBuild<PostResponse<"/api/vaults/{
 export type PrepareSolanaVaultResponse = PostResponse<"/api/solana/vaults/transactions">;
 export type PrepareSolanaSetCommitmentsResponse = PostResponse<"/api/solana/vaults/prepare-set-commitments">;
 
-export type SolanaPoolsResponse = GetResponse<"/api/solana/strategies/pools">;
+export type MarketOptionsResponse = GetResponse<"/api/solana/strategies/pools">;
+/** @deprecated Use `MarketOptionsResponse`. */
+export type SolanaPoolsResponse = MarketOptionsResponse;
 export type LaunchPriceResponse = GetResponse<"/api/tokens/launch-price">;
 export type OpenMarketQuote = GetResponse<"/api/vaults/markets/open-quote">;
 export type SetupSolanaPoolResponse = PostResponse<"/api/solana/strategies/pools/setup">;
@@ -241,7 +249,7 @@ export interface EvmOpenMarketIntent {
   maxNetworkFee: string;
 }
 
-/** A pool configuration on Orca or Raydium, as `solanaPools` lists it. */
+/** A pool configuration on Orca or Raydium, as `marketOptions` lists it. */
 export interface SolanaPoolChoice {
   venue: "orca" | "raydium";
   config: string;
