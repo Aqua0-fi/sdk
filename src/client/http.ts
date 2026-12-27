@@ -132,7 +132,8 @@ export class Transport {
     this.baseUrl = options.baseUrl ?? "https://api.aqua0.xyz";
     const fetchImpl = options.fetch ?? globalThis.fetch;
     if (typeof fetchImpl !== "function") throw new TypeError("No fetch available. Pass fetch to createAqua0Client.");
-    this.fetchImpl = fetchImpl;
+    // A browser refuses fetch called as a method of another object.
+    this.fetchImpl = (input, init) => fetchImpl(input, init);
     this.headers = { ...(options.headers ?? {}) };
     this.signal = options.signal;
     this.timeoutMs = options.timeoutMs ?? 30_000;
