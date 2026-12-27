@@ -210,7 +210,7 @@ console.log(market.market?.startSqrtPrice); // The start price of a new pool. Ch
 await aqua0.execute(market); // Your wallet pays for the new accounts
 ```
 
-A swap on Solana needs live liquidity too, so quote it first as on EVM. To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.aqua0.xyz/docs/developers/sdk-swaps#across-chains).
+A swap on Solana needs live liquidity too, so quote it first as on EVM. To pay on Solana and receive on an EVM chain, see [Across chains](https://docs.aqua0.xyz/developers/sdk-swaps#across-chains).
 
 ## Retries
 
@@ -224,10 +224,10 @@ Sending never retries by itself.
 
 ## Learn more
 
-- [Quickstart](https://docs.aqua0.xyz/docs/developers/sdk): deposit, commit to a market and withdraw
-- [Swaps](https://docs.aqua0.xyz/docs/developers/sdk-swaps): your price limit, waiting and refunds
-- [Wallets](https://docs.aqua0.xyz/docs/developers/sdk-wallets): keys, browser wallets, Privy, Safe, custody and Solana
-- [Errors and safety](https://docs.aqua0.xyz/docs/developers/sdk-errors): what is checked before you sign, and how to handle each error
+- [Quickstart](https://docs.aqua0.xyz/developers/sdk): deposit, commit to a market and withdraw
+- [Swaps](https://docs.aqua0.xyz/developers/sdk-swaps): your price limit, waiting and refunds
+- [Wallets](https://docs.aqua0.xyz/developers/sdk-wallets): keys, browser wallets, Privy, Safe, custody and Solana
+- [Errors and safety](https://docs.aqua0.xyz/developers/sdk-errors): what is checked before you sign, and how to handle each error
 - [Examples](./examples/README.md): a runnable file for each task, from reading markets to a market maker's loop
 
 ## Terms

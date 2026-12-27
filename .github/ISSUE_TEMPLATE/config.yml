@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Aqua0-fi/sdk/security/advisories/new
+    about: Anything that could lose funds or leak keys. Only the Aqua0 team sees it. Never open a public issue for it.
+  - name: Read the docs
+    url: https://docs.aqua0.xyz/developers/sdk
+    about: Guides, examples and what each error means.

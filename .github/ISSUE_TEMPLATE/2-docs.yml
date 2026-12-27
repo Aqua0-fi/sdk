@@ -1,0 +1,17 @@
+name: The docs are wrong or unclear
+description: A guide, an example, the README or a code comment.
+title: "[Docs] "
+labels: [documentation, needs-triage]
+body:
+  - type: input
+    id: where
+    attributes: { label: Where, description: The page's link, or the function whose comment it is. }
+    validations: { required: true }
+  - type: textarea
+    id: says
+    attributes: { label: What it says now }
+    validations: { required: true }
+  - type: textarea
+    id: should
+    attributes: { label: What is wrong or missing, description: "If an example failed, add its output, the SDK version and the time in UTC." }
+    validations: { required: true }

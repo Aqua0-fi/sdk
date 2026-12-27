@@ -1,0 +1,55 @@
+name: Something is broken
+description: The SDK, or the API behind it, did the wrong thing.
+title: "[Bug] "
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: One problem per issue, tested on the latest version. Never paste a private key, a seed phrase or an RPC URL with a key in it.
+  - type: input
+    id: sdk
+    attributes: { label: SDK version, placeholder: "0.4.1" }
+    validations: { required: true }
+  - type: input
+    id: runtime
+    attributes: { label: Runtime and wallet library, placeholder: "Node 24.13, viem 2.30, @solana/kit 8.6" }
+    validations: { required: true }
+  - type: dropdown
+    id: chain
+    attributes:
+      label: Chain
+      multiple: true
+      options: [Solana, Base, Arbitrum, Polygon, Avalanche, Celo, Monad, Robinhood, Arc, Between chains, Any chain]
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: What you were doing
+      options: [Reading data, Quote or swap, Deposit or withdraw, Commit, Opening a market or vault, Signing or wallets, Something else]
+    validations: { required: true }
+  - type: textarea
+    id: code
+    attributes: { label: The smallest code that shows it, description: Complete enough to run as it is., render: ts }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: What happened, description: "The error's name, `code` and message, or the wrong value." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected, description: Link the doc or comment that says so, if there is one. }
+    validations: { required: true }
+  - type: input
+    id: ids
+    attributes: { label: Ids, description: "Any `requestId`, `tradeId`, `approvalId` or transaction. They let us find it on our side." }
+  - type: input
+    id: time
+    attributes: { label: When it happened (UTC), description: "Prices and liquidity change, so a quote needs its time.", placeholder: "2026-12-24 13:35" }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - { label: It happens on the latest version., required: true }
+        - { label: I searched the open and closed issues., required: true }
+        - { label: It cannot lose funds or leak keys. If it can, I use the private security report instead., required: true }
