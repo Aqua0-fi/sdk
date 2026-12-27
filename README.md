@@ -21,6 +21,22 @@ npm install @aqua0/sdk @solana/kit   # Solana
 
 Bun, pnpm and Yarn work too.
 
+## Networks
+
+| Network | Chain id | Venues |
+|---|---|---|
+| Base | 8453 | Uniswap V4, 1inch Aqua |
+| Arbitrum | 42161 | Uniswap V4, 1inch Aqua |
+| Avalanche | 43114 | Uniswap V4, 1inch Aqua |
+| Celo | 42220 | Uniswap V4 |
+| Polygon | 137 | Uniswap V4, 1inch Aqua |
+| Monad | 143 | Uniswap V4, 1inch Aqua |
+| Robinhood | 4663 | Uniswap V4, 1inch Aqua |
+| Arc | 5042 | Uniswap V4, 1inch Aqua |
+| Solana | 1151111081099710 | Orca, Raydium |
+
+Solana has no chain id of its own, so the SDK uses this number. It is exported as `SOLANA_CHAIN_ID`.
+
 ## Read
 
 ```ts
@@ -230,6 +246,8 @@ Sending never retries by itself.
 - [Wallets](https://docs.aqua0.xyz/developers/sdk-wallets): keys, browser wallets, Privy, Safe, custody and Solana
 - [Errors and safety](https://docs.aqua0.xyz/developers/sdk-errors): what is checked before you sign, and how to handle each error
 - [Examples](./examples/README.md): a runnable file for each task, from reading markets to a market maker's loop
+- [Changelog](./CHANGELOG.md): what is new, changed, fixed and breaking in each version
+- [Security](./SECURITY.md): how to report a problem privately
 
 ## Terms
 
