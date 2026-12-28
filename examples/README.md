@@ -22,7 +22,7 @@ By default an example only prints what it would do. It prepares each transaction
 - `RPC_8453` is your RPC for Base. For another chain, set `CHAIN_ID` and its own `RPC_<chain id>`.
 - `SOLANA_SECRET_KEY` is the JSON array of 64 numbers that the Solana CLI writes.
 - `TOKEN_A`, `TOKEN_B`, `USD_PER_SIDE`, `TOKEN_IN`, `TOKEN_OUT`, `AMOUNT_IN` and the other options are at the top of each file.
-- With `allowWaiting: true`, a swap on one chain that is short of liquidity can wait for more. A swap that waits has no price impact limit unless you set `maxPriceImpactBps`, and its bridge fee counts. Call `swapQuote` with `allowWaiting: true` first and read its `priceImpactBps`. Your own `minAmountOut` or `maxAmountIn` always holds.
+- When a chain is short of liquidity, `swapQuote` shows a swap that can wait for more in `waiting`, on EVM chains and Solana. `prepareSwap` builds it only with `allowWaiting: true`. A swap that waits has no price impact limit unless you set `maxPriceImpactBps`, and its bridge fee counts. Read `priceImpactBps` on the waiting quote first. Your own `minAmountOut` or `maxAmountIn` always holds.
 - `open-market.ts` with `DRY_RUN=0` opens a real market. Your wallet pays the network fee, up to `MAX_NETWORK_FEE`. Without it, the example prints the cost and stops.
 
 [setup.ts](./setup.ts) holds what they share. Its `step` prepares a transaction and, with `DRY_RUN=0`, passes it to `aqua0.execute`. In your own code, import from `@aqua0/sdk` instead of `../src/index.js`.

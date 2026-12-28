@@ -2,6 +2,23 @@
 
 Every version on npm, newest first. Each one lists what is **New**, **Changed**, **Fixed** and **Breaking**, where it applies. Breaking means you may have to change your code when you update. From 0.4.3 on, the GitHub release has the same text.
 
+## [0.5.0](https://github.com/Aqua0-fi/sdk/releases/tag/v0.5.0)
+
+A quote no market can fill now shows the swap that can wait.
+
+**New**
+
+- `swapQuote` answers `waiting` beside a null `best` when this chain is short of liquidity, on EVM chains and Solana, without being asked. It holds the quote of a swap that waits for liquidity from other chains, with its amount, typical wait, bridge fee and refund time, or the reason there is none. Its type is `WaitingOption`.
+- `NoSwapRouteError` has `waiting` too.
+
+**Changed**
+
+- `prepareSwap` says in `NoSwapRouteError` when a swap that waits is possible, and no longer suggests `allowWaiting` when the API says none is.
+- `swapQuote` with `allowWaiting: true` answers as before, with one request instead of two when the quote already holds the waiting swap.
+- A same-chain quote that no market can fill takes a few seconds longer, because the API prices the waiting swap too.
+
+Nothing starts by itself. `prepareSwap` still builds a swap that waits only with `allowWaiting: true`, because your input is held until it is paid or refunded.
+
 ## [0.4.3](https://github.com/Aqua0-fi/sdk/releases/tag/v0.4.3)
 
 **New**

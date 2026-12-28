@@ -26,6 +26,8 @@ try {
   if (best?.status !== "ok") {
     const reason = best?.error ?? (quote.kind === "instant" ? quote.data.refusal : undefined);
     console.log(`No market can fill this now. Try a smaller amount or another pair.${reason ? ` ${reason.code}: ${reason.message}` : ""}`);
+    const waiting = quote.kind === "instant" ? quote.data.waiting : undefined;
+    if (waiting?.status === "ok") console.log(`A swap that waits for liquidity from other chains pays ${show(waiting.amountOut, buy)} in about ${waiting.etaSeconds} seconds. To take it, prepare with allowWaiting: true.`);
     process.exit(1);
   }
   console.log(`${show(amountIn, sell)} buys ${show(best.amountOut, buy)} on ${best.route.venue}`);
@@ -51,7 +53,7 @@ try {
 function advice(error: unknown): string {
   if (error instanceof NoSwapRouteError) {
     const reasons = error.reasons.map((r) => `${r.code} ${r.message}`).join("\n  ");
-    return `No market can fill this now.${error.shortOfLiquidity ? " A smaller amount may fill." : ""}\n  ${reasons}`;
+    return `No market can fill this now.${error.shortOfLiquidity ? " A smaller amount may fill." : ""}${error.waiting?.status === "ok" ? " A swap that waits can fill it: prepare with allowWaiting: true." : ""}\n  ${reasons}`;
   }
   if (error instanceof PriceMovedError || isAqua0ApiError(error, "PRICE_MOVED")) return "The price moved past your limit. Quote again and set a new limit.";
   if (isAqua0ApiError(error, "BOUND_TOO_LOOSE")) return "Your limit is too far below the quote. Set a closer one, or raise slippageBps.";

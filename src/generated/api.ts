@@ -655,7 +655,7 @@ export interface paths {
         put?: never;
         /**
          * Build one approval for every chain
-         * @description Returns the typed data an LP signs once to set its commitments on every chain it names. Liquidity committed this way also fills cross-chain swaps. Each market needs $10 of each token across the chains it is committed on. A Safe signs no approval and commits on each chain with `POST /api/vaults/{chainId}/prepare-set-commitments`.
+         * @description Returns the typed data an LP signs once to set its commitments on every chain it names. Liquidity committed this way also fills cross-chain swaps. Each market needs $10 of each token across the chains it is committed on. To commit on one chain, use `POST /api/vaults/{chainId}/prepare-set-commitments`, where the wallet pays. A Safe signs no approval and commits on each chain with `POST /api/vaults/{chainId}/prepare-set-commitments`.
          */
         post: operations["prepareVaultApproval"];
         delete?: never;
@@ -1153,7 +1153,7 @@ export interface paths {
         };
         /**
          * Browse the strategies on every chain
-         * @description Returns every EVM chain's strategies in one read, each chain as `GET /api/vaults/strategies/marketplace` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
+         * @description Returns every chain's strategies in one read, Solana included, each chain as `GET /api/vaults/strategies/marketplace` answers it. A chain still being read about a second after half have answered is named in `pendingChainIds` instead.
          */
         get: operations["listAllMarketplaceStrategies"];
         put?: never;
@@ -1824,7 +1824,7 @@ export interface components {
          * @description A machine-readable error code. New codes can be added, so treat one you do not know as a failure.
          * @enum {string}
          */
-        ErrorCode: "APPROVAL_BAD_SIGNATURE" | "APPROVAL_CHAIN_UNKNOWN" | "APPROVAL_CHAIN_UNSUPPORTED" | "APPROVAL_EXPIRED" | "APPROVAL_IN_FLIGHT" | "APPROVAL_MALFORMED" | "APPROVAL_MANY_LPS" | "APPROVAL_NOT_FOUND" | "APPROVAL_NO_CHANGE" | "APPROVAL_NO_EVM_ENTRIES" | "APPROVAL_RETRY_STALE" | "APPROVAL_SOLANA_OWNER_MISSING" | "APPROVAL_SOLANA_OWNER_NOT_LINKED" | "APPROVAL_SOLANA_PARTIAL" | "APPROVAL_SOLANA_SETUP_NEEDED" | "APPROVAL_SOLANA_UNLINKED" | "APPROVAL_SOLANA_UNSERVED" | "APPROVAL_STALE" | "APPROVAL_UNKNOWN_VAULT" | "APPROVAL_VAULT_NOT_READY" | "APPROVAL_WRONG_SIGNER" | "AQUA_DEPTH" | "AQUA_ONE_WAY" | "AQUA_OPEN_REFUSED" | "AQUA_WOULD_REVERT" | "ARRIVAL_MISMATCH" | "ARRIVAL_NOT_FOUND" | "ASSET_NOT_IN_PAIR" | "AUTHORIZATION_REFUSED" | "BACKING_BELOW_MINIMUM" | "BACKING_RESERVATION_CONFLICT" | "BACKING_UNPRICED" | "BELOW_MIN_DEPOSIT" | "BOUND_TOO_LOOSE" | "CALLER_UNAUTHENTICATED" | "CALLER_WALLET_MISMATCH" | "CHAIN_NOT_SUPPORTED" | "CHAIN_UNAVAILABLE" | "CONCENTRATED_ONLY" | "CROSSCHAIN_ABOVE_MAX_IN" | "CROSSCHAIN_AMOUNT_TOO_SMALL" | "CROSSCHAIN_APPROVAL_GAS_ALLOWED" | "CROSSCHAIN_APPROVAL_GAS_FAILED" | "CROSSCHAIN_APPROVAL_GAS_HIGH" | "CROSSCHAIN_APPROVAL_GAS_INVALID" | "CROSSCHAIN_APPROVAL_GAS_PENDING" | "CROSSCHAIN_APPROVAL_GAS_PERMIT" | "CROSSCHAIN_APPROVAL_GAS_TOKEN" | "CROSSCHAIN_BAD_REQUEST" | "CROSSCHAIN_BAD_SIGNATURE" | "CROSSCHAIN_BAD_TRANSACTION" | "CROSSCHAIN_BALANCE" | "CROSSCHAIN_CHAIN_OFF" | "CROSSCHAIN_CONTRACT_WALLET" | "CROSSCHAIN_FEE_NOT_COVERED" | "CROSSCHAIN_INPUT_LOCK_FAILS" | "CROSSCHAIN_LANES_UNREAD" | "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" | "CROSSCHAIN_NO_MARKET" | "CROSSCHAIN_NO_SOURCE_POSITION" | "CROSSCHAIN_ORDER_SIGNATURE_MISSING" | "CROSSCHAIN_PAIR_UNSUPPORTED" | "CROSSCHAIN_PAYOUT_UNBOUND" | "CROSSCHAIN_PERMIT2_ALLOWANCE" | "CROSSCHAIN_PERMIT_EXPIRED" | "CROSSCHAIN_PERMIT_INVALID" | "CROSSCHAIN_PERMIT_PENDING" | "CROSSCHAIN_PERMIT_SPENDER" | "CROSSCHAIN_PERMIT_TOKEN" | "CROSSCHAIN_RECIPIENT_MISSING" | "CROSSCHAIN_SAME_TOKEN" | "CROSSCHAIN_SOLANA_OWNER_MISSING" | "CROSSCHAIN_SOL_SHORT" | "CROSSCHAIN_TOO_MANY_LPS" | "CROSSCHAIN_TRADE_EXPIRED" | "CROSSCHAIN_TRADE_NOT_FOUND" | "CROSSCHAIN_TRADE_SIGNED" | "CROSSCHAIN_UNAVAILABLE" | "CROSSCHAIN_UNPRICED" | "CROSSCHAIN_WALLET_NOT_DEPLOYED" | "EXACT_OUT_UNAVAILABLE" | "FEE_SHORTFALL" | "FEE_TIER_NOT_OFFERED" | "FEE_YIELD_UNAVAILABLE" | "FILL_TOO_LARGE" | "FORBIDDEN" | "INSUFFICIENT_BALANCE" | "INSUFFICIENT_LIQUIDITY" | "INSUFFICIENT_SOL" | "INTERNAL" | "INTERNAL_SERVER_ERROR" | "INVALID_AMOUNT" | "INVALID_FEE_UNITS" | "INVALID_PAIR" | "INVALID_POSITION" | "INVALID_RANGE" | "INVALID_REQUEST" | "LAUNCH_PRICE_INVALID" | "LAUNCH_PRICE_TAKEN" | "LEDGER_FULL" | "LINK_APPROVAL_IN_PROGRESS" | "LINK_INVALID" | "LINK_MOVE_IN_FLIGHT" | "LINK_NONE" | "LINK_REMOTE_NOT_OWNED" | "LINK_UNCHANGED" | "MAINTENANCE" | "MIN_TRADE_SIZE" | "NOT_CONFIGURED" | "NOT_ENOUGH_BACKING" | "NOT_FOUND" | "NO_BACKING" | "NO_INPUT_TOKEN_ACCOUNT" | "NO_PRINCIPAL" | "NO_PRINCIPAL_TO_COMMIT" | "NO_PRINCIPAL_TO_WITHDRAW" | "NO_ROUTE" | "NO_TOKEN_ACCOUNT" | "ONE_SIDED_COMMITMENT" | "PAYER_REQUIRED" | "PAYMENT_NOT_ACCEPTED" | "PAYMENT_REQUIRED" | "POOL_CONFIG_NOT_FOUND" | "POOL_CREATION_NOT_CONFIGURED" | "POOL_NOT_READY" | "POOL_NOT_USABLE" | "POOL_OFF_MARKET" | "POOL_PRICE_DRIFTED" | "POOL_PRICE_OFF_FEED" | "POOL_PRICE_UNAVAILABLE" | "POOL_SETUP_NEEDED" | "POSITION_NOT_FOUND" | "PRICE_IMPACT" | "PRICE_IMPACT_ABOVE_MAX" | "PRICE_MOVED" | "PRICE_UNAVAILABLE" | "PRINCIPAL_BELOW_MINIMUM" | "QUOTE_REFUSED" | "RANGE_EXCLUDES_PRICE" | "RANGE_MUST_HOLD_PRICE" | "RANGE_OFF_TICK_SPACING" | "RANGE_REFILLING" | "REQUEST_CONFLICT" | "REQUEST_EXPIRED" | "REQUEST_IN_PROGRESS" | "REQUEST_NOT_FOUND" | "REQUEST_NOT_OWNER_PAID" | "REQUEST_NOT_PENDING" | "RESPONSE_SHAPE" | "RFQ_REFUSED" | "ROUTE_UNAVAILABLE" | "SERVICE_UNAVAILABLE" | "SIGNED_TRANSACTION_REJECTED" | "SIMULATION_FAILED" | "SIMULATION_REVERTED" | "SOLANA_NOT_CONFIGURED" | "SOLANA_OWNER_NOT_LINKED" | "STATS_UNAVAILABLE" | "STRATEGY_NOT_FOUND" | "STRATEGY_PAUSED" | "STRATEGY_VAULT_MISMATCH" | "SUBMIT_REFUSED" | "SWAP_PRICE_REFUSED" | "SWAP_TOO_LARGE" | "SWAP_TOO_MANY_ACCOUNTS" | "TOKEN_ACCOUNT_BLOCKED" | "TOKEN_CHECK_FAILED" | "TOKEN_INVALID" | "TOKEN_ISSUER_CONTROLS" | "TOKEN_NOT_CONTRACT" | "TOKEN_PAUSED" | "TOKEN_SYMBOL_INVALID" | "TRADES_UNAVAILABLE" | "UNAUTHENTICATED" | "UNAUTHORIZED" | "UNKNOWN_STRATEGY" | "VALIDATION_ERROR" | "VAULT_CHAIN_UNKNOWN" | "VAULT_CREATE_FAILED" | "VAULT_CREATE_PENDING" | "VAULT_CREATE_REFUSED" | "VAULT_CREATE_UNAVAILABLE" | "VAULT_EXISTS" | "VAULT_MISMATCH" | "VAULT_NOT_CREATABLE" | "VAULT_NOT_FOUND" | "VAULT_PAUSED" | "VAULT_RETIRED" | "VENUE_NOT_ON_CHAIN" | "VOLUME_UNAVAILABLE";
+        ErrorCode: "APPROVAL_BAD_SIGNATURE" | "APPROVAL_CHAIN_UNKNOWN" | "APPROVAL_CHAIN_UNSUPPORTED" | "APPROVAL_EXPIRED" | "APPROVAL_IN_FLIGHT" | "APPROVAL_MALFORMED" | "APPROVAL_MANY_LPS" | "APPROVAL_NOT_FOUND" | "APPROVAL_NO_CHANGE" | "APPROVAL_NO_EVM_ENTRIES" | "APPROVAL_ONE_CHAIN" | "APPROVAL_RETRY_STALE" | "APPROVAL_SOLANA_OWNER_MISSING" | "APPROVAL_SOLANA_OWNER_NOT_LINKED" | "APPROVAL_SOLANA_PARTIAL" | "APPROVAL_SOLANA_SETUP_NEEDED" | "APPROVAL_SOLANA_UNLINKED" | "APPROVAL_SOLANA_UNSERVED" | "APPROVAL_STALE" | "APPROVAL_UNKNOWN_VAULT" | "APPROVAL_VAULT_NOT_READY" | "APPROVAL_WRONG_SIGNER" | "AQUA_DEPTH" | "AQUA_ONE_WAY" | "AQUA_OPEN_REFUSED" | "AQUA_WOULD_REVERT" | "ARRIVAL_MISMATCH" | "ARRIVAL_NOT_FOUND" | "ASSET_NOT_IN_PAIR" | "AUTHORIZATION_REFUSED" | "BACKING_BELOW_MINIMUM" | "BACKING_RESERVATION_CONFLICT" | "BACKING_UNPRICED" | "BELOW_MIN_DEPOSIT" | "BOUND_TOO_LOOSE" | "CALLER_UNAUTHENTICATED" | "CALLER_WALLET_MISMATCH" | "CHAIN_NOT_SUPPORTED" | "CHAIN_UNAVAILABLE" | "CONCENTRATED_ONLY" | "CROSSCHAIN_ABOVE_MAX_IN" | "CROSSCHAIN_AMOUNT_TOO_SMALL" | "CROSSCHAIN_APPROVAL_GAS_ALLOWED" | "CROSSCHAIN_APPROVAL_GAS_FAILED" | "CROSSCHAIN_APPROVAL_GAS_HIGH" | "CROSSCHAIN_APPROVAL_GAS_INVALID" | "CROSSCHAIN_APPROVAL_GAS_PENDING" | "CROSSCHAIN_APPROVAL_GAS_PERMIT" | "CROSSCHAIN_APPROVAL_GAS_TOKEN" | "CROSSCHAIN_BAD_REQUEST" | "CROSSCHAIN_BAD_SIGNATURE" | "CROSSCHAIN_BAD_TRANSACTION" | "CROSSCHAIN_BALANCE" | "CROSSCHAIN_CHAIN_OFF" | "CROSSCHAIN_CONTRACT_WALLET" | "CROSSCHAIN_FEE_NOT_COVERED" | "CROSSCHAIN_INPUT_LOCK_FAILS" | "CROSSCHAIN_LANES_UNREAD" | "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" | "CROSSCHAIN_NO_MARKET" | "CROSSCHAIN_NO_SOURCE_POSITION" | "CROSSCHAIN_ORDER_SIGNATURE_MISSING" | "CROSSCHAIN_PAIR_UNSUPPORTED" | "CROSSCHAIN_PAYOUT_UNBOUND" | "CROSSCHAIN_PERMIT2_ALLOWANCE" | "CROSSCHAIN_PERMIT_EXPIRED" | "CROSSCHAIN_PERMIT_INVALID" | "CROSSCHAIN_PERMIT_PENDING" | "CROSSCHAIN_PERMIT_SPENDER" | "CROSSCHAIN_PERMIT_TOKEN" | "CROSSCHAIN_RECIPIENT_MISSING" | "CROSSCHAIN_SAME_TOKEN" | "CROSSCHAIN_SOLANA_OWNER_MISSING" | "CROSSCHAIN_SOL_SHORT" | "CROSSCHAIN_TOO_MANY_LPS" | "CROSSCHAIN_TRADE_EXPIRED" | "CROSSCHAIN_TRADE_NOT_FOUND" | "CROSSCHAIN_TRADE_SIGNED" | "CROSSCHAIN_UNAVAILABLE" | "CROSSCHAIN_UNPRICED" | "CROSSCHAIN_WALLET_NOT_DEPLOYED" | "EXACT_OUT_UNAVAILABLE" | "FEE_SHORTFALL" | "FEE_TIER_NOT_OFFERED" | "FEE_YIELD_UNAVAILABLE" | "FILL_TOO_LARGE" | "FORBIDDEN" | "INSUFFICIENT_BALANCE" | "INSUFFICIENT_LIQUIDITY" | "INSUFFICIENT_SOL" | "INTERNAL" | "INTERNAL_SERVER_ERROR" | "INVALID_AMOUNT" | "INVALID_FEE_UNITS" | "INVALID_PAIR" | "INVALID_POSITION" | "INVALID_RANGE" | "INVALID_REQUEST" | "LAUNCH_PRICE_INVALID" | "LAUNCH_PRICE_TAKEN" | "LEDGER_FULL" | "LINK_APPROVAL_IN_PROGRESS" | "LINK_INVALID" | "LINK_MOVE_IN_FLIGHT" | "LINK_NONE" | "LINK_REMOTE_NOT_OWNED" | "LINK_UNCHANGED" | "MAINTENANCE" | "MIN_TRADE_SIZE" | "NOT_CONFIGURED" | "NOT_ENOUGH_BACKING" | "NOT_FOUND" | "NO_BACKING" | "NO_INPUT_TOKEN_ACCOUNT" | "NO_PRINCIPAL" | "NO_PRINCIPAL_TO_COMMIT" | "NO_PRINCIPAL_TO_WITHDRAW" | "NO_ROUTE" | "NO_TOKEN_ACCOUNT" | "ONE_SIDED_COMMITMENT" | "PAYER_REQUIRED" | "PAYMENT_NOT_ACCEPTED" | "PAYMENT_REQUIRED" | "POOL_CONFIG_NOT_FOUND" | "POOL_CREATION_NOT_CONFIGURED" | "POOL_NOT_READY" | "POOL_NOT_USABLE" | "POOL_OFF_MARKET" | "POOL_PRICE_DRIFTED" | "POOL_PRICE_OFF_FEED" | "POOL_PRICE_UNAVAILABLE" | "POOL_SETUP_NEEDED" | "POSITION_NOT_FOUND" | "PRICE_IMPACT" | "PRICE_IMPACT_ABOVE_MAX" | "PRICE_MOVED" | "PRICE_UNAVAILABLE" | "PRINCIPAL_BELOW_MINIMUM" | "QUOTE_REFUSED" | "RANGE_EXCLUDES_PRICE" | "RANGE_MUST_HOLD_PRICE" | "RANGE_OFF_TICK_SPACING" | "RANGE_REFILLING" | "REQUEST_CONFLICT" | "REQUEST_EXPIRED" | "REQUEST_IN_PROGRESS" | "REQUEST_NOT_FOUND" | "REQUEST_NOT_OWNER_PAID" | "REQUEST_NOT_PENDING" | "RESPONSE_SHAPE" | "RFQ_REFUSED" | "ROUTE_UNAVAILABLE" | "SERVICE_UNAVAILABLE" | "SIGNED_TRANSACTION_REJECTED" | "SIMULATION_FAILED" | "SIMULATION_REVERTED" | "SOLANA_NOT_CONFIGURED" | "SOLANA_OWNER_NOT_LINKED" | "STATS_UNAVAILABLE" | "STRATEGY_NOT_FOUND" | "STRATEGY_PAUSED" | "STRATEGY_VAULT_MISMATCH" | "SUBMIT_REFUSED" | "SWAP_PRICE_REFUSED" | "SWAP_TOO_LARGE" | "SWAP_TOO_MANY_ACCOUNTS" | "TOKEN_ACCOUNT_BLOCKED" | "TOKEN_CHECK_FAILED" | "TOKEN_INVALID" | "TOKEN_ISSUER_CONTROLS" | "TOKEN_NOT_CONTRACT" | "TOKEN_PAUSED" | "TOKEN_SYMBOL_INVALID" | "TRADES_UNAVAILABLE" | "UNAUTHENTICATED" | "UNAUTHORIZED" | "UNKNOWN_STRATEGY" | "VALIDATION_ERROR" | "VAULT_CHAIN_UNKNOWN" | "VAULT_CREATE_FAILED" | "VAULT_CREATE_PENDING" | "VAULT_CREATE_REFUSED" | "VAULT_CREATE_UNAVAILABLE" | "VAULT_EXISTS" | "VAULT_MISMATCH" | "VAULT_NOT_CREATABLE" | "VAULT_NOT_FOUND" | "VAULT_PAUSED" | "VAULT_RETIRED" | "VENUE_NOT_ON_CHAIN" | "VOLUME_UNAVAILABLE";
         /** @description A chain's numeric id, as a JSON integer or a decimal string, for example 8453 or "8453" for Base. */
         ChainIdInput: number | string;
         /** @description Pass it back as `cursor` to read the next page. Null on the last page. */
@@ -3725,7 +3725,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The quote. A pair lists every route and a cross-chain swap gives one quote, while a body with `venue` gets the shape that `venue` answers. */
+            /** @description The quote. A pair lists every route and a cross-chain swap gives one quote, while a body with `venue` gets the shape that `venue` answers. A pair no route fills because its chain is short of liquidity has `best` null and carries `waiting`, a trade that waits for liquidity from other chains. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3743,6 +3743,22 @@ export interface operations {
                         best: components["schemas"]["PairRoute"] | null;
                         /** @description Every route on the pair. Quoted routes come first, best first, then refused routes. */
                         routes: components["schemas"]["PairQuoteRoute"][];
+                        /** @description A trade that waits for liquidity from other chains, quoted when no route fills now because this chain is short of liquidity. Nothing starts until the trader signs it. To take it, send this chain as both `srcChainId` and `dstChainId` to `POST /api/swap/prepare`. It has no price impact limit unless you send `maxPriceImpactBps`, and its bridge fee counts. Left out when a route fills, and when the swap is refused for its price or for being under the minimum size. */
+                        waiting?: ({
+                            /** @constant */
+                            status: "ok";
+                        } & components["schemas"]["CrosschainQuote"]) | {
+                            /** @constant */
+                            status: "refused";
+                            /** @description Why no waiting trade is offered. `CROSSCHAIN_UNAVAILABLE` means it could not be quoted just now, so ask again. */
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
                     } | {
                         /** @constant */
                         chainId: 1151111081099710;
@@ -3762,6 +3778,22 @@ export interface operations {
                             message: string;
                             details?: {
                                 [key: string]: unknown;
+                            };
+                        };
+                        /** @description A trade that waits for liquidity from other chains, quoted when no route fills now because this chain is short of liquidity. Nothing starts until the trader signs it. To take it, send this chain as both `srcChainId` and `dstChainId` to `POST /api/swap/prepare`. It has no price impact limit unless you send `maxPriceImpactBps`, and its bridge fee counts. Left out when a route fills, and when the swap is refused for its price or for being under the minimum size. */
+                        waiting?: ({
+                            /** @constant */
+                            status: "ok";
+                        } & components["schemas"]["CrosschainQuote"]) | {
+                            /** @constant */
+                            status: "refused";
+                            /** @description Why no waiting trade is offered. `CROSSCHAIN_UNAVAILABLE` means it could not be quoted just now, so ask again. */
+                            error: {
+                                code: string;
+                                message: string;
+                                details?: {
+                                    [key: string]: unknown;
+                                };
                             };
                         };
                     } | ({
@@ -7470,7 +7502,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The request is invalid, or the Solana wallet's link does not name the LP. The code names which. */
+            /** @description The request is invalid, names one chain only (`APPROVAL_ONE_CHAIN`), or the Solana wallet's link does not name the LP. The code names which. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7655,7 +7687,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The approval can't be sent: the signature is not the LP's (`APPROVAL_WRONG_SIGNER`), it expired (`APPROVAL_EXPIRED`), an earlier one is still being sent (`APPROVAL_IN_FLIGHT`), or it changes nothing (`APPROVAL_NO_CHANGE`). */
+            /** @description The approval can't be sent: the signature is not the LP's (`APPROVAL_WRONG_SIGNER`), it expired (`APPROVAL_EXPIRED`), an earlier one is still being sent (`APPROVAL_IN_FLIGHT`), it names one chain only (`APPROVAL_ONE_CHAIN`), or it changes nothing (`APPROVAL_NO_CHANGE`). */
             400: {
                 headers: {
                     [name: string]: unknown;

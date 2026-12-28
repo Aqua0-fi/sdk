@@ -3,7 +3,7 @@
  * API refusals are one class, `Aqua0ApiError`, keyed on the API's `code`.
  */
 import type { components } from "./generated/api.js";
-import type { CommitStatus, ExecutedStep } from "./types.js";
+import type { CommitStatus, ExecutedStep, WaitingOption } from "./types.js";
 
 /** Base class for every SDK error. */
 export class Aqua0Error extends Error {
@@ -342,13 +342,26 @@ export class PartialExecutionError extends ExecutionError {
 /** Refusals more liquidity would lift. */
 const SHORT_OF_LIQUIDITY = new Set(["NOT_ENOUGH_BACKING", "AQUA_ONE_WAY", "AQUA_DEPTH", "INSUFFICIENT_LIQUIDITY", "FILL_TOO_LARGE"]);
 
-/** No market can fill this swap now. `reasons` holds the API's refusal for each market, and `shortOfLiquidity` says more liquidity would lift one. */
+/** What to try next, by what the API said of a swap that waits. An API that says nothing leaves it to `allowWaiting` to find out. */
+function nextStep(short: boolean, waiting: WaitingOption | undefined): string {
+  if (waiting?.status === "ok") return " A swap that waits for liquidity from other chains can fill it. Set allowWaiting: true to prepare one. Your input is then held until it is paid or refunded.";
+  if (waiting && waiting.error.code !== "CROSSCHAIN_UNAVAILABLE") return " Try a smaller amount.";
+  return short ? " Try a smaller amount, or set allowWaiting: true to let it wait for liquidity from other chains." : "";
+}
+
+/**
+ * No market can fill this swap now. `reasons` holds the API's refusal for each market, and `shortOfLiquidity` says more
+ * liquidity would lift one. `waiting` is the swap that can wait for it, or why none can, when the API says.
+ */
 export class NoSwapRouteError extends Aqua0Error {
   override readonly name: string = "NoSwapRouteError";
   readonly reasons: readonly { code: string; message: string }[];
   readonly shortOfLiquidity: boolean;
-  constructor(reasons: readonly { code: string; message: string }[], short = reasons.some((r) => SHORT_OF_LIQUIDITY.has(r.code)), options?: ErrorOptions) {
-    super(`No market can fill this swap now${reasons[0] ? `: ${reasons[0].message}` : "."}${short ? " Try a smaller amount, or set allowWaiting: true to let it wait for liquidity from other chains." : ""}`, options);
+  readonly waiting?: WaitingOption;
+  constructor(reasons: readonly { code: string; message: string }[], short = reasons.some((r) => SHORT_OF_LIQUIDITY.has(r.code)), options: ErrorOptions & { waiting?: WaitingOption } = {}) {
+    const { waiting, ...cause } = options;
+    super(`No market can fill this swap now${reasons[0] ? `: ${reasons[0].message}` : "."}${nextStep(short, waiting)}`, cause);
+    if (waiting) this.waiting = waiting;
     this.reasons = reasons;
     this.shortOfLiquidity = short;
   }

@@ -50,6 +50,11 @@ export type PairQuote = Extract<AnySwapQuote, { routes: unknown }> & {
 };
 /** A cross-chain or waiting swap's quote. */
 export type CrossChainQuote = Extract<AnySwapQuote, { srcChainId: number }>;
+/**
+ * `waiting` on a same-chain quote: the swap that waits for liquidity from other chains when this one is short of it, or
+ * why there is none. Nothing starts until you prepare it with `allowWaiting: true` and sign it.
+ */
+export type WaitingOption = NonNullable<PairQuote["waiting"]>;
 export type SolanaTransactionStatus = GetResponse<"/api/solana/vaults/transactions/{requestId}">;
 
 /** An instant swap built by `POST /api/swap/prepare`, on an EVM chain or Solana. */
