@@ -100,6 +100,7 @@ import type {
   TradesResponse,
   VaultsResponse,
   VerificationReport,
+  WaitingOption,
   WithdrawIntent,
 } from "../types.js";
 import { verify } from "../verify/index.js";
@@ -606,7 +607,9 @@ export class Aqua0Client {
 
   /**
    * Prices a swap without signing anything or holding liquidity. A same-chain swap no market can fill has a null `best`,
-   * on every chain. The reasons are in `routes`, and on Solana in `refusal`.
+   * on every chain. The reasons are in `routes`, and on Solana in `refusal`. When this chain is short of liquidity,
+   * `waiting` holds the swap that waits for more from other chains, or why there is none. With `allowWaiting: true` that
+   * swap is the answer itself, of kind `trade`.
    */
   async swapQuote(input: SwapQuoteInput, signal?: AbortSignal): Promise<SwapQuote> {
     checkSwapChains(input);
@@ -628,8 +631,16 @@ export class Aqua0Client {
       return { chainId: SOLANA_CHAIN_ID, ...pair, slippageBps: DEFAULT_SLIPPAGE_BPS, maxPriceImpactBps: DEFAULT_MAX_PRICE_IMPACT_BPS, ...limits, best: null, routes: [], refusal: { code, message, ...(details ? { details } : {}) } } as PairQuote;
     });
     if (data.best || !input.allowWaiting || !noRoute(data).shortOfLiquidity) return { kind: "instant", data };
+    // The answer already holds the waiting swap, unless only some markets were asked for.
+    const waiting = CROSS_CHAIN_FILTERS.every((f) => input[f] === undefined) ? data.waiting : undefined;
+    if (waiting?.status === "ok") {
+      const quote: CrossChainQuote & { status?: string } = { ...waiting };
+      delete quote.status;
+      return { kind: "trade", data: quote };
+    }
+    if (waiting && nothingToWaitFor(waiting.error)) return { kind: "instant", data };
     return trade().catch((refused: unknown) => {
-      if (!nothingToWaitFor(refused)) throw refused;
+      if (!(isAqua0ApiError(refused) && nothingToWaitFor(refused))) throw refused;
       return { kind: "instant", data };
     });
   }
@@ -979,7 +990,7 @@ export class Aqua0Client {
     } catch (error) {
       if (!(error instanceof NoSwapRouteError && error.shortOfLiquidity)) throw error;
       return this.prepareTrade(input, signal).catch((refused: unknown) => {
-        throw nothingToWaitFor(refused) ? error : refused;
+        throw isAqua0ApiError(refused) && nothingToWaitFor(refused) ? error : refused;
       });
     }
   }
@@ -1336,12 +1347,14 @@ interface Refusal {
 interface RefusedQuote {
   routes?: readonly ({ error: Refusal } | object)[];
   refusal?: Refusal;
+  waiting?: WaitingOption;
 }
 
 /** Why a quote found no route: Solana's one reason for the pair, then the refusal of each market. */
-function noRoute({ routes = [], refusal }: RefusedQuote): NoSwapRouteError {
+function noRoute({ routes = [], refusal, waiting }: RefusedQuote): NoSwapRouteError {
   const reasons = [...(refusal ? [refusal] : []), ...routes.flatMap((r) => ("error" in r && r.error ? [r.error] : []))].map(({ code, message }) => ({ code, message }));
-  return new NoSwapRouteError(reasons, refusal?.details?.backingShort === true || undefined);
+  // The API names a waiting swap only when more liquidity would lift the refusal.
+  return new NoSwapRouteError(reasons, waiting !== undefined || refusal?.details?.backingShort === true || undefined, { waiting });
 }
 
 /** What the API refuses a same-chain Solana quote with when it read every market and none can fill. */
@@ -1368,8 +1381,8 @@ function refusedForLiquidity(error: unknown): error is Aqua0ApiError {
 }
 
 /** Waiting only helps when liquidity comes from another chain. The API says when there is none to bring. */
-function nothingToWaitFor(error: unknown): boolean {
-  return isAqua0ApiError(error, "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY") && error.details?.reason === "fills-here";
+function nothingToWaitFor({ code, details }: Pick<Refusal, "code" | "details">): boolean {
+  return code === "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" && details?.reason === "fills-here";
 }
 
 const SAME_CHAIN_LIMITS = ["slippageBps", "maxPriceImpactBps"] as const;

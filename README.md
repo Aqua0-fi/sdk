@@ -145,6 +145,19 @@ const minAmountOut = (BigInt(route.amountOut) * 9_950n) / 10_000n; // 0.5% below
 await aqua0.execute(await aqua0.prepareSwap({ ...pair, minAmountOut }));
 ```
 
+When this chain is short of liquidity, the same quote also shows a swap that waits for more from other chains. It works the same on EVM chains and Solana:
+
+```ts
+const waiting = quote.kind === "instant" ? quote.data.waiting : undefined;
+if (waiting?.status === "ok") {
+  console.log(`Pays ${waiting.amountOut} in about ${waiting.etaSeconds} seconds, or refunds you after ${waiting.refundAfterSeconds}`);
+  // Your input is held until the swap is paid or refunded, so it takes your yes
+  const least = (BigInt(waiting.amountOut) * 9_950n) / 10_000n; // 0.5% below the quote
+  const patient = await aqua0.prepareSwap({ ...pair, minAmountOut: least, allowWaiting: true });
+  await aqua0.execute(patient);
+} else if (waiting) console.log(waiting.error.message); // Why no swap can wait either
+```
+
 Swap across chains:
 
 ```ts
@@ -159,7 +172,7 @@ const swap = await aqua0.prepareSwap({
 const { status } = await aqua0.execute(swap); // "completed", or "refunded" if it could not be paid
 ```
 
-Swaps fill from live liquidity, which changes. When none can fill yours, `prepareSwap` throws `NoSwapRouteError` and nothing is sent.
+Swaps fill from live liquidity, which changes. When none can fill yours, `prepareSwap` throws `NoSwapRouteError` and nothing is sent. Its message says when a swap that waits is possible, and its `waiting` holds that quote.
 
 Open a market:
 

@@ -207,6 +207,65 @@ describe("one prepareSwap", () => {
     const { aqua0 } = clientWith({ [QUOTE]: ok({ code: "NO_BACKING", message: "No." }, 409) });
     await expect(aqua0.swapQuote({ srcChainId: 8453, dstChainId: 8453, tokenIn: USDC, tokenOut: same.tokenOut, amountIn: 1n })).rejects.toMatchObject({ code: "NO_BACKING" });
   });
+  describe("a quote that already holds the swap that waits", () => {
+    const evmPair = { srcChainId: 8453, dstChainId: 8453, tokenIn: USDC, tokenOut: same.tokenOut, amountIn: 1_000_000n };
+    const solanaPair = { srcChainId: SOLANA_CHAIN_ID, dstChainId: SOLANA_CHAIN_ID, tokenIn: f.tokens.usdcSolana!, tokenOut: f.tokens.myrcSolana!, amountIn: 3_000_000n };
+    const trade = { srcChainId: 8453, dstChainId: 8453, amountIn: "1000000", amountOut: "900000", minAmountOut: "900000", waits: true, etaSeconds: 127, refundAfterSeconds: 4140, bridgeFee: "50000", priceImpactBps: 633 };
+    const offered = { status: "ok", ...trade };
+    const refusal = (code: string, details?: object) => ({ status: "refused", error: { code, message: "None.", ...(details ? { details } : {}) } });
+    // A code this version does not know, so only the API's own answer can say more liquidity would lift it.
+    const answers = [
+      ["an EVM chain", evmPair, (waiting: object) => ok({ best: null, routes: [{ status: "refused", error: { code: "SOMETHING_NEW", message: "Not enough liquidity." } }], waiting })],
+      ["Solana", solanaPair, (waiting: object) => ok({ best: null, routes: [], refusal: { code: "NO_BACKING", message: "No quote right now.", details: { backingShort: true } }, waiting })],
+    ] as const;
+    const client = async (routes: Parameters<typeof fakeFetch>[0]) => {
+      const made = fakeFetch(routes);
+      return { aqua0: createAqua0Client({ wallet: chainWallet(8453).wallet, solanaWallet: await generateKeyPairSigner(), fetch: made.fetch }), requests: made.requests };
+    };
+    it.each(answers)("shows it without being asked, and answers allowWaiting from it in one request, on %s", async (_chain, pair, answer) => {
+      const { aqua0, requests } = await client({ [QUOTE]: answer(offered) });
+      await expect(aqua0.swapQuote(pair)).resolves.toMatchObject({ kind: "instant", data: { best: null, waiting: offered } });
+      await expect(aqua0.swapQuote({ ...pair, allowWaiting: true })).resolves.toEqual({ kind: "trade", data: trade });
+      expect(requests).toHaveLength(2);
+    });
+    it.each(answers)("says in the error that a swap can wait, and builds it only when you allow it, on %s", async (_chain, pair, answer) => {
+      const { aqua0, requests } = await client({ [QUOTE]: answer(offered), [PREPARE]: ok({}) });
+      const swap = { ...pair, minAmountOut: 1n };
+      const error = (await aqua0.prepareSwap(swap).catch((e: unknown) => e)) as NoSwapRouteError;
+      expect(error).toMatchObject({ name: "NoSwapRouteError", shortOfLiquidity: true, waiting: offered });
+      expect(error.message).toContain("A swap that waits for liquidity from other chains can fill it. Set allowWaiting: true");
+      expect(requests.map((r) => r.path)).toEqual(["/api/swap/quote"]);
+      await expect(aqua0.prepareSwap({ ...swap, allowWaiting: true })).rejects.toBeTruthy();
+      expect(requests.at(-1)).toMatchObject({ path: "/api/swap/prepare", body: { srcChainId: pair.srcChainId, dstChainId: pair.srcChainId } });
+    });
+    it.each(answers)("shows why none can wait, on %s", async (_chain, pair, answer) => {
+      const none = refusal("CROSSCHAIN_NOT_ENOUGH_LIQUIDITY");
+      const { aqua0 } = await client({ [QUOTE]: [answer(none), answer(none), answer(none), ok({ code: "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY", message: "None." }, 400)] });
+      await expect(aqua0.swapQuote(pair)).resolves.toMatchObject({ kind: "instant", data: { waiting: none } });
+      const error = (await aqua0.prepareSwap({ ...pair, minAmountOut: 1n }).catch((e: unknown) => e)) as NoSwapRouteError;
+      expect(error).toMatchObject({ name: "NoSwapRouteError", waiting: none });
+      expect(error.message).not.toContain("allowWaiting");
+      // With allowWaiting it is still the API's own error.
+      await expect(aqua0.swapQuote({ ...pair, allowWaiting: true })).rejects.toMatchObject({ name: "Aqua0ApiError", code: "CROSSCHAIN_NOT_ENOUGH_LIQUIDITY" });
+    });
+    it("asks again when it could not be read, and still points at allowWaiting", async () => {
+      const unread = answers[0][2](refusal("CROSSCHAIN_UNAVAILABLE"));
+      const { aqua0, requests } = await client({ [QUOTE]: [unread, ok(trade), unread] });
+      await expect(aqua0.swapQuote({ ...evmPair, allowWaiting: true })).resolves.toEqual({ kind: "trade", data: trade });
+      expect(requests).toHaveLength(2);
+      await expect(aqua0.prepareSwap({ ...evmPair, minAmountOut: 1n })).rejects.toThrow("allowWaiting: true");
+    });
+    it("answers the instant quote in one request when the chain itself can fill it", async () => {
+      const { aqua0, requests } = await client({ [QUOTE]: answers[0][2](refusal("CROSSCHAIN_NOT_ENOUGH_LIQUIDITY", { reason: "fills-here" })) });
+      await expect(aqua0.swapQuote({ ...evmPair, allowWaiting: true })).resolves.toMatchObject({ kind: "instant", data: { best: null } });
+      expect(requests).toHaveLength(1);
+    });
+    it("asks for a venue's own waiting swap when you name one", async () => {
+      const { aqua0, requests } = await client({ [QUOTE]: [answers[0][2](offered), ok({ ...trade, venue: "v4" })] });
+      await expect(aqua0.swapQuote({ ...evmPair, allowWaiting: true, venue: "v4" })).resolves.toMatchObject({ kind: "trade", data: { venue: "v4" } });
+      expect(requests[1]!.body).toMatchObject({ srcChainId: 8453, dstChainId: 8453, venue: "v4" });
+    });
+  });
   it("refuses an option that would do nothing, before any request", async () => {
     const { aqua0, requests } = clientWith({});
     const refused: [object, string][] = [

@@ -1,2 +1,2 @@
 /** This package's version, sent as the `x-aqua0-sdk` header. A test keeps it equal to package.json. */
-export const SDK_VERSION = "0.4.3";
+export const SDK_VERSION = "0.5.0";

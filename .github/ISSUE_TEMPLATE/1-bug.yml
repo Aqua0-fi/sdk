@@ -8,7 +8,7 @@ body:
       value: One problem per issue, tested on the latest version. Never paste a private key, a seed phrase or an RPC URL with a key in it.
   - type: input
     id: sdk
-    attributes: { label: SDK version, placeholder: "0.4.3" }
+    attributes: { label: SDK version, placeholder: "0.5.0" }
     validations: { required: true }
   - type: input
     id: runtime
